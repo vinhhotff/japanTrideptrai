@@ -17603,28 +17603,35 @@ CONVERSATION RULES:
             document.getElementById('kana-cheat-modal')?.classList.remove('open');
         }
 
-        // ========== KANAWORLD: 5 LIVING 8-BIT ANIME × GHIBLI JAPANESE DIORAMAS ==========
+        // ========== KANAWORLD: 5 LIVING 32-BIT HD-2D ANIME × GHIBLI JAPANESE DIORAMAS ==========
         const WORLD_SCENES = [
             { key: 'sakura',  label: 'Bình minh' },
             { key: 'ghibli',  label: 'Hoàng hôn' },
             { key: 'matsuri', label: 'Đêm lễ hội' },
             { key: 'snow',    label: 'Tuyết Fuji' },
-            { key: 'retro',   label: 'Tokyo 8-Bit' }
+            { key: 'retro',   label: 'Tokyo 32-Bit' }
+        ];
+
+        const BAYER_4 = [
+            [ 0,  8,  2, 10],
+            [12,  4, 14,  6],
+            [ 3, 11,  1,  9],
+            [15,  7, 13,  5]
         ];
 
         const KanaWorldEngine = {
             sceneKey: 'sakura',
             canvas: null,
             ctx: null,
-            pixelScale: 3,
-            w: 420,
-            h: 240,
+            pixelScale: 1.6,
+            w: 800,
+            h: 450,
             t: 0,
             mouseNX: 0,
             mouseNY: 0,
             smoothMX: 0,
             smoothMY: 0,
-            trainX: -60,
+            trainX: -180,
             trainBoost: 0,
             windBoost: 0,
             rafId: null,
@@ -17637,6 +17644,7 @@ CONVERSATION RULES:
             birds: [],
             steamPuffs: [],
             fireflies: [],
+            pantSparks: [],
 
             init() {
                 if (this.canvas) return;
@@ -17669,48 +17677,93 @@ CONVERSATION RULES:
                 if (!this.canvas) return;
                 const iw = window.innerWidth || 1280;
                 const ih = window.innerHeight || 720;
-                this.w = Math.max(240, Math.ceil(iw / this.pixelScale));
-                this.h = Math.max(160, Math.ceil(ih / this.pixelScale));
+                this.w = Math.max(480, Math.ceil(iw / this.pixelScale));
+                this.h = Math.max(280, Math.ceil(ih / this.pixelScale));
                 this.canvas.width = this.w;
                 this.canvas.height = this.h;
                 if (this.ctx) this.ctx.imageSmoothingEnabled = false;
             },
 
+            // ---- Crisp 32-Bit Pixel Raster Primitives ----
+            pxCircle(ctx, cx, cy, r, color) {
+                const icx = Math.round(cx);
+                const icy = Math.round(cy);
+                const ir = Math.max(1, Math.round(r));
+                ctx.fillStyle = color;
+                const r2 = ir * ir;
+                for (let dy = -ir; dy <= ir; dy++) {
+                    const dx = Math.floor(Math.sqrt(Math.max(0, r2 - dy * dy)));
+                    ctx.fillRect(icx - dx, icy + dy, dx * 2 + 1, 1);
+                }
+            },
+
+            pxEllipse(ctx, cx, cy, rx, ry, color) {
+                const icx = Math.round(cx);
+                const icy = Math.round(cy);
+                const irx = Math.max(1, Math.round(rx));
+                const iry = Math.max(1, Math.round(ry));
+                ctx.fillStyle = color;
+                for (let dy = -iry; dy <= iry; dy++) {
+                    const norm = 1 - (dy * dy) / (iry * iry);
+                    if (norm < 0) continue;
+                    const dx = Math.floor(Math.sqrt(norm) * irx);
+                    ctx.fillRect(icx - dx, icy + dy, dx * 2 + 1, 1);
+                }
+            },
+
+            pxLine(ctx, x0, y0, x1, y1, color, thickness = 1) {
+                let ix0 = Math.round(x0), iy0 = Math.round(y0);
+                const ix1 = Math.round(x1), iy1 = Math.round(y1);
+                const dx = Math.abs(ix1 - ix0), dy = Math.abs(iy1 - iy0);
+                const sx = ix0 < ix1 ? 1 : -1, sy = iy0 < iy1 ? 1 : -1;
+                let err = dx - dy;
+                ctx.fillStyle = color;
+                const half = Math.floor(thickness / 2);
+                while (true) {
+                    ctx.fillRect(ix0 - half, iy0 - half, thickness, thickness);
+                    if (ix0 === ix1 && iy0 === iy1) break;
+                    const e2 = err * 2;
+                    if (e2 > -dy) { err -= dy; ix0 += sx; }
+                    if (e2 < dx) { err += dx; iy0 += sy; }
+                }
+            },
+
             seedEntities() {
-                this.clouds = Array.from({ length: 7 }, (_, i) => ({
-                    x: (i / 7) * 520 + Math.random() * 60,
-                    y: 16 + (i % 3) * 19 + Math.random() * 10,
-                    w: 30 + (i % 3) * 16,
-                    spd: 0.06 + (i % 3) * 0.035,
+                this.clouds = Array.from({ length: 8 }, (_, i) => ({
+                    x: (i / 8) * 980 + Math.random() * 80,
+                    y: 28 + (i % 3) * 34 + Math.random() * 18,
+                    w: 62 + (i % 3) * 32,
+                    h: 18 + (i % 3) * 7,
+                    spd: 0.08 + (i % 3) * 0.045,
                     layer: i % 2
                 }));
-                this.stars = Array.from({ length: 58 }, () => ({
+                this.stars = Array.from({ length: 96 }, () => ({
                     rx: Math.random(),
-                    ry: Math.random() * 0.56,
+                    ry: Math.random() * 0.58,
                     phase: Math.random() * Math.PI * 2,
-                    big: Math.random() < 0.22
+                    sz: Math.random() < 0.16 ? 3 : (Math.random() < 0.45 ? 2 : 1)
                 }));
-                this.particles = Array.from({ length: 34 }, () => ({
+                this.particles = Array.from({ length: 56 }, () => ({
                     rx: Math.random(),
                     ry: Math.random(),
-                    vx: -0.14 - Math.random() * 0.24,
-                    vy: 0.16 + Math.random() * 0.28,
+                    vx: -0.25 - Math.random() * 0.42,
+                    vy: 0.28 + Math.random() * 0.48,
                     phase: Math.random() * Math.PI * 2,
-                    sz: Math.random() < 0.35 ? 2 : 1
+                    sz: Math.random() < 0.28 ? 3 : (Math.random() < 0.72 ? 2 : 1)
                 }));
-                this.birds = Array.from({ length: 5 }, (_, i) => ({
-                    x: Math.random() * 480,
-                    y: 26 + i * 11 + Math.random() * 14,
-                    spd: 0.32 + Math.random() * 0.18,
+                this.birds = Array.from({ length: 7 }, (_, i) => ({
+                    x: Math.random() * 900,
+                    y: 42 + i * 18 + Math.random() * 24,
+                    spd: 0.52 + Math.random() * 0.34,
                     phase: Math.random() * 6.28
                 }));
-                this.fireflies = Array.from({ length: 16 }, () => ({
+                this.fireflies = Array.from({ length: 28 }, () => ({
                     rx: Math.random(),
-                    ry: 0.55 + Math.random() * 0.3,
-                    phase: Math.random() * 6.28,
-                    spd: 0.015 + Math.random() * 0.02
+                    ry: 0.58 + Math.random() * 0.3,
+                    phase: Math.random() * 6.28
                 }));
                 this.steamPuffs = [];
+                this.pantSparks = [];
             },
 
             setScene(key) {
@@ -17722,55 +17775,83 @@ CONVERSATION RULES:
             },
 
             onKeyHit() {
-                this.trainBoost = Math.min(2.6, this.trainBoost + 0.45);
-                this.windBoost = Math.min(1.6, this.windBoost + 0.3);
+                this.trainBoost = Math.min(4.6, this.trainBoost + 0.75);
+                this.windBoost = Math.min(2.4, this.windBoost + 0.45);
+                // Electric blue pantograph spark on active keypress
+                if (this.pantSparks.length < 18) {
+                    const horizonY = Math.floor(this.h * 0.83);
+                    const px = this.trainX + 64;
+                    const py = horizonY - 38;
+                    for (let i = 0; i < 3; i++) {
+                        this.pantSparks.push({
+                            x: px, y: py,
+                            vx: (Math.random() - 0.7) * 1.4,
+                            vy: -0.6 - Math.random() * 0.8,
+                            life: 1.0
+                        });
+                    }
+                }
             },
 
             onWordComplete(wordText, streak = 1) {
-                this.trainBoost = Math.min(3.2, this.trainBoost + 1.0);
-                this.spawnFirework(null, null, streak >= 5 ? 16 : 12);
+                this.trainBoost = Math.min(5.2, this.trainBoost + 1.6);
+                this.spawnFirework(null, null, streak >= 5 ? 24 : 18);
                 this.spawnSpiritLantern(wordText || '花');
             },
 
             onCombo(streak = 5) {
-                this.trainBoost = 3.8;
-                this.windBoost = 1.8;
-                const w = this.w;
-                const h = this.h;
-                this.spawnFirework(w * 0.28, h * 0.24, 18);
-                setTimeout(() => this.spawnFirework(w * 0.52, h * 0.18, 20), 160);
-                setTimeout(() => this.spawnFirework(w * 0.74, h * 0.26, 18), 320);
-                this.shootingStars.push({ x: w * 0.1, y: 12, vx: 3.4, vy: 1.5, life: 1.0 });
-                this.shootingStars.push({ x: w * 0.35, y: 8, vx: 3.2, vy: 1.4, life: 1.0 });
+                this.trainBoost = 6.2;
+                this.windBoost = 2.6;
+                const w = this.w, h = this.h;
+                this.spawnFirework(w * 0.25, h * 0.24, 24);
+                setTimeout(() => this.spawnFirework(w * 0.50, h * 0.17, 28), 150);
+                setTimeout(() => this.spawnFirework(w * 0.75, h * 0.25, 24), 300);
+                this.shootingStars.push({ x: w * 0.1, y: 18, vx: 5.2, vy: 2.2, life: 1.0 });
+                this.shootingStars.push({ x: w * 0.34, y: 10, vx: 4.8, vy: 2.0, life: 1.0 });
             },
 
-            spawnFirework(tx = null, ty = null, count = 14) {
-                if (this.fireworks.length > 60) return;
+            spawnFirework(tx = null, ty = null, count = 20) {
+                if (this.fireworks.length > 140) return;
                 const pal = window.__currentThemeParticleColors || ['#ff5c8a', '#fbbf24', '#7dd3fc', '#ffffff'];
-                const cx = tx !== null ? tx : (this.w * (0.18 + Math.random() * 0.64));
-                const cy = ty !== null ? ty : (this.h * (0.14 + Math.random() * 0.28));
+                const cx = tx !== null ? tx : (this.w * (0.16 + Math.random() * 0.68));
+                const cy = ty !== null ? ty : (this.h * (0.13 + Math.random() * 0.28));
                 const c1 = pal[Math.floor(Math.random() * pal.length)];
-                const c2 = '#fff7d6';
+                const c2 = '#fff9d6';
+                // Outer chrysanthemum ring
                 for (let i = 0; i < count; i++) {
-                    const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
-                    const spd = 0.65 + Math.random() * 0.75;
+                    const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
+                    const spd = 1.15 + Math.random() * 1.1;
                     this.fireworks.push({
-                        x: cx,
-                        y: cy,
+                        x: cx, y: cy, px: cx, py: cy,
                         vx: Math.cos(ang) * spd,
                         vy: Math.sin(ang) * spd,
                         life: 1.0,
-                        color: i % 3 === 0 ? c2 : c1
+                        color: i % 4 === 0 ? c2 : c1,
+                        ring: 1
+                    });
+                }
+                // Inner golden glitter ring
+                const inner = Math.max(8, Math.floor(count * 0.5));
+                for (let i = 0; i < inner; i++) {
+                    const ang = (Math.PI * 2 * i) / inner + 0.15;
+                    const spd = 0.52 + Math.random() * 0.35;
+                    this.fireworks.push({
+                        x: cx, y: cy, px: cx, py: cy,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd,
+                        life: 0.92,
+                        color: c2,
+                        ring: 2
                     });
                 }
             },
 
             spawnSpiritLantern(text) {
-                if (this.spiritLanterns.length >= 6) this.spiritLanterns.shift();
+                if (this.spiritLanterns.length >= 7) this.spiritLanterns.shift();
                 this.spiritLanterns.push({
-                    x: this.w * (0.2 + Math.random() * 0.6),
-                    y: this.h * 0.74,
-                    vy: -0.34 - Math.random() * 0.16,
+                    x: this.w * (0.18 + Math.random() * 0.64),
+                    y: this.h * 0.76,
+                    vy: -0.54 - Math.random() * 0.24,
                     phase: Math.random() * 6.28,
                     life: 1.0,
                     text: String(text || '').slice(0, 6)
@@ -17779,90 +17860,92 @@ CONVERSATION RULES:
 
             update() {
                 this.t += 0.04;
-                this.smoothMX += (this.mouseNX - this.smoothMX) * 0.05;
-                this.smoothMY += (this.mouseNY - this.smoothMY) * 0.05;
+                this.smoothMX += (this.mouseNX - this.smoothMX) * 0.055;
+                this.smoothMY += (this.mouseNY - this.smoothMY) * 0.055;
                 this.trainBoost *= 0.96;
                 this.windBoost *= 0.95;
 
-                // Clouds
                 this.clouds.forEach(c => {
-                    c.x += c.spd + this.windBoost * 0.08;
-                    if (c.x - c.w > this.w + 20) c.x = -c.w - 10;
+                    c.x += c.spd + this.windBoost * 0.14;
+                    if (c.x - c.w > this.w + 40) c.x = -c.w - 30;
                 });
 
-                // Passing Pixel Shinkansen / Enoden / Monorail
-                const baseTrainSpd = this.sceneKey === 'retro' ? 0.95 : (this.sceneKey === 'sakura' ? 0.72 : 0.52);
+                const baseTrainSpd = this.sceneKey === 'retro' ? 1.55 : (this.sceneKey === 'sakura' ? 1.25 : 0.92);
                 this.trainX += baseTrainSpd + this.trainBoost;
-                if (this.trainX > this.w + 130) this.trainX = -110;
+                if (this.trainX > this.w + 260) this.trainX = -240;
 
-                // Petals / Snow
                 this.particles.forEach(p => {
-                    p.rx += (p.vx - this.windBoost * 0.35) / this.w;
-                    p.ry += (p.vy * (this.sceneKey === 'snow' ? 1.1 : 0.8)) / this.h;
-                    if (p.rx < -0.05) p.rx = 1.04;
-                    if (p.ry > 0.88) { p.ry = -0.03; p.rx = Math.random(); }
+                    p.rx += (p.vx - this.windBoost * 0.55) / this.w;
+                    p.ry += (p.vy * (this.sceneKey === 'snow' ? 1.1 : 0.85)) / this.h;
+                    if (p.rx < -0.04) p.rx = 1.03;
+                    if (p.ry > 0.86) { p.ry = -0.03; p.rx = Math.random(); }
                 });
 
-                // Birds
                 this.birds.forEach(b => {
                     b.x += b.spd;
-                    if (b.x > this.w + 24) { b.x = -20; b.y = 24 + Math.random() * (this.h * 0.25); }
+                    if (b.x > this.w + 40) { b.x = -36; b.y = 40 + Math.random() * (this.h * 0.25); }
                 });
 
-                // Onsen Steam (Snow scene)
-                if (this.sceneKey === 'snow' && Math.random() < 0.14 && this.steamPuffs.length < 18) {
+                if (this.sceneKey === 'snow' && Math.random() < 0.2 && this.steamPuffs.length < 28) {
                     this.steamPuffs.push({
-                        x: this.w * 0.78 + (Math.random() - 0.5) * 14,
-                        y: Math.floor(this.h * 0.78),
-                        vy: -0.22 - Math.random() * 0.15,
-                        r: 3 + Math.random() * 2,
+                        x: this.w * 0.64 + (Math.random() - 0.5) * 20,
+                        y: Math.floor(this.h * 0.77),
+                        vy: -0.35 - Math.random() * 0.22,
+                        r: 4 + Math.random() * 3,
                         life: 1.0
                     });
                 }
                 for (let i = this.steamPuffs.length - 1; i >= 0; i--) {
                     const s = this.steamPuffs[i];
                     s.y += s.vy;
-                    s.x += Math.sin(this.t + i) * 0.12;
-                    s.r += 0.04;
-                    s.life -= 0.012;
+                    s.x += Math.sin(this.t + i) * 0.22;
+                    s.r += 0.08;
+                    s.life -= 0.011;
                     if (s.life <= 0) this.steamPuffs.splice(i, 1);
                 }
 
-                // Ambient Matsuri fireworks
-                if (this.sceneKey === 'matsuri' && Math.random() < 0.008) {
-                    this.spawnFirework(null, null, 14);
+                for (let i = this.pantSparks.length - 1; i >= 0; i--) {
+                    const sp = this.pantSparks[i];
+                    sp.x += sp.vx;
+                    sp.y += sp.vy;
+                    sp.vy += 0.06;
+                    sp.life -= 0.08;
+                    if (sp.life <= 0) this.pantSparks.splice(i, 1);
                 }
 
-                // Shooting stars (Matsuri & Snow & rare Ghibli)
-                if ((this.sceneKey === 'matsuri' || this.sceneKey === 'snow') && this.shootingStars.length < 2 && Math.random() < 0.005) {
-                    this.shootingStars.push({ x: Math.random() * this.w * 0.65, y: 8 + Math.random() * 28, vx: 2.8, vy: 1.25, life: 1.0 });
+                if (this.sceneKey === 'matsuri' && Math.random() < 0.01) {
+                    this.spawnFirework(null, null, 20);
+                }
+
+                if ((this.sceneKey === 'matsuri' || this.sceneKey === 'snow' || this.sceneKey === 'ghibli') && this.shootingStars.length < 2 && Math.random() < 0.005) {
+                    this.shootingStars.push({ x: Math.random() * this.w * 0.62, y: 14 + Math.random() * 44, vx: 4.5, vy: 2.0, life: 1.0 });
                 }
                 for (let i = this.shootingStars.length - 1; i >= 0; i--) {
                     const st = this.shootingStars[i];
                     st.x += st.vx;
                     st.y += st.vy;
-                    st.life -= 0.025;
-                    if (st.life <= 0 || st.x > this.w + 30) this.shootingStars.splice(i, 1);
+                    st.life -= 0.022;
+                    if (st.life <= 0 || st.x > this.w + 50) this.shootingStars.splice(i, 1);
                 }
 
-                // Fireworks
                 for (let i = this.fireworks.length - 1; i >= 0; i--) {
                     const f = this.fireworks[i];
+                    f.px = f.x;
+                    f.py = f.y;
                     f.x += f.vx;
                     f.y += f.vy;
-                    f.vy += 0.02;
-                    f.vx *= 0.97;
-                    f.life -= 0.022;
+                    f.vy += 0.025;
+                    f.vx *= 0.968;
+                    f.life -= f.ring === 2 ? 0.026 : 0.019;
                     if (f.life <= 0) this.fireworks.splice(i, 1);
                 }
 
-                // Rising Spirit Lanterns carrying mastered Japanese words
                 for (let i = this.spiritLanterns.length - 1; i >= 0; i--) {
                     const l = this.spiritLanterns[i];
                     l.y += l.vy;
-                    l.x += Math.sin(this.t * 0.8 + l.phase) * 0.16;
-                    l.life -= 0.0065;
-                    if (l.life <= 0 || l.y < -18) this.spiritLanterns.splice(i, 1);
+                    l.x += Math.sin(this.t * 0.75 + l.phase) * 0.25;
+                    l.life -= 0.0058;
+                    if (l.life <= 0 || l.y < -30) this.spiritLanterns.splice(i, 1);
                 }
             },
 
@@ -17870,219 +17953,469 @@ CONVERSATION RULES:
                 const s = this.sceneKey;
                 if (s === 'ghibli') {
                     return {
-                        sky: ['#4a3f7e', '#9c528b', '#e27d60', '#f6b970', '#ffe3a8'],
-                        sun: '#fff2b2', sunRim: '#ff9d5c',
-                        cloudTop: '#fff3da', cloudShd: '#cf7d8a',
-                        farMtn: '#6f4e7c', fuji: '#4d3b66', snow: '#ffdfb0',
-                        hill: '#2e2b47', town: '#262038', roof: '#412f4c',
-                        water: ['#614169', '#a65a6e', '#d68f66'],
-                        bridge: '#362d47', train: '#3c7a57', trainStripe: '#ffe49e',
-                        accent: '#ff6b6b', leaf1: '#c85a6f', leaf2: '#f4a261', night: true
+                        sky: ['#2f2963', '#563d7c', '#8e497f', '#c85c6b', '#e8825d', '#f6ab67', '#ffd187', '#ffebb0'],
+                        sunCore: '#fff9d6', sunMid: '#ffe291', sunRim: 'rgba(255, 145, 77, 0.34)',
+                        cloudHi: '#fff6de', cloudMid: '#ffd8ba', cloudLow: '#e09896', cloudShd: '#9f5d7b',
+                        farMtn1: '#6e4c78', farMtn2: '#553a63',
+                        fujiLit: '#6c4d73', fujiMid: '#483559', fujiShd: '#2f223d', snowLit: '#ffe9c6', snowShd: '#d99aa3',
+                        hill1: '#352b4f', hill2: '#251e3b', town: '#1f1830', wall: '#4d3a4b', roof: '#2d233d',
+                        water: ['#4b325c', '#7c4566', '#b86862', '#df9868'],
+                        bridge: '#2c233f', bridgeHi: '#4f3f69', train: '#3c7a57', trainStripe: '#ffe49e',
+                        accent: '#ff645b', accentShd: '#b8322c', leafDark: '#5b2848', leafMid: '#a44260', leafHi: '#e37e7d', leafRim: '#ffd0a1',
+                        night: true
                     };
                 }
                 if (s === 'matsuri') {
                     return {
-                        sky: ['#0f172a', '#1b264f', '#2c3568', '#4d3a70', '#7e4a76'],
-                        sun: '#fef9c3', sunRim: '#94a3b8',
-                        cloudTop: '#4c5188', cloudShd: '#28305a',
-                        farMtn: '#1f284c', fuji: '#181e3a', snow: '#cbd5e1',
-                        hill: '#141933', town: '#0f1328', roof: '#1d2240',
-                        water: ['#162042', '#232c57', '#353166'],
-                        bridge: '#1e2442', train: '#e2e8f0', trainStripe: '#ff5c8a',
-                        accent: '#ef4444', leaf1: '#9d4edd', leaf2: '#ff85a1', night: true
+                        sky: ['#090f24', '#0f1836', '#18234a', '#242e5f', '#36366f', '#4e3c78', '#6e457c', '#8c557e'],
+                        sunCore: '#fffce0', sunMid: '#fef08a', sunRim: 'rgba(148, 163, 184, 0.25)',
+                        cloudHi: '#5c609c', cloudMid: '#40457a', cloudLow: '#2b305c', cloudShd: '#1b2042',
+                        farMtn1: '#232c57', farMtn2: '#171e40',
+                        fujiLit: '#2d3766', fujiMid: '#1a2142', fujiShd: '#10142e', snowLit: '#dbeafe', snowShd: '#64748b',
+                        hill1: '#151b38', hill2: '#0f142b', town: '#0c1024', wall: '#283052', roof: '#181d38',
+                        water: ['#111836', '#182248', '#242e5c', '#36386e'],
+                        bridge: '#1a213d', bridgeHi: '#36416b', train: '#e2e8f0', trainStripe: '#ff5c8a',
+                        accent: '#ef4444', accentShd: '#991b1b', leafDark: '#2e1640', leafMid: '#6b2c70', leafHi: '#c05c9b', leafRim: '#ff9ebb',
+                        night: true
                     };
                 }
                 if (s === 'snow') {
                     return {
-                        sky: ['#b7dcfa', '#d4ebfc', '#eaf5fe', '#f7fbff', '#fff4f7'],
-                        sun: '#fffdf2', sunRim: '#ffe5a3',
-                        cloudTop: '#ffffff', cloudShd: '#cde1f2',
-                        farMtn: '#9ec0df', fuji: '#5b82ab', snow: '#ffffff',
-                        hill: '#c8dceb', town: '#6f7e91', roof: '#eef4fa',
-                        water: ['#8ab7db', '#a7cde8', '#c6e0f3'],
-                        bridge: '#64748b', train: '#ffffff', trainStripe: '#ef4444',
-                        accent: '#e11d48', leaf1: '#7097a8', leaf2: '#ffffff', night: false
+                        sky: ['#8ebfe8', '#aad2f2', '#c4e1f8', '#daedfc', '#eaf5fe', '#f4f9ff', '#fdf8fb', '#fff3f6'],
+                        sunCore: '#ffffff', sunMid: '#fff5cc', sunRim: 'rgba(255, 224, 150, 0.34)',
+                        cloudHi: '#ffffff', cloudMid: '#eef6fc', cloudLow: '#d1e4f5', cloudShd: '#abc4db',
+                        farMtn1: '#9fbcd9', farMtn2: '#7fa1c4',
+                        fujiLit: '#7fa2c9', fujiMid: '#5a7ea6', fujiShd: '#3e5c82', snowLit: '#ffffff', snowShd: '#bfd6ed',
+                        hill1: '#c5dceb', hill2: '#a8c6db', town: '#66758a', wall: '#cbd5e1', roof: '#f8fafc',
+                        water: ['#7ba8cf', '#95bddc', '#b4d3ea', '#d1e5f5'],
+                        bridge: '#526278', bridgeHi: '#8fa3bd', train: '#ffffff', trainStripe: '#ef4444',
+                        accent: '#e11d48', accentShd: '#9f1239', leafDark: '#476878', leafMid: '#6c92a3', leafHi: '#cbd5e1', leafRim: '#ffffff',
+                        night: false
                     };
                 }
                 if (s === 'retro') {
                     return {
-                        sky: ['#9be2fe', '#c5ecff', '#ffe2f3', '#fff4d9', '#fffbe8'],
-                        sun: '#fff176', sunRim: '#ff85a1',
-                        cloudTop: '#ffffff', cloudShd: '#ffd1e6',
-                        farMtn: '#a3b8f2', fuji: '#6d82d9', snow: '#ffedf6',
-                        hill: '#554983', town: '#463e70', roof: '#ff85a1',
-                        water: ['#78b7f0', '#96caf6', '#ffc2dd'],
-                        bridge: '#474270', train: '#38bdf8', trainStripe: '#fef08a',
-                        accent: '#ff4d6d', leaf1: '#f472b6', leaf2: '#a78bfa', night: false
+                        sky: ['#69d2fc', '#90dffe', '#b8ebff', '#dff5ff', '#ffe2f3', '#ffd4eb', '#ffe9d6', '#fff9e6'],
+                        sunCore: '#fff9b0', sunMid: '#ffde59', sunRim: 'rgba(255, 133, 161, 0.35)',
+                        cloudHi: '#ffffff', cloudMid: '#fff5fa', cloudLow: '#ffd8ec', cloudShd: '#f2a8cf',
+                        farMtn1: '#a2b7f2', farMtn2: '#879de0',
+                        fujiLit: '#869be8', fujiMid: '#6476cc', fujiShd: '#4954a6', snowLit: '#fff0f8', snowShd: '#f9a8d4',
+                        hill1: '#5d4d8f', hill2: '#463b73', town: '#3c3363', wall: '#8174ba', roof: '#ff85a1',
+                        water: ['#68aaf0', '#84bef5', '#a9d3fa', '#ffc7e2'],
+                        bridge: '#3d3766', bridgeHi: '#6b60a3', train: '#38bdf8', trainStripe: '#fef08a',
+                        accent: '#ff4d6d', accentShd: '#b91c45', leafDark: '#7c3a8a', leafMid: '#c062a8', leafHi: '#ff90b8', leafRim: '#ffd4e5',
+                        night: false
                     };
                 }
                 // Default: Sakura Bình minh
                 return {
-                    sky: ['#8ecae6', '#b8e0f5', '#e7f1fa', '#ffe8f0', '#fff7e8'],
-                    sun: '#fff6cc', sunRim: '#ffd6e0',
-                    cloudTop: '#ffffff', cloudShd: '#e1edf8',
-                    farMtn: '#a8bada', fuji: '#5c72a3', snow: '#ffffff',
-                    hill: '#6984a8', town: '#4b5575', roof: '#374161',
-                    water: ['#8ec2e2', '#aad2ea', '#f7dbe8'],
-                    bridge: '#475569', train: '#ffffff', trainStripe: '#38bdf8',
-                    accent: '#ef4444', leaf1: '#ff7aa2', leaf2: '#ffc2d4', night: false
+                    sky: ['#6cbbe0', '#88cbe8', '#a8dbf0', '#c7e8f6', '#e0f1fb', '#f5ecf5', '#ffe7ef', '#fff6e6'],
+                    sunCore: '#fffbe0', sunMid: '#ffe9a3', sunRim: 'rgba(255, 200, 215, 0.34)',
+                    cloudHi: '#ffffff', cloudMid: '#f7fbff', cloudLow: '#dbe9f7', cloudShd: '#b9cde3',
+                    farMtn1: '#a4b9db', farMtn2: '#819bc4',
+                    fujiLit: '#7990c2', fujiMid: '#5a70a1', fujiShd: '#3e5280', snowLit: '#ffffff', snowShd: '#c7d9f0',
+                    hill1: '#6e8bad', hill2: '#506a8a', town: '#3f4c6b', wall: '#e2d9ce', roof: '#2d3752',
+                    water: ['#7cb5db', '#98c7e5', '#b8d9ed', '#f7dce8'],
+                    bridge: '#475569', bridgeHi: '#788aa3', train: '#ffffff', trainStripe: '#38bdf8',
+                    accent: '#ef4444', accentShd: '#b91c1c', leafDark: '#d64579', leafMid: '#ff6f9c', leafHi: '#ff9ebb', leafRim: '#ffe0ea',
+                    night: false
                 };
             },
 
             drawBandSky(ctx, w, h, bands) {
-                const skyH = Math.floor(h * 0.86);
+                const skyH = Math.floor(h * 0.84);
                 const bandH = Math.ceil(skyH / bands.length);
                 for (let i = 0; i < bands.length; i++) {
                     const y = i * bandH;
                     ctx.fillStyle = bands[i];
                     ctx.fillRect(0, y, w, bandH + 1);
-                    // Dithered pixel seam between sky bands for authentic 8-bit anime look
+                    // Crisp 4×4 Bayer ordered dither transition seam (6 rows)
                     if (i < bands.length - 1) {
                         ctx.fillStyle = bands[i + 1];
-                        const seamY = y + bandH - 1;
-                        for (let x = 0; x < w; x += 2) {
-                            ctx.fillRect(x, seamY, 1, 1);
-                            ctx.fillRect(x + 1, seamY - 1, 1, 1);
+                        const seamTop = y + bandH - 6;
+                        for (let dy = 0; dy < 6; dy++) {
+                            const thresh = (dy / 6) * 16;
+                            const row = BAYER_4[dy & 3];
+                            for (let x = 0; x < w; x++) {
+                                if (row[x & 3] < thresh) ctx.fillRect(x, seamTop + dy, 1, 1);
+                            }
                         }
                     }
                 }
             },
 
-            drawCloud(ctx, cx, cy, cw, topCol, shdCol) {
+            drawCloud32(ctx, cx, cy, cw, ch, p) {
                 const x = Math.round(cx);
                 const y = Math.round(cy);
-                const h1 = Math.max(5, Math.floor(cw * 0.22));
-                ctx.fillStyle = shdCol;
-                ctx.fillRect(x + 2, y + 3, cw, h1);
-                ctx.fillStyle = topCol;
-                ctx.fillRect(x, y, cw, h1);
-                ctx.fillRect(x + Math.floor(cw * 0.16), y - 4, Math.floor(cw * 0.56), 5);
-                ctx.fillRect(x + Math.floor(cw * 0.34), y - 7, Math.floor(cw * 0.28), 4);
+                // 4-tone billowy Ghibli cumulus puffs
+                const puffs = [
+                    { dx: -0.34, dy:  0.16, rx: 0.24, ry: 0.58 },
+                    { dx: -0.14, dy: -0.22, rx: 0.28, ry: 0.82 },
+                    { dx:  0.12, dy: -0.12, rx: 0.30, ry: 0.78 },
+                    { dx:  0.34, dy:  0.18, rx: 0.22, ry: 0.54 }
+                ];
+                puffs.forEach(f => this.pxEllipse(ctx, x + f.dx * cw, y + f.dy * ch + 4, f.rx * cw, f.ry * ch, p.cloudShd));
+                puffs.forEach(f => this.pxEllipse(ctx, x + f.dx * cw, y + f.dy * ch + 2, f.rx * cw, f.ry * ch * 0.94, p.cloudLow));
+                puffs.forEach(f => this.pxEllipse(ctx, x + f.dx * cw - 1, y + f.dy * ch, f.rx * cw * 0.94, f.ry * ch * 0.86, p.cloudMid));
+                puffs.forEach(f => this.pxEllipse(ctx, x + f.dx * cw - 2, y + f.dy * ch - 2, f.rx * cw * 0.68, f.ry * ch * 0.52, p.cloudHi));
             },
 
-            drawFuji(ctx, cx, baseY, mw, mh, bodyCol, snowCol) {
-                const steps = 18;
+            drawFuji32(ctx, cx, baseY, mw, mh, p) {
+                const steps = Math.max(40, Math.round(mh * 0.65));
                 for (let i = 0; i < steps; i++) {
                     const ratio = i / (steps - 1);
                     const rowY = Math.round(baseY - mh * (1 - ratio));
-                    const rowW = Math.round(mw * (0.14 + ratio * ratio * 0.86));
-                    const rowH = Math.ceil(mh / steps) + 1;
-                    const x0 = Math.round(cx - rowW / 2);
-                    ctx.fillStyle = bodyCol;
-                    ctx.fillRect(x0, rowY, rowW, rowH);
-                    // Classic jagged Mount Fuji snow cap
-                    if (i < 6) {
-                        ctx.fillStyle = snowCol;
-                        const capW = i === 5 ? Math.round(rowW * 0.72) : rowW;
-                        const capX = Math.round(cx - capW / 2);
-                        ctx.fillRect(capX, rowY, capW, rowH);
-                        if (i === 5) {
-                            ctx.fillRect(capX - 2, rowY + 1, 2, 2);
-                            ctx.fillRect(capX + capW, rowY + 1, 2, 2);
+                    const nextY = Math.round(baseY - mh * (1 - (i + 1) / (steps - 1)));
+                    const rowH = Math.max(1, nextY - rowY + 1);
+                    // Graceful concave Fuji volcanic curve
+                    const halfW = Math.round((mw * 0.5) * (0.095 + Math.pow(ratio, 1.48) * 0.905));
+                    const xL = Math.round(cx - halfW);
+                    const xR = Math.round(cx + halfW);
+
+                    // Left lit slope, central ridge, right shadow slope
+                    ctx.fillStyle = p.fujiLit;
+                    ctx.fillRect(xL, rowY, Math.max(1, Math.round(halfW * 0.95)), rowH);
+                    ctx.fillStyle = p.fujiMid;
+                    ctx.fillRect(Math.round(cx - halfW * 0.05), rowY, Math.max(1, Math.round(halfW * 0.48)), rowH);
+                    ctx.fillStyle = p.fujiShd;
+                    ctx.fillRect(Math.round(cx + halfW * 0.42), rowY, Math.max(1, xR - Math.round(cx + halfW * 0.42)), rowH);
+
+                    // Sculpted jagged snow cap with sunlit & cool-shadow ridges
+                    if (ratio < 0.34) {
+                        const jag = Math.sin(i * 1.4) * 3;
+                        const capStop = 0.25 + (Math.sin(cx * 0.1 + 1.2) * 0.02);
+                        if (ratio < capStop || (ratio < 0.34 && jag > 0.2)) {
+                            const snowW = Math.round(halfW * (ratio < 0.22 ? 1.0 : Math.max(0.15, 1.0 - (ratio - 0.22) * 6.5)));
+                            const slitX = Math.round(cx - halfW * 0.22);
+                            ctx.fillStyle = p.snowLit;
+                            ctx.fillRect(xL, rowY, Math.max(1, Math.min(snowW + halfW, slitX + halfW + 14) - (xL - Math.round(cx) + halfW)), rowH);
+                            ctx.fillStyle = p.snowShd;
+                            const shadowStart = Math.round(cx + halfW * 0.18);
+                            if (shadowStart < xR) {
+                                ctx.fillRect(shadowStart, rowY, Math.max(1, Math.min(xR, Math.round(cx + snowW)) - shadowStart), rowH);
+                            }
                         }
                     }
                 }
             },
 
-            drawTorii(ctx, x, baseY, accentCol, darkCol, snowCap = false) {
+            drawTorii32(ctx, x, baseY, p, snowCap = false) {
                 const rx = Math.round(x);
                 const by = Math.round(baseY);
-                ctx.fillStyle = accentCol;
-                ctx.fillRect(rx, by - 22, 3, 22);
-                ctx.fillRect(rx + 18, by - 22, 3, 22);
-                ctx.fillRect(rx - 3, by - 16, 27, 2);
-                ctx.fillRect(rx - 5, by - 23, 31, 3);
-                ctx.fillStyle = darkCol;
-                ctx.fillRect(rx - 6, by - 25, 33, 2);
-                ctx.fillRect(rx + 9, by - 21, 3, 5);
+                // Stone base pedestals (kamebara)
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(rx - 1, by - 5, 7, 5);
+                ctx.fillRect(rx + 33, by - 5, 7, 5);
+                // Main pillars (hashira) with lit & shaded edges
+                ctx.fillStyle = p.accent;
+                ctx.fillRect(rx, by - 42, 5, 38);
+                ctx.fillRect(rx + 34, by - 42, 5, 38);
+                ctx.fillStyle = p.accentShd;
+                ctx.fillRect(rx + 3, by - 42, 2, 38);
+                ctx.fillRect(rx + 37, by - 42, 2, 38);
+                // Secondary beam (nuki) + wedges
+                ctx.fillStyle = p.accent;
+                ctx.fillRect(rx - 7, by - 31, 53, 4);
+                ctx.fillStyle = p.accentShd;
+                ctx.fillRect(rx - 7, by - 28, 53, 1);
+                // Central tablet (gakuzuka) with gold frame
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(rx + 16, by - 41, 7, 10);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillRect(rx + 17, by - 40, 5, 8);
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(rx + 18, by - 39, 3, 6);
+                // Swaying white shide paper zigzags
+                const sw = Math.round(Math.sin(this.t * 1.8) * 1);
+                ctx.fillStyle = '#ffffff';
+                [rx + 9, rx + 29].forEach(sx => {
+                    ctx.fillRect(sx, by - 27, 2, 2);
+                    ctx.fillRect(sx + sw, by - 25, 2, 2);
+                    ctx.fillRect(sx, by - 23, 2, 2);
+                });
+                // Curved upturned top beam (kasagi + dark cap)
+                ctx.fillStyle = p.accent;
+                ctx.fillRect(rx - 10, by - 44, 59, 4);
+                ctx.fillRect(rx - 13, by - 46, 5, 3);
+                ctx.fillRect(rx + 47, by - 46, 5, 3);
+                ctx.fillStyle = p.roof;
+                ctx.fillRect(rx - 14, by - 48, 67, 3);
+                ctx.fillRect(rx - 16, by - 50, 5, 3);
+                ctx.fillRect(rx + 50, by - 50, 5, 3);
                 if (snowCap) {
                     ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(rx - 5, by - 26, 31, 2);
+                    ctx.fillRect(rx - 15, by - 51, 69, 2);
+                    ctx.fillRect(rx - 6, by - 33, 51, 2);
                 }
+                // Pair of stone tōrō lanterns beside the Torii
+                [rx - 18, rx + 51].forEach(tx => {
+                    ctx.fillStyle = '#64748b';
+                    ctx.fillRect(tx, by - 12, 6, 12);
+                    ctx.fillRect(tx - 2, by - 14, 10, 3);
+                    ctx.fillRect(tx - 1, by - 2, 8, 2);
+                    ctx.fillStyle = Math.sin(this.t * 3 + tx) > -0.2 ? '#fef08a' : '#f59e0b';
+                    ctx.fillRect(tx + 1, by - 11, 4, 4);
+                });
             },
 
-            drawPagoda(ctx, x, baseY, darkCol, accentCol, lit = false, snowCap = false) {
+            drawPagoda32(ctx, x, baseY, p, lit = false, snowCap = false) {
                 const rx = Math.round(x);
                 const by = Math.round(baseY);
-                ctx.fillStyle = accentCol;
-                ctx.fillRect(rx + 11, by - 56, 2, 12);
-                for (let f = 0; f < 4; f++) {
-                    const fw = 22 - f * 2;
-                    const fx = rx + 12 - Math.floor(fw / 2);
-                    const fy = by - (f + 1) * 10;
-                    ctx.fillStyle = darkCol;
-                    ctx.fillRect(fx + 2, fy + 2, fw - 4, 8);
-                    ctx.fillRect(fx - 3, fy, fw + 6, 3);
+                const cx = rx + 26;
+                // Tall ornate golden spire finial (sōrin)
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillRect(cx - 1, by - 108, 2, 26);
+                for (let r = 0; r < 5; r++) {
+                    ctx.fillRect(cx - 3, by - 102 + r * 4, 6, 1);
+                }
+                // 5 gracefully tiered curved-eave stories
+                for (let f = 0; f < 5; f++) {
+                    const fw = 42 - f * 5;
+                    const fx = cx - Math.floor(fw / 2);
+                    const fy = by - (f + 1) * 16;
+                    // Shaded interior wall & wooden balcony railing
+                    ctx.fillStyle = p.town;
+                    ctx.fillRect(fx + 4, fy + 4, fw - 8, 12);
+                    ctx.fillStyle = p.accent;
+                    ctx.fillRect(fx + 2, fy + 12, fw - 4, 2);
+                    ctx.fillStyle = p.accentShd;
+                    ctx.fillRect(fx + 4, fy + 4, 2, 12);
+                    ctx.fillRect(fx + fw - 6, fy + 4, 2, 12);
                     if (lit) {
                         ctx.fillStyle = '#fde68a';
-                        ctx.fillRect(fx + 5, fy + 5, 2, 2);
-                        ctx.fillRect(fx + fw - 7, fy + 5, 2, 2);
+                        ctx.fillRect(fx + 9, fy + 6, 4, 5);
+                        ctx.fillRect(fx + fw - 13, fy + 6, 4, 5);
                     }
+                    // Curved upturned tiled eaves
+                    ctx.fillStyle = p.roof;
+                    ctx.fillRect(fx - 7, fy + 1, fw + 14, 4);
+                    ctx.fillRect(fx - 10, fy - 1, 5, 3);
+                    ctx.fillRect(fx + fw + 5, fy - 1, 5, 3);
+                    ctx.fillStyle = p.accent;
+                    ctx.fillRect(fx - 5, fy + 4, fw + 10, 1);
                     if (snowCap) {
                         ctx.fillStyle = '#ffffff';
-                        ctx.fillRect(fx - 2, fy - 1, fw + 4, 2);
+                        ctx.fillRect(fx - 9, fy - 2, fw + 18, 2);
                     }
                 }
             },
 
-            drawSakuraTree(ctx, x, baseY, trunkCol, leaf1, leaf2, sway) {
+            drawSakuraTree32(ctx, x, baseY, p, scale = 1, sway = 0) {
                 const rx = Math.round(x);
                 const by = Math.round(baseY);
+                const s = scale;
+                // Crooked tapered bark trunk + twin branches
+                this.pxLine(ctx, rx, by, rx - 3 * s, by - 22 * s, p.roof, Math.max(3, Math.round(5 * s)));
+                this.pxLine(ctx, rx - 2 * s, by - 14 * s, rx - 14 * s, by - 26 * s, p.roof, Math.max(2, Math.round(3 * s)));
+                this.pxLine(ctx, rx - 2 * s, by - 16 * s, rx + 12 * s, by - 27 * s, p.roof, Math.max(2, Math.round(3 * s)));
+
+                // 4-tone layered blossom canopy puffs
                 const sx = Math.round(sway);
-                ctx.fillStyle = trunkCol;
-                ctx.fillRect(rx + 6, by - 11, 3, 11);
-                ctx.fillStyle = leaf1;
-                ctx.fillRect(rx + sx, by - 19, 15, 9);
-                ctx.fillRect(rx + 2 + sx, by - 23, 11, 5);
-                ctx.fillStyle = leaf2;
-                ctx.fillRect(rx + 2 + sx, by - 22, 9, 4);
-                ctx.fillRect(rx + 9 + sx, by - 18, 5, 3);
+                const clusters = [
+                    { dx: -14 * s, dy: -28 * s, rx: 14 * s, ry: 9 * s },
+                    { dx:  12 * s, dy: -27 * s, rx: 13 * s, ry: 9 * s },
+                    { dx:   0,     dy: -34 * s, rx: 18 * s, ry: 12 * s },
+                    { dx:  -6 * s, dy: -39 * s, rx: 11 * s, ry: 7 * s }
+                ];
+                clusters.forEach(c => this.pxEllipse(ctx, rx + c.dx + sx, by + c.dy + 3, c.rx, c.ry, p.leafDark));
+                clusters.forEach(c => this.pxEllipse(ctx, rx + c.dx + sx, by + c.dy + 1, c.rx * 0.94, c.ry * 0.9, p.leafMid));
+                clusters.forEach(c => this.pxEllipse(ctx, rx + c.dx + sx - 1, by + c.dy - 1, c.rx * 0.8, c.ry * 0.72, p.leafHi));
+                clusters.forEach(c => this.pxEllipse(ctx, rx + c.dx + sx - 2, by + c.dy - 3, c.rx * 0.45, c.ry * 0.36, p.leafRim));
             },
 
-            drawTokyoTower(ctx, cx, baseY) {
+            drawMachiyaRow(ctx, w, baseY, p, isSnow = false) {
+                const startX = Math.round(w * 0.28);
+                const endX = Math.round(w * 0.68);
+                let idx = 0;
+                for (let x = startX; x < endX; x += 42) {
+                    const bw = 36;
+                    const bh = 22 + ((idx * 7) % 12);
+                    // Timber walls
+                    ctx.fillStyle = p.town;
+                    ctx.fillRect(x, baseY - bh, bw, bh);
+                    ctx.fillStyle = p.wall;
+                    ctx.fillRect(x + 2, baseY - bh + 2, bw - 4, Math.floor(bh * 0.45));
+                    // Wooden vertical slats (koshi)
+                    ctx.fillStyle = p.roof;
+                    for (let sx = x + 4; sx < x + bw - 4; sx += 5) {
+                        ctx.fillRect(sx, baseY - 9, 1, 9);
+                    }
+                    // Warm glowing mullioned shoji windows
+                    const lit = p.night || isSnow || idx % 3 === 0;
+                    if (lit) {
+                        ctx.fillStyle = Math.sin(this.t * 1.4 + idx) > -0.6 ? '#fde68a' : '#f59e0b';
+                        ctx.fillRect(x + 6, baseY - bh + 5, 9, 6);
+                        ctx.fillRect(x + 21, baseY - bh + 5, 9, 6);
+                        ctx.fillStyle = p.roof;
+                        ctx.fillRect(x + 10, baseY - bh + 5, 1, 6);
+                        ctx.fillRect(x + 25, baseY - bh + 5, 1, 6);
+                    }
+                    // Hanging noren curtain & red chōchin lantern
+                    ctx.fillStyle = idx % 2 === 0 ? p.accent : '#3b82f6';
+                    ctx.fillRect(x + 12, baseY - 9, 12, 4);
+                    if (p.night || isSnow) {
+                        ctx.fillStyle = '#ff4d6d';
+                        ctx.fillRect(x + 30, baseY - 12, 4, 6);
+                        ctx.fillStyle = '#fef08a';
+                        ctx.fillRect(x + 31, baseY - 10, 2, 2);
+                    }
+                    // Curved tiled roof (kawara)
+                    ctx.fillStyle = p.roof;
+                    ctx.fillRect(x - 3, baseY - bh - 4, bw + 6, 5);
+                    ctx.fillRect(x, baseY - bh - 7, bw, 3);
+                    if (isSnow) {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(x - 2, baseY - bh - 6, bw + 4, 3);
+                    }
+                    idx++;
+                }
+            },
+
+            drawTokyoTower32(ctx, cx, baseY) {
                 const x = Math.round(cx);
                 const by = Math.round(baseY);
-                ctx.fillStyle = '#ef4444';
-                ctx.fillRect(x - 14, by - 10, 6, 10);
-                ctx.fillRect(x + 8, by - 10, 6, 10);
-                ctx.fillRect(x - 10, by - 24, 20, 14);
+                const towerH = 148;
+                // Curved steel lattice legs & alternating red/white bands
+                const bands = 10;
+                for (let b = 0; b < bands; b++) {
+                    const r0 = b / bands;
+                    const r1 = (b + 1) / bands;
+                    const y0 = by - r0 * towerH;
+                    const y1 = by - r1 * towerH;
+                    const w0 = 32 * Math.pow(1 - r0 * 0.92, 1.45);
+                    const w1 = 32 * Math.pow(1 - r1 * 0.92, 1.45);
+                    const col = b % 2 === 0 ? '#ef4444' : '#ffffff';
+                    this.pxLine(ctx, x - w0, y0, x - w1, y1, col, 3);
+                    this.pxLine(ctx, x + w0, y0, x + w1, y1, col, 3);
+                    // Criss-cross X truss braces
+                    this.pxLine(ctx, x - w0, y0, x + w1, y1, col, 1);
+                    this.pxLine(ctx, x + w0, y0, x - w1, y1, col, 1);
+                    // Horizontal ring beam
+                    ctx.fillStyle = col;
+                    ctx.fillRect(Math.round(x - w1), Math.round(y1), Math.max(2, Math.round(w1 * 2)), 2);
+                }
+                // Main arch cutout at base
+                this.pxEllipse(ctx, x, by - 4, 15, 16, 'rgba(135, 157, 224, 0.45)');
+                // Main & Top observation decks
                 ctx.fillStyle = '#ffffff';
-                ctx.fillRect(x - 11, by - 28, 22, 5);
+                ctx.fillRect(x - 16, by - 58, 32, 9);
                 ctx.fillStyle = '#ef4444';
-                ctx.fillRect(x - 7, by - 44, 14, 16);
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(x - 5, by - 54, 10, 10);
-                ctx.fillStyle = '#ef4444';
-                ctx.fillRect(x - 3, by - 66, 6, 12);
+                ctx.fillRect(x - 17, by - 61, 34, 3);
                 ctx.fillStyle = '#fef08a';
-                ctx.fillRect(x - 1, by - 76, 2, 10);
-                if (Math.sin(this.t * 4) > 0) {
-                    ctx.fillStyle = '#ff4d6d';
-                    ctx.fillRect(x - 1, by - 78, 2, 2);
+                for (let wx = x - 12; wx <= x + 10; wx += 4) ctx.fillRect(wx, by - 55, 2, 4);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(x - 9, by - 114, 18, 6);
+                ctx.fillStyle = '#fef08a';
+                ctx.fillRect(x - 6, by - 112, 12, 2);
+                // Spire & blinking red aviation beacon
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(x - 1, by - 168, 2, 20);
+                if (Math.sin(this.t * 4) > -0.1) {
+                    this.pxCircle(ctx, x, by - 169, 4, 'rgba(255, 77, 109, 0.36)');
+                    this.pxCircle(ctx, x, by - 169, 2, '#ff4d6d');
                 }
             },
 
-            drawFerrisWheel(ctx, cx, cy, r) {
+            drawFerrisWheel32(ctx, cx, cy, r) {
                 const x = Math.round(cx);
                 const y = Math.round(cy);
-                // Support legs
-                ctx.fillStyle = '#6d5c9c';
-                for (let k = 0; k < 14; k++) {
-                    ctx.fillRect(x - Math.floor(k * 0.7), y + k, 2, 1);
-                    ctx.fillRect(x + Math.floor(k * 0.7), y + k, 2, 1);
-                }
-                const spokes = 8;
-                for (let i = 0; i < spokes; i++) {
-                    const a = this.t * 0.28 + (i * Math.PI * 2) / spokes;
-                    const gx = Math.round(x + Math.cos(a) * r);
-                    const gy = Math.round(y + Math.sin(a) * r);
+                // A-frame support legs
+                this.pxLine(ctx, x, y, x - r * 0.72, y + r + 14, '#5a4e8c', 3);
+                this.pxLine(ctx, x, y, x + r * 0.72, y + r + 14, '#5a4e8c', 3);
+                // Outer & inner pixel rims
+                const segs = 40;
+                for (let i = 0; i < segs; i++) {
+                    const a = (i * Math.PI * 2) / segs;
                     ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(Math.round((x + gx) / 2), Math.round((y + gy) / 2), 1, 1);
-                    ctx.fillStyle = i % 2 === 0 ? '#ff85a1' : '#38bdf8';
-                    ctx.fillRect(gx - 2, gy - 1, 4, 3);
+                    ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r), 2, 2);
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.fillRect(Math.round(x + Math.cos(a) * (r * 0.65)), Math.round(y + Math.sin(a) * (r * 0.65)), 1, 1);
                 }
+                // 16 spokes + rotating pastel glowing cabins
+                const cabins = 16;
+                for (let i = 0; i < cabins; i++) {
+                    const a = this.t * 0.22 + (i * Math.PI * 2) / cabins;
+                    const gx = x + Math.cos(a) * r;
+                    const gy = y + Math.sin(a) * r;
+                    this.pxLine(ctx, x, y, gx, gy, 'rgba(255,255,255,0.55)', 1);
+                    ctx.fillStyle = i % 3 === 0 ? '#ff85a1' : (i % 3 === 1 ? '#38bdf8' : '#fbbf24');
+                    ctx.fillRect(Math.round(gx) - 3, Math.round(gy) - 2, 6, 5);
+                    ctx.fillStyle = '#fff9c4';
+                    ctx.fillRect(Math.round(gx) - 2, Math.round(gy) - 1, 4, 2);
+                }
+                this.pxCircle(ctx, x, y, 5, '#fef08a');
+                this.pxCircle(ctx, x, y, 3, '#ff5c8a');
+            },
+
+            drawShinkansen32(ctx, bridgeY, p) {
+                const tx = Math.round(this.trainX);
+                const ty = bridgeY - 12;
+
+                // Speed boost anime light-trails
+                if (this.trainBoost > 0.7) {
+                    const trailAlpha = Math.min(0.65, this.trainBoost * 0.14);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${trailAlpha.toFixed(2)})`;
+                    for (let k = 1; k <= 6; k++) {
+                        ctx.fillRect(tx - k * 14, ty + 3 + (k % 2) * 3, 12, 2);
+                    }
+                }
+
+                // Glowing headlight cone ahead of nose
+                const noseTip = tx + 5 * 44 + 14;
+                ctx.fillStyle = p.night ? 'rgba(254, 240, 138, 0.26)' : 'rgba(255, 255, 224, 0.22)';
+                for (let hx = 0; hx < 46; hx += 2) {
+                    const spread = Math.floor(hx * 0.2);
+                    ctx.fillRect(noseTip + hx, ty + 5 - spread, 2, 3 + spread * 2);
+                }
+
+                // 5-car sleek bullet train
+                for (let car = 0; car < 5; car++) {
+                    const cx = tx + car * 44;
+                    ctx.fillStyle = p.train;
+                    ctx.fillRect(cx, ty, 41, 11);
+                    // Roof highlight & sleek blue/gold stripe
+                    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+                    ctx.fillRect(cx + 1, ty, 39, 2);
+                    ctx.fillStyle = p.trainStripe;
+                    ctx.fillRect(cx, ty + 7, 41, 2);
+                    ctx.fillStyle = '#334155';
+                    ctx.fillRect(cx, ty + 10, 41, 2);
+                    // Windows
+                    ctx.fillStyle = p.night ? '#fef08a' : '#38bdf8';
+                    for (let wx = cx + 4; wx < cx + 36; wx += 7) {
+                        ctx.fillRect(wx, ty + 3, 5, 3);
+                    }
+                    // Car coupler
+                    if (car < 4) {
+                        ctx.fillStyle = '#1e293b';
+                        ctx.fillRect(cx + 41, ty + 3, 3, 7);
+                    }
+                    // Pantograph on car 2
+                    if (car === 2) {
+                        this.pxLine(ctx, cx + 16, ty, cx + 22, ty - 7, '#334155', 1);
+                        this.pxLine(ctx, cx + 28, ty, cx + 22, ty - 7, '#334155', 1);
+                        ctx.fillStyle = '#1e293b';
+                        ctx.fillRect(cx + 18, ty - 8, 8, 2);
+                    }
+                }
+                // Aerodynamic tapered nose cone (front car)
+                const nx = tx + 5 * 44 - 3;
+                ctx.fillStyle = p.train;
+                ctx.fillRect(nx, ty + 2, 7, 9);
+                ctx.fillRect(nx + 7, ty + 5, 6, 6);
+                ctx.fillRect(nx + 13, ty + 7, 4, 4);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(nx + 2, ty + 3, 5, 3);
+                ctx.fillStyle = p.trainStripe;
+                ctx.fillRect(nx, ty + 7, 13, 2);
                 ctx.fillStyle = '#fef08a';
-                ctx.fillRect(x - 2, y - 2, 4, 4);
+                ctx.fillRect(nx + 14, ty + 8, 2, 2);
+
+                // Electric pantograph sparks
+                this.pantSparks.forEach(sp => {
+                    ctx.fillStyle = sp.life > 0.5 ? '#ffffff' : '#38bdf8';
+                    ctx.fillRect(Math.round(sp.x), Math.round(sp.y), 2, 2);
+                });
             },
 
             draw() {
@@ -18091,236 +18424,293 @@ CONVERSATION RULES:
                 const w = this.w;
                 const h = this.h;
                 const p = this.getPalette();
-                const horizonY = Math.floor(h * 0.84);
+                const horizonY = Math.floor(h * 0.83);
                 const waterH = h - horizonY;
 
-                // 1. Banded pixel anime sky
+                // 1. 8-Band Bayer-Dithered 32-Bit Sky
                 this.drawBandSky(ctx, w, h, p.sky);
 
-                // 2. Stars (night/winter) + shooting stars
+                // 2. Twinkling Starfield + Diagonal Shooting Stars
                 if (this.sceneKey === 'matsuri' || this.sceneKey === 'ghibli' || this.sceneKey === 'snow') {
                     this.stars.forEach(s => {
-                        const tw = 0.4 + 0.6 * Math.sin(this.t * 1.4 + s.phase);
-                        if (tw < 0.3) return;
-                        ctx.fillStyle = this.sceneKey === 'snow' ? 'rgba(255,255,255,0.6)' : (s.big ? '#fff7c2' : '#e2e8f0');
+                        const tw = 0.35 + 0.65 * Math.sin(this.t * 1.5 + s.phase);
+                        if (tw < 0.25) return;
+                        ctx.fillStyle = this.sceneKey === 'snow' ? 'rgba(255,255,255,0.65)' : (s.sz === 3 ? '#fff7c2' : '#e2e8f0');
                         const sx = Math.round(s.rx * w);
                         const sy = Math.round(s.ry * h);
-                        ctx.fillRect(sx, sy, s.big ? 2 : 1, s.big ? 2 : 1);
+                        if (s.sz === 3) {
+                            ctx.fillRect(sx - 1, sy, 3, 1);
+                            ctx.fillRect(sx, sy - 1, 1, 3);
+                        } else {
+                            ctx.fillRect(sx, sy, s.sz, s.sz);
+                        }
                     });
                 }
                 this.shootingStars.forEach(st => {
-                    ctx.fillStyle = '#fff7d6';
-                    for (let k = 0; k < 5; k++) {
-                        ctx.fillRect(Math.round(st.x - k * 3), Math.round(st.y - k * 1.3), Math.max(1, 3 - Math.floor(k / 2)), 1);
+                    for (let k = 0; k < 10; k++) {
+                        ctx.fillStyle = k < 3 ? '#fffde7' : (k < 6 ? '#fde68a' : 'rgba(255,255,255,0.45)');
+                        ctx.fillRect(Math.round(st.x - k * 4), Math.round(st.y - k * 1.7), Math.max(1, 3 - Math.floor(k / 4)), Math.max(1, 2 - Math.floor(k / 6)));
                     }
                 });
 
-                // 3. Sun / Crescent Moon (with subtle parallax)
-                const pxSky = Math.round(-this.smoothMX * 4);
-                const pySky = Math.round(-this.smoothMY * 2);
+                // 3. Sculpted Circular Sun / Cratered Crescent Moon + Halo Rings
+                const pxSky = Math.round(-this.smoothMX * 7);
+                const pySky = Math.round(-this.smoothMY * 4);
                 const sunX = Math.round(w * (this.sceneKey === 'matsuri' ? 0.8 : 0.5) + pxSky);
-                const sunY = Math.round(h * (this.sceneKey === 'ghibli' ? 0.58 : (this.sceneKey === 'matsuri' ? 0.2 : 0.34)) + pySky);
-                const sunR = this.sceneKey === 'ghibli' ? 22 : (this.sceneKey === 'matsuri' ? 10 : 15);
-                ctx.fillStyle = p.sunRim;
-                ctx.fillRect(sunX - sunR - 2, sunY - sunR, (sunR + 2) * 2, sunR * 2);
-                ctx.fillStyle = p.sun;
-                ctx.fillRect(sunX - sunR, sunY - sunR, sunR * 2, sunR * 2);
-                if (this.sceneKey === 'matsuri') {
-                    ctx.fillStyle = p.sky[1];
-                    ctx.fillRect(sunX - 4, sunY - sunR, sunR + 4, sunR * 2 - 2);
-                } else if (this.sceneKey === 'retro') {
-                    // Retro vapor-anime striped sun
-                    ctx.fillStyle = p.sky[2];
-                    for (let r = 2; r < sunR; r += 4) {
-                        ctx.fillRect(sunX - sunR - 2, sunY + r, (sunR + 2) * 2, 2);
+                const sunY = Math.round(h * (this.sceneKey === 'ghibli' ? 0.58 : (this.sceneKey === 'matsuri' ? 0.2 : 0.32)) + pySky);
+                const sunR = this.sceneKey === 'ghibli' ? 44 : (this.sceneKey === 'matsuri' ? 20 : 30);
+
+                // Volumetric diagonal god-rays (Sakura & Ghibli)
+                if (this.sceneKey === 'sakura' || this.sceneKey === 'ghibli') {
+                    ctx.fillStyle = this.sceneKey === 'ghibli' ? 'rgba(255, 224, 150, 0.08)' : 'rgba(255, 255, 255, 0.11)';
+                    for (let r = -2; r <= 2; r++) {
+                        const rx0 = sunX + r * 36;
+                        for (let y = 0; y < horizonY; y += 2) {
+                            const shift = Math.floor((y - sunY) * 0.22);
+                            ctx.fillRect(rx0 + shift, y, 16, 2);
+                        }
                     }
                 }
 
-                // 4. Layered fluffy Ghibli clouds (parallax layer 1)
+                this.pxCircle(ctx, sunX, sunY, sunR + 18, p.sunRim);
+                this.pxCircle(ctx, sunX, sunY, sunR + 8, p.sunRim);
+                this.pxCircle(ctx, sunX, sunY, sunR, p.sunMid);
+                this.pxCircle(ctx, sunX, sunY, Math.floor(sunR * 0.78), p.sunCore);
+                if (this.sceneKey === 'matsuri') {
+                    this.pxCircle(ctx, sunX - 8, sunY - 4, sunR, p.sky[2]);
+                } else if (this.sceneKey === 'retro') {
+                    ctx.fillStyle = p.sky[3];
+                    for (let sy = 2; sy < sunR; sy += 7) {
+                        ctx.fillRect(sunX - sunR - 2, sunY + sy, (sunR + 2) * 2, 3);
+                    }
+                }
+
+                // 4. 4-Tone Billowy Ghibli Cumulus Clouds
                 this.clouds.forEach(c => {
-                    this.drawCloud(ctx, c.x + pxSky * (c.layer + 1) * 0.5, c.y + pySky * 0.5, c.w, p.cloudTop, p.cloudShd);
+                    this.drawCloud32(ctx, c.x + pxSky * (c.layer + 1) * 0.6, c.y + pySky * 0.6, c.w, c.h, p);
                 });
 
-                // 5. Fireworks bursts over sky
+                // 5. Trailing Chrysanthemum Hanabi Fireworks
                 this.fireworks.forEach(f => {
-                    if (f.life <= 0.1) return;
-                    ctx.fillStyle = f.color;
-                    const sz = f.life > 0.55 ? 2 : 1;
-                    ctx.fillRect(Math.round(f.x), Math.round(f.y), sz, sz);
+                    if (f.life <= 0.06) return;
+                    this.pxLine(ctx, f.px, f.py, f.x, f.y, f.color, f.life > 0.6 ? 2 : 1);
+                    ctx.fillStyle = f.life > 0.5 ? '#ffffff' : f.color;
+                    ctx.fillRect(Math.round(f.x), Math.round(f.y), f.life > 0.55 ? 3 : 2, f.life > 0.55 ? 3 : 2);
                 });
 
-                // 6. Distant Mountain / Mount Fuji or Tokyo 8-Bit skyline (parallax layer 2)
-                const pxMid = Math.round(-this.smoothMX * 8);
+                // 6. Distant Mountain Chains + Sculpted 32-Bit Mount Fuji OR Tokyo Tower Skyline
+                const pxMid = Math.round(-this.smoothMX * 14);
                 if (this.sceneKey === 'retro') {
-                    // Cute pastel Tokyo skyline + Tokyo Tower + Ferris Wheel
                     const blds = [
-                        { x: 0.05, bw: 24, bh: 44, c: '#7b74b8' },
-                        { x: 0.12, bw: 20, bh: 62, c: '#9b8ed6' },
-                        { x: 0.2,  bw: 28, bh: 38, c: '#f5a6c7' },
-                        { x: 0.34, bw: 22, bh: 54, c: '#7dd3fc' },
-                        { x: 0.56, bw: 26, bh: 46, c: '#a5b4fc' },
-                        { x: 0.72, bw: 24, bh: 68, c: '#7b74b8' },
-                        { x: 0.88, bw: 28, bh: 48, c: '#f5a6c7' }
+                        { x: 0.03, bw: 44, bh: 88, c: '#726bb0' },
+                        { x: 0.10, bw: 36, bh: 122, c: '#8f80cc' },
+                        { x: 0.16, bw: 50, bh: 74, c: '#f29bc1' },
+                        { x: 0.25, bw: 42, bh: 102, c: '#6ec4f2' },
+                        { x: 0.33, bw: 40, bh: 80, c: '#96a5f5' },
+                        { x: 0.56, bw: 46, bh: 92, c: '#7f8cf0' },
+                        { x: 0.64, bw: 38, bh: 118, c: '#726bb0' },
+                        { x: 0.72, bw: 52, bh: 76, c: '#f29bc1' },
+                        { x: 0.89, bw: 48, bh: 96, c: '#8f80cc' }
                     ];
                     blds.forEach((b, bi) => {
-                        const bx = Math.round(b.x * w + pxMid * 0.6);
+                        const bx = Math.round(b.x * w + pxMid * 0.55);
                         ctx.fillStyle = b.c;
                         ctx.fillRect(bx, horizonY - b.bh, b.bw, b.bh);
+                        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+                        ctx.fillRect(bx, horizonY - b.bh, 4, b.bh);
+                        ctx.fillStyle = '#334155';
+                        ctx.fillRect(bx + Math.floor(b.bw * 0.5), horizonY - b.bh - 14, 2, 14);
                         ctx.fillStyle = '#fef9c3';
-                        for (let wy = horizonY - b.bh + 5; wy < horizonY - 12; wy += 7) {
-                            for (let wx = bx + 4; wx < bx + b.bw - 5; wx += 6) {
-                                if (((wx + wy + bi) % 3) !== 0) ctx.fillRect(wx, wy, 3, 4);
+                        for (let wy = horizonY - b.bh + 10; wy < horizonY - 22; wy += 12) {
+                            for (let wx = bx + 8; wx < bx + b.bw - 8; wx += 10) {
+                                if (((wx + wy + bi * 3) % 3) !== 0) ctx.fillRect(wx, wy, 5, 6);
                             }
                         }
                     });
-                    this.drawTokyoTower(ctx, w * 0.49 + pxMid, horizonY - 6);
-                    this.drawFerrisWheel(ctx, w * 0.82 + pxMid * 0.8, horizonY - 34, 15);
+                    this.drawTokyoTower32(ctx, w * 0.48 + pxMid, horizonY - 12);
+                    this.drawFerrisWheel32(ctx, w * 0.82 + pxMid * 0.8, horizonY - 68, 34);
                 } else {
-                    // Rolling distant ridges
-                    ctx.fillStyle = p.farMtn;
-                    for (let x = 0; x < w; x += 4) {
-                        const hh = 22 + Math.round(Math.sin((x - pxMid * 0.4) * 0.03) * 8 + Math.cos(x * 0.07) * 5);
-                        ctx.fillRect(x, horizonY - hh, 4, hh);
+                    // Far atmospheric mountain range 1
+                    ctx.fillStyle = p.farMtn1;
+                    for (let x = 0; x < w; x += 2) {
+                        const hh = 56 + Math.round(Math.sin((x - pxMid * 0.25) * 0.015) * 16 + Math.cos(x * 0.033) * 10);
+                        ctx.fillRect(x, horizonY - hh, 2, hh);
                     }
-                    this.drawFuji(ctx, w * 0.5 + pxMid, horizonY - 4, Math.min(180, w * 0.42), Math.min(92, h * 0.36), p.fuji, p.snow);
+                    // Far ridge 2
+                    ctx.fillStyle = p.farMtn2;
+                    for (let x = 0; x < w; x += 2) {
+                        const hh = 36 + Math.round(Math.sin((x - pxMid * 0.45) * 0.022 + 1.4) * 12 + Math.cos(x * 0.048) * 6);
+                        ctx.fillRect(x, horizonY - hh, 2, hh);
+                    }
+                    this.drawFuji32(ctx, w * 0.5 + pxMid, horizonY - 8, Math.min(390, w * 0.46), Math.min(182, h * 0.4), p);
+                    // Soft valley mist hovering at Fuji's base
+                    ctx.fillStyle = p.night ? 'rgba(200, 190, 230, 0.14)' : 'rgba(255, 255, 255, 0.34)';
+                    ctx.fillRect(0, horizonY - 34, w, 14);
+                    ctx.fillStyle = p.night ? 'rgba(200, 190, 230, 0.08)' : 'rgba(255, 255, 255, 0.22)';
+                    ctx.fillRect(0, horizonY - 46, w, 12);
                 }
 
-                // 7. Pixel Viaduct Bridge + Animated Shinkansen / Enoden / Monorail
-                const bridgeY = horizonY - 14;
+                // 7. Arched Viaduct Bridge + Overhead Catenary Wires + 32-Bit Bullet Train
+                const bridgeY = horizonY - 26;
+                // Overhead catenary poles & sagging wire
+                ctx.fillStyle = p.bridgeHi;
+                for (let px = 40; px < w; px += 120) {
+                    ctx.fillRect(px, bridgeY - 28, 3, 28);
+                    ctx.fillRect(px - 6, bridgeY - 26, 15, 2);
+                }
+                ctx.fillStyle = 'rgba(51, 65, 85, 0.48)';
+                ctx.fillRect(0, bridgeY - 21, w, 1);
+
+                // Bridge deck + safety railing + arched piers
                 ctx.fillStyle = p.bridge;
-                ctx.fillRect(0, bridgeY, w, 4);
-                for (let x = 8; x < w; x += 28) {
-                    ctx.fillRect(x, bridgeY + 4, 5, 10);
+                ctx.fillRect(0, bridgeY, w, 26);
+                ctx.fillStyle = p.bridgeHi;
+                ctx.fillRect(0, bridgeY, w, 3);
+                ctx.fillStyle = p.sky[p.sky.length - 1];
+                for (let ax = 12; ax < w; ax += 62) {
+                    this.pxEllipse(ctx, ax + 22, bridgeY + 26, 20, 18, p.farMtn2);
                 }
-                const tx = Math.round(this.trainX);
-                const trainY = bridgeY - 6;
-                // Turbo trail when typing fast!
-                if (this.trainBoost > 0.6) {
-                    ctx.fillStyle = p.trainStripe;
-                    for (let k = 1; k < 5; k++) ctx.fillRect(tx - k * 9, trainY + 2, 6, 2);
-                }
-                for (let car = 0; car < 3; car++) {
-                    const cx = tx + car * 28;
-                    ctx.fillStyle = p.train;
-                    ctx.fillRect(cx, trainY, 26, 6);
-                    ctx.fillStyle = p.trainStripe;
-                    ctx.fillRect(cx, trainY + 4, 26, 2);
-                    ctx.fillStyle = p.night ? '#fef08a' : '#38bdf8';
-                    for (let wx = cx + 3; wx < cx + 23; wx += 5) {
-                        ctx.fillRect(wx, trainY + 1, 3, 2);
-                    }
-                }
+                this.drawShinkansen32(ctx, bridgeY, p);
 
-                // 8. Foreground Village, Torii, Pagoda & Swaying Sakura Trees (parallax layer 3)
-                const pxFg = Math.round(-this.smoothMX * 12);
-                ctx.fillStyle = p.hill;
+                // 8. Foreground Village Hills, Torii, Pagoda, Machiya & 4-Tone Sakura Trees
+                const pxFg = Math.round(-this.smoothMX * 20);
+                ctx.fillStyle = p.hill1;
+                ctx.fillRect(0, horizonY - 14, w, 8);
+                ctx.fillStyle = p.hill2;
                 ctx.fillRect(0, horizonY - 8, w, 8);
+
                 if (this.sceneKey !== 'retro') {
-                    const sway = Math.sin(this.t * 0.8) * (1 + this.windBoost);
-                    this.drawTorii(ctx, w * 0.12 + pxFg, horizonY - 6, p.accent, p.roof, this.sceneKey === 'snow');
-                    this.drawPagoda(ctx, w * 0.78 + pxFg, horizonY - 6, p.town, p.accent, p.night, this.sceneKey === 'snow');
-                    this.drawSakuraTree(ctx, w * 0.04 + pxFg, horizonY - 6, p.roof, p.leaf1, p.leaf2, sway);
-                    this.drawSakuraTree(ctx, w * 0.24 + pxFg, horizonY - 6, p.roof, p.leaf1, p.leaf2, sway * 0.8);
-                    this.drawSakuraTree(ctx, w * 0.88 + pxFg, horizonY - 6, p.roof, p.leaf1, p.leaf2, -sway * 0.7);
-                    // Cozy village Machiya roofs with twinkling lights
-                    for (let hx = 0.34; hx <= 0.68; hx += 0.085) {
-                        const x0 = Math.round(hx * w + pxFg);
-                        const bh = 10 + (Math.round(hx * 100) % 7);
-                        ctx.fillStyle = p.town;
-                        ctx.fillRect(x0, horizonY - 6 - bh, 18, bh);
-                        ctx.fillStyle = p.roof;
-                        ctx.fillRect(x0 - 2, horizonY - 8 - bh, 22, 3);
-                        if (p.night || this.sceneKey === 'snow') {
-                            ctx.fillStyle = Math.sin(this.t * 1.6 + hx * 20) > -0.2 ? '#fde68a' : '#f59e0b';
-                            ctx.fillRect(x0 + 4, horizonY - 4 - Math.floor(bh * 0.5), 4, 3);
-                            ctx.fillRect(x0 + 11, horizonY - 4 - Math.floor(bh * 0.5), 4, 3);
-                        }
-                    }
-                    // Hanging Festival Chōchin Lanterns (Matsuri scene)
+                    const sway = Math.sin(this.t * 0.85) * (1.8 + this.windBoost * 1.4);
+                    this.drawMachiyaRow(ctx, w, horizonY - 8, p, this.sceneKey === 'snow');
+                    this.drawTorii32(ctx, w * 0.11 + pxFg, horizonY - 8, p, this.sceneKey === 'snow');
+                    this.drawPagoda32(ctx, w * 0.78 + pxFg, horizonY - 8, p, p.night, this.sceneKey === 'snow');
+                    this.drawSakuraTree32(ctx, w * 0.04 + pxFg, horizonY - 8, p, 1.15, sway);
+                    this.drawSakuraTree32(ctx, w * 0.22 + pxFg, horizonY - 8, p, 0.95, sway * 0.8);
+                    this.drawSakuraTree32(ctx, w * 0.91 + pxFg, horizonY - 8, p, 1.2, -sway * 0.75);
+
+                    // Hanging Matsuri Chōchin lantern garlands
                     if (this.sceneKey === 'matsuri') {
-                        ctx.fillStyle = '#334155';
-                        ctx.fillRect(0, 14, w, 1);
-                        for (let lx = 18; lx < w - 12; lx += 32) {
-                            const sw = Math.round(Math.sin(this.t * 1.4 + lx * 0.05) * 1.5);
-                            const ly = 16 + Math.round(Math.sin((lx / w) * Math.PI) * 8);
-                            ctx.fillStyle = lx % 64 === 18 ? '#ff4d6d' : '#fbbf24';
-                            ctx.fillRect(lx + sw - 2, ly, 5, 6);
-                            ctx.fillStyle = '#fff7d6';
-                            ctx.fillRect(lx + sw - 1, ly + 2, 3, 2);
+                        for (let x = 0; x < w; x += 4) {
+                            const ly = 22 + Math.round(Math.sin((x / w) * Math.PI) * 20);
+                            ctx.fillStyle = '#334155';
+                            ctx.fillRect(x, ly, 4, 1);
+                        }
+                        for (let lx = 26; lx < w - 20; lx += 54) {
+                            const sw = Math.round(Math.sin(this.t * 1.5 + lx * 0.04) * 2);
+                            const ly = 24 + Math.round(Math.sin((lx / w) * Math.PI) * 20);
+                            this.pxCircle(ctx, lx + sw, ly + 7, 13, 'rgba(255, 130, 90, 0.16)');
+                            this.pxEllipse(ctx, lx + sw, ly + 7, 5, 7, lx % 108 === 26 ? '#ff4d6d' : '#fbbf24');
+                            ctx.fillStyle = '#fff9d6';
+                            ctx.fillRect(lx + sw - 2, ly + 4, 4, 6);
+                            ctx.fillStyle = '#1e293b';
+                            ctx.fillRect(lx + sw - 3, ly, 6, 2);
+                            ctx.fillRect(lx + sw - 3, ly + 13, 6, 2);
                         }
                     }
-                    // Rising Onsen Steam (Snow scene)
+
+                    // Rising soft Onsen steam puffs (Snow scene)
                     if (this.sceneKey === 'snow') {
                         this.steamPuffs.forEach(s => {
-                            ctx.fillStyle = `rgba(255,255,255,${Math.max(0, s.life * 0.65).toFixed(2)})`;
-                            const sz = Math.round(s.r);
-                            ctx.fillRect(Math.round(s.x), Math.round(s.y), sz, sz);
+                            this.pxEllipse(ctx, s.x, s.y, s.r * 1.2, s.r * 0.85, `rgba(255,255,255,${Math.max(0, s.life * 0.56).toFixed(2)})`);
                         });
                     }
                 }
 
-                // 9. Daytime flapping swallows (Sakura & Retro)
+                // 9. Detailed Flapping Swallows (Sakura & Retro)
                 if (this.sceneKey === 'sakura' || this.sceneKey === 'retro') {
-                    ctx.fillStyle = p.roof;
                     this.birds.forEach(b => {
-                        const flap = Math.sin(this.t * 4 + b.phase) > 0 ? -1 : 1;
-                        const bx = Math.round(b.x);
-                        const by = Math.round(b.y);
-                        ctx.fillRect(bx - 2, by + flap, 2, 1);
-                        ctx.fillRect(bx, by, 1, 1);
-                        ctx.fillRect(bx + 1, by + flap, 2, 1);
+                        const flap = Math.sin(this.t * 4.5 + b.phase) * 3;
+                        const bx = Math.round(b.x), by = Math.round(b.y);
+                        this.pxLine(ctx, bx - 6, by + flap, bx, by, p.roof, 1);
+                        this.pxLine(ctx, bx, by, bx + 6, by + flap, p.roof, 1);
                     });
                 }
 
-                // 10. Reflective Shimmering Water Strip with animated scanline ripples
+                // 10. 32-Bit Reflective Water Strip with Sun/Moon Shimmer & Inverted Silhouettes
                 const bandWH = Math.ceil(waterH / p.water.length);
                 for (let i = 0; i < p.water.length; i++) {
                     ctx.fillStyle = p.water[i];
                     ctx.fillRect(0, horizonY + i * bandWH, w, bandWH + 1);
                 }
-                // Sun/Moon water reflection shimmer
-                ctx.fillStyle = p.night ? 'rgba(254, 240, 138, 0.48)' : 'rgba(255, 255, 255, 0.55)';
+                // Inverted Fuji subtle reflection
+                if (this.sceneKey !== 'retro') {
+                    ctx.fillStyle = 'rgba(30, 40, 70, 0.14)';
+                    const fcx = Math.round(w * 0.5 + pxMid);
+                    for (let ry = 0; ry < Math.min(waterH, 42); ry += 2) {
+                        const rw = Math.max(8, Math.round(140 - ry * 2.8));
+                        const disp = Math.round(Math.sin(this.t * 2.2 + ry * 0.6) * 3);
+                        ctx.fillRect(fcx - Math.floor(rw / 2) + disp, horizonY + ry, rw, 2);
+                    }
+                }
+                // Sun/Moon water shimmer column
+                ctx.fillStyle = p.night ? 'rgba(254, 240, 138, 0.5)' : 'rgba(255, 255, 255, 0.58)';
                 for (let y = horizonY + 2; y < h; y += 3) {
-                    const rw = Math.max(4, Math.round(sunR * 1.6 - (y - horizonY) * 0.15 + Math.sin(this.t * 2 + y * 0.5) * 4));
-                    const rx = Math.round(sunX - rw / 2 + Math.sin(this.t * 1.8 + y) * 3);
+                    const rw = Math.max(8, Math.round(sunR * 1.9 - (y - horizonY) * 0.25 + Math.sin(this.t * 2.2 + y * 0.45) * 6));
+                    const rx = Math.round(sunX - rw / 2 + Math.sin(this.t * 1.8 + y * 0.35) * 4);
                     ctx.fillRect(rx, y, rw, 1);
                 }
-                // Train reflection smear in water
-                ctx.fillStyle = p.night ? 'rgba(254, 240, 138, 0.32)' : 'rgba(255, 255, 255, 0.28)';
-                ctx.fillRect(tx, horizonY + 4, 80, 2);
+                // Passing train reflection streak
+                ctx.fillStyle = p.night ? 'rgba(254, 240, 138, 0.36)' : 'rgba(255, 255, 255, 0.3)';
+                for (let ty = horizonY + 4; ty < horizonY + 18; ty += 3) {
+                    ctx.fillRect(Math.round(this.trainX + Math.sin(this.t * 3 + ty) * 4), ty, 200, 1);
+                }
+                // Sparkle water glints
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
+                for (let gx = 0; gx < 14; gx++) {
+                    const sx = Math.round(((gx * 97 + this.t * 12) % w));
+                    const sy = horizonY + 5 + ((gx * 19) % Math.max(8, waterH - 8));
+                    if (Math.sin(this.t * 3 + gx) > 0.35) ctx.fillRect(sx, sy, 4, 1);
+                }
 
-                // 11. Fireflies (Ghibli & Matsuri)
+                // 11. Warm Glowing Fireflies (Ghibli & Matsuri)
                 if (this.sceneKey === 'ghibli' || this.sceneKey === 'matsuri') {
                     this.fireflies.forEach(f => {
-                        const glow = 0.4 + 0.6 * Math.sin(this.t * 2.4 + f.phase);
-                        if (glow < 0.35) return;
+                        const glow = 0.35 + 0.65 * Math.sin(this.t * 2.4 + f.phase);
+                        if (glow < 0.3) return;
+                        const fx = Math.round(f.rx * w + Math.sin(this.t + f.phase) * 9);
+                        const fy = Math.round(f.ry * h + Math.cos(this.t * 0.8 + f.phase) * 5);
+                        this.pxCircle(ctx, fx, fy, 4, 'rgba(254, 240, 138, 0.22)');
                         ctx.fillStyle = '#fef08a';
-                        ctx.fillRect(Math.round(f.rx * w + Math.sin(this.t + f.phase) * 5), Math.round(f.ry * h + Math.cos(this.t * 0.8 + f.phase) * 3), 2, 2);
+                        ctx.fillRect(fx - 1, fy - 1, 2, 2);
                     });
                 }
 
-                // 12. Falling Petals / Snowflakes
+                // 12. Multi-Depth Falling Petals / Snowflakes
                 const pal = window.__currentThemeParticleColors || ['#ff8fab', '#fbbf24', '#7dd3fc', '#ffb3c6'];
                 this.particles.forEach((pt, idx) => {
                     ctx.fillStyle = this.sceneKey === 'snow' ? '#ffffff' : pal[idx % pal.length];
-                    ctx.fillRect(Math.round(pt.rx * w), Math.round(pt.ry * h), pt.sz, pt.sz);
+                    const x = Math.round(pt.rx * w), y = Math.round(pt.ry * h);
+                    if (pt.sz === 3 && this.sceneKey !== 'snow') {
+                        ctx.fillRect(x, y, 2, 2);
+                        ctx.fillRect(x + 1, y + 1, 2, 2);
+                    } else {
+                        ctx.fillRect(x, y, pt.sz, pt.sz);
+                    }
                 });
 
-                // 13. Rising Spirit Lanterns carrying mastered Japanese words!
+                // 13. Sculpted 32-Bit Rising Spirit Lanterns carrying mastered Japanese words!
                 this.spiritLanterns.forEach(l => {
                     const lx = Math.round(l.x);
                     const ly = Math.round(l.y);
                     ctx.save();
-                    ctx.globalAlpha = Math.max(0, Math.min(1, l.life * 1.4));
+                    ctx.globalAlpha = Math.max(0, Math.min(1, l.life * 1.45));
+                    this.pxCircle(ctx, lx, ly, 16, 'rgba(255, 190, 90, 0.22)');
+                    this.pxCircle(ctx, lx, ly, 10, 'rgba(255, 220, 120, 0.34)');
+                    // Tapered lantern body + top/bottom wooden rims + flame core
+                    ctx.fillStyle = '#78350f';
+                    ctx.fillRect(lx - 5, ly - 8, 10, 2);
+                    ctx.fillRect(lx - 4, ly + 7, 8, 2);
                     ctx.fillStyle = '#ff9f43';
-                    ctx.fillRect(lx - 4, ly - 5, 9, 10);
-                    ctx.fillStyle = '#fef08a';
-                    ctx.fillRect(lx - 2, ly - 3, 5, 6);
+                    ctx.fillRect(lx - 6, ly - 6, 12, 13);
+                    ctx.fillStyle = '#fde68a';
+                    ctx.fillRect(lx - 4, ly - 4, 8, 9);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(lx - 2, ly - 1, 4, 4);
                     if (l.text) {
-                        ctx.font = 'bold 9px "Noto Sans JP", sans-serif';
+                        ctx.font = 'bold 14px "Noto Sans JP", sans-serif';
                         ctx.textAlign = 'center';
-                        ctx.fillStyle = p.night ? '#fff7d6' : '#272343';
-                        ctx.fillText(l.text, lx, ly - 8);
+                        ctx.fillStyle = p.night ? '#fff9d6' : '#272343';
+                        ctx.fillText(l.text, lx, ly - 13);
                     }
                     ctx.restore();
                 });
