@@ -7072,7 +7072,7 @@
             width: 100%;
         }
 
-        /* ========== KANAWORLD LIVING 8-BIT ANIME × GHIBLI BACKGROUND ========== */
+        /* ========== KANAWORLD LIVING 64-BIT HD-2D ANIME × GHIBLI BACKGROUND ========== */
         body::before {
             display: none !important;
         }
@@ -7084,8 +7084,6 @@
             height: 100vh;
             pointer-events: none;
             z-index: 0;
-            image-rendering: pixelated;
-            image-rendering: crisp-edges;
         }
 
         .container {
@@ -18436,39 +18434,35 @@ CONVERSATION RULES:
             document.getElementById('kana-cheat-modal')?.classList.remove('open');
         }
 
-        // ========== KANAWORLD: 5 LIVING 32-BIT HD-2D ANIME × GHIBLI JAPANESE DIORAMAS ==========
+        // ========== KANAWORLD: 5 LIVING 64-BIT HD-2D ANIME × GHIBLI JAPANESE WORLDS ==========
         const WORLD_SCENES = [
             { key: 'sakura',  label: 'Bình minh' },
             { key: 'ghibli',  label: 'Hoàng hôn' },
             { key: 'matsuri', label: 'Đêm lễ hội' },
             { key: 'snow',    label: 'Tuyết Fuji' },
-            { key: 'retro',   label: 'Tokyo 32-Bit' }
-        ];
-
-        const BAYER_4 = [
-            [ 0,  8,  2, 10],
-            [12,  4, 14,  6],
-            [ 3, 11,  1,  9],
-            [15,  7, 13,  5]
+            { key: 'retro',   label: 'Tokyo 64-Bit' }
         ];
 
         const KanaWorldEngine = {
+            bitDepth: 64,
             sceneKey: 'sakura',
             canvas: null,
             ctx: null,
-            pixelScale: 1.6,
-            w: 800,
-            h: 450,
+            pixelScale: 1.0,
+            w: 1280,
+            h: 720,
             t: 0,
             mouseNX: 0,
             mouseNY: 0,
             smoothMX: 0,
             smoothMY: 0,
-            trainX: -180,
+            trainX: -280,
             trainBoost: 0,
             windBoost: 0,
+            fishJumpCooldown: 140,
             rafId: null,
             clouds: [],
+            cirrus: [],
             stars: [],
             particles: [],
             fireworks: [],
@@ -18477,7 +18471,14 @@ CONVERSATION RULES:
             birds: [],
             steamPuffs: [],
             fireflies: [],
+            dragonflies: [],
             pantSparks: [],
+            koiFish: [],
+            jumpingFish: [],
+            waterRipples: [],
+            waterSplashes: [],
+            lilyPads: [],
+            boat: null,
 
             init() {
                 if (this.canvas) return;
@@ -18510,91 +18511,107 @@ CONVERSATION RULES:
                 if (!this.canvas) return;
                 const iw = window.innerWidth || 1280;
                 const ih = window.innerHeight || 720;
-                this.w = Math.max(480, Math.ceil(iw / this.pixelScale));
-                this.h = Math.max(280, Math.ceil(ih / this.pixelScale));
+                const scale = Math.max(1, iw / 1440);
+                this.w = Math.max(640, Math.round(iw / scale));
+                this.h = Math.max(360, Math.round(ih / scale));
                 this.canvas.width = this.w;
                 this.canvas.height = this.h;
-                if (this.ctx) this.ctx.imageSmoothingEnabled = false;
-            },
-
-            // ---- Crisp 32-Bit Pixel Raster Primitives ----
-            pxCircle(ctx, cx, cy, r, color) {
-                const icx = Math.round(cx);
-                const icy = Math.round(cy);
-                const ir = Math.max(1, Math.round(r));
-                ctx.fillStyle = color;
-                const r2 = ir * ir;
-                for (let dy = -ir; dy <= ir; dy++) {
-                    const dx = Math.floor(Math.sqrt(Math.max(0, r2 - dy * dy)));
-                    ctx.fillRect(icx - dx, icy + dy, dx * 2 + 1, 1);
-                }
-            },
-
-            pxEllipse(ctx, cx, cy, rx, ry, color) {
-                const icx = Math.round(cx);
-                const icy = Math.round(cy);
-                const irx = Math.max(1, Math.round(rx));
-                const iry = Math.max(1, Math.round(ry));
-                ctx.fillStyle = color;
-                for (let dy = -iry; dy <= iry; dy++) {
-                    const norm = 1 - (dy * dy) / (iry * iry);
-                    if (norm < 0) continue;
-                    const dx = Math.floor(Math.sqrt(norm) * irx);
-                    ctx.fillRect(icx - dx, icy + dy, dx * 2 + 1, 1);
-                }
-            },
-
-            pxLine(ctx, x0, y0, x1, y1, color, thickness = 1) {
-                let ix0 = Math.round(x0), iy0 = Math.round(y0);
-                const ix1 = Math.round(x1), iy1 = Math.round(y1);
-                const dx = Math.abs(ix1 - ix0), dy = Math.abs(iy1 - iy0);
-                const sx = ix0 < ix1 ? 1 : -1, sy = iy0 < iy1 ? 1 : -1;
-                let err = dx - dy;
-                ctx.fillStyle = color;
-                const half = Math.floor(thickness / 2);
-                while (true) {
-                    ctx.fillRect(ix0 - half, iy0 - half, thickness, thickness);
-                    if (ix0 === ix1 && iy0 === iy1) break;
-                    const e2 = err * 2;
-                    if (e2 > -dy) { err -= dy; ix0 += sx; }
-                    if (e2 < dx) { err += dx; iy0 += sy; }
-                }
+                if (this.ctx) this.ctx.imageSmoothingEnabled = true;
             },
 
             seedEntities() {
-                this.clouds = Array.from({ length: 8 }, (_, i) => ({
-                    x: (i / 8) * 980 + Math.random() * 80,
-                    y: 28 + (i % 3) * 34 + Math.random() * 18,
-                    w: 62 + (i % 3) * 32,
-                    h: 18 + (i % 3) * 7,
-                    spd: 0.08 + (i % 3) * 0.045,
-                    layer: i % 2
+                this.clouds = Array.from({ length: 9 }, (_, i) => ({
+                    rx: (i / 9) * 1.15 - 0.08 + Math.random() * 0.06,
+                    ry: 0.09 + (i % 3) * 0.085 + Math.random() * 0.03,
+                    scale: 0.72 + (i % 3) * 0.34 + Math.random() * 0.16,
+                    spd: 0.00012 + (i % 3) * 0.000055,
+                    layer: i % 2,
+                    seed: i * 1.7 + 0.5
                 }));
-                this.stars = Array.from({ length: 96 }, () => ({
+                this.cirrus = Array.from({ length: 5 }, (_, i) => ({
                     rx: Math.random(),
-                    ry: Math.random() * 0.58,
+                    ry: 0.06 + i * 0.05 + Math.random() * 0.02,
+                    len: 0.12 + Math.random() * 0.12,
+                    spd: 0.00008 + Math.random() * 0.00006
+                }));
+                this.stars = Array.from({ length: 130 }, () => ({
+                    rx: Math.random(),
+                    ry: Math.random() * 0.56,
                     phase: Math.random() * Math.PI * 2,
-                    sz: Math.random() < 0.16 ? 3 : (Math.random() < 0.45 ? 2 : 1)
+                    sz: Math.random() < 0.12 ? 2.4 : (Math.random() < 0.42 ? 1.5 : 0.9),
+                    tint: Math.random() < 0.25 ? '#fde68a' : (Math.random() < 0.55 ? '#dbeafe' : '#ffffff')
                 }));
-                this.particles = Array.from({ length: 56 }, () => ({
+                this.particles = Array.from({ length: 68 }, () => ({
                     rx: Math.random(),
-                    ry: Math.random(),
-                    vx: -0.25 - Math.random() * 0.42,
-                    vy: 0.28 + Math.random() * 0.48,
+                    ry: Math.random() * 0.95,
+                    vx: -0.00035 - Math.random() * 0.00055,
+                    vy: 0.00065 + Math.random() * 0.00085,
                     phase: Math.random() * Math.PI * 2,
-                    sz: Math.random() < 0.28 ? 3 : (Math.random() < 0.72 ? 2 : 1)
+                    rot: Math.random() * Math.PI * 2,
+                    vrot: (Math.random() - 0.5) * 0.05,
+                    sz: 3.2 + Math.random() * 3.8
                 }));
-                this.birds = Array.from({ length: 7 }, (_, i) => ({
-                    x: Math.random() * 900,
-                    y: 42 + i * 18 + Math.random() * 24,
-                    spd: 0.52 + Math.random() * 0.34,
-                    phase: Math.random() * 6.28
-                }));
-                this.fireflies = Array.from({ length: 28 }, () => ({
+                this.birds = Array.from({ length: 8 }, (_, i) => ({
                     rx: Math.random(),
-                    ry: 0.58 + Math.random() * 0.3,
-                    phase: Math.random() * 6.28
+                    ry: 0.11 + (i % 4) * 0.055 + Math.random() * 0.04,
+                    spd: 0.00055 + Math.random() * 0.00045,
+                    size: 0.72 + Math.random() * 0.55,
+                    phase: Math.random() * Math.PI * 2
                 }));
+                this.fireflies = Array.from({ length: 34 }, () => ({
+                    rx: Math.random(),
+                    ry: 0.55 + Math.random() * 0.4,
+                    phase: Math.random() * Math.PI * 2,
+                    spd: 0.6 + Math.random() * 0.9,
+                    sz: 1.8 + Math.random() * 1.8
+                }));
+                this.dragonflies = Array.from({ length: 7 }, (_, i) => ({
+                    rx: 0.08 + Math.random() * 0.84,
+                    ry: 0.70 + Math.random() * 0.22,
+                    vx: (i % 2 === 0 ? 1 : -1) * (0.00065 + Math.random() * 0.0006),
+                    vy: 0,
+                    phase: Math.random() * Math.PI * 2,
+                    color: i % 3 === 0 ? '#38bdf8' : (i % 3 === 1 ? '#fb7185' : '#34d399')
+                }));
+
+                const koiStyles = [
+                    { name: 'kohaku', base: '#fff7ed', patch: '#ef4444', patch2: '#dc2626', fin: 'rgba(255,255,255,0.68)' },
+                    { name: 'sanke',  base: '#f8fafc', patch: '#f97316', patch2: '#1e293b', fin: 'rgba(241,245,249,0.66)' },
+                    { name: 'ogon',   base: '#fde047', patch: '#f59e0b', patch2: '#fef9c3', fin: 'rgba(254,240,138,0.62)' },
+                    { name: 'showa',  base: '#fb923c', patch: '#ea580c', patch2: '#fff7ed', fin: 'rgba(255,237,213,0.64)' },
+                    { name: 'asagi',  base: '#93c5fd', patch: '#3b82f6', patch2: '#fb7185', fin: 'rgba(219,234,254,0.62)' }
+                ];
+                this.koiFish = Array.from({ length: 10 }, (_, i) => ({
+                    rx: 0.08 + (i / 10) * 0.84 + Math.random() * 0.05,
+                    ry: 0.77 + (i % 4) * 0.048 + Math.random() * 0.025,
+                    dir: i % 2 === 0 ? 1 : -1,
+                    spd: 0.00028 + Math.random() * 0.00026,
+                    size: 0.82 + (i % 3) * 0.24 + Math.random() * 0.16,
+                    phase: Math.random() * Math.PI * 2,
+                    dartBoost: 0,
+                    style: koiStyles[i % koiStyles.length]
+                }));
+
+                // Lily pads clustered along left & right edges so center lake stays clean
+                const leftPads = [
+                    { rx: 0.06, ry: 0.89, r: 16, rot: 0.4,  lotus: true,  lColor: '#ff9ebb' },
+                    { rx: 0.12, ry: 0.92, r: 13, rot: 1.6,  lotus: false, lColor: '#fff5f8' },
+                    { rx: 0.17, ry: 0.86, r: 11, rot: 2.3,  lotus: true,  lColor: '#ffe4ee' },
+                    { rx: 0.22, ry: 0.94, r: 14, rot: -0.5, lotus: false, lColor: '#ff85a1' },
+                    { rx: 0.04, ry: 0.82, r: 10, rot: 0.9,  lotus: false, lColor: '#fff5f8' }
+                ];
+                const rightPads = [
+                    { rx: 0.92, ry: 0.89, r: 17, rot: 2.8,  lotus: true,  lColor: '#ff85a1' },
+                    { rx: 0.85, ry: 0.93, r: 13, rot: 0.7,  lotus: true,  lColor: '#fff7fb' },
+                    { rx: 0.79, ry: 0.87, r: 12, rot: -1.1, lotus: false, lColor: '#ff9ebb' },
+                    { rx: 0.95, ry: 0.82, r: 11, rot: 1.9,  lotus: true,  lColor: '#ffc2d4' }
+                ];
+                this.lilyPads = [...leftPads, ...rightPads].map((p, idx) => ({ ...p, phase: idx * 0.9 }));
+
+                this.boat = { rx: 0.34, ry: 0.795, dir: 1, spd: 0.000105, phase: 0 };
+                this.jumpingFish = [];
+                this.waterRipples = [];
+                this.waterSplashes = [];
                 this.steamPuffs = [];
                 this.pantSparks = [];
             },
@@ -18608,157 +18625,301 @@ CONVERSATION RULES:
             },
 
             onKeyHit() {
-                this.trainBoost = Math.min(4.6, this.trainBoost + 0.75);
-                this.windBoost = Math.min(2.4, this.windBoost + 0.45);
-                // Electric blue pantograph spark on active keypress
-                if (this.pantSparks.length < 18) {
-                    const horizonY = Math.floor(this.h * 0.83);
-                    const px = this.trainX + 64;
-                    const py = horizonY - 38;
-                    for (let i = 0; i < 3; i++) {
+                this.trainBoost = Math.min(5.2, this.trainBoost + 0.82);
+                this.windBoost = Math.min(2.8, this.windBoost + 0.48);
+                // Electric cyan-white pantograph spark on active keypress
+                if (this.pantSparks.length < 24) {
+                    const horizonY = Math.floor(this.h * 0.72);
+                    const bridgeY = horizonY - 26;
+                    const px = this.trainX + 128;
+                    const py = bridgeY - 26;
+                    for (let i = 0; i < 4; i++) {
                         this.pantSparks.push({
                             x: px, y: py,
-                            vx: (Math.random() - 0.7) * 1.4,
-                            vy: -0.6 - Math.random() * 0.8,
+                            vx: (Math.random() - 0.65) * 2.2,
+                            vy: -1.0 - Math.random() * 1.4,
                             life: 1.0
                         });
                     }
                 }
+                // Playfully dart 2 nearby koi on key hit
+                if (this.koiFish.length) {
+                    const idx = Math.floor(Math.random() * this.koiFish.length);
+                    this.koiFish[idx].dartBoost = Math.min(2.6, this.koiFish[idx].dartBoost + 0.9);
+                }
             },
 
             onWordComplete(wordText, streak = 1) {
-                this.trainBoost = Math.min(5.2, this.trainBoost + 1.6);
-                this.spawnFirework(null, null, streak >= 5 ? 24 : 18);
+                this.trainBoost = Math.min(6.0, this.trainBoost + 1.8);
+                this.spawnFirework(null, null, streak >= 5 ? 30 : 22);
                 this.spawnSpiritLantern(wordText || '花');
+                this.spawnJumpingFish(streak >= 5 ? 2 : 1);
             },
 
             onCombo(streak = 5) {
-                this.trainBoost = 6.2;
-                this.windBoost = 2.6;
+                this.trainBoost = 7.2;
+                this.windBoost = 3.0;
                 const w = this.w, h = this.h;
-                this.spawnFirework(w * 0.25, h * 0.24, 24);
-                setTimeout(() => this.spawnFirework(w * 0.50, h * 0.17, 28), 150);
-                setTimeout(() => this.spawnFirework(w * 0.75, h * 0.25, 24), 300);
-                this.shootingStars.push({ x: w * 0.1, y: 18, vx: 5.2, vy: 2.2, life: 1.0 });
-                this.shootingStars.push({ x: w * 0.34, y: 10, vx: 4.8, vy: 2.0, life: 1.0 });
+                this.spawnFirework(w * 0.25, h * 0.22, 28);
+                setTimeout(() => this.spawnFirework(w * 0.50, h * 0.16, 34), 140);
+                setTimeout(() => this.spawnFirework(w * 0.75, h * 0.23, 28), 280);
+                this.shootingStars.push({ x: w * 0.12, y: 26, vx: 6.6, vy: 2.8, life: 1.0 });
+                this.shootingStars.push({ x: w * 0.36, y: 16, vx: 6.1, vy: 2.5, life: 1.0 });
+                this.spawnJumpingFish(3);
             },
 
-            spawnFirework(tx = null, ty = null, count = 20) {
-                if (this.fireworks.length > 140) return;
+            spawnWaterSplash(x, y, strength = 1) {
+                if (this.waterRipples.length < 28) {
+                    this.waterRipples.push({ x, y, r: 4, maxR: 38 * strength, alpha: 0.78, lw: 1.8 });
+                    this.waterRipples.push({ x, y, r: 1, maxR: 24 * strength, alpha: 0.62, lw: 1.2 });
+                }
+                const count = Math.round(9 * strength);
+                for (let i = 0; i < count; i++) {
+                    if (this.waterSplashes.length >= 110) break;
+                    const ang = -Math.PI * (0.14 + Math.random() * 0.72);
+                    const spd = (1.6 + Math.random() * 2.8) * strength;
+                    this.waterSplashes.push({
+                        x: x + (Math.random() - 0.5) * 8,
+                        y: y - 1,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd - 0.7,
+                        r: 1.5 + Math.random() * 2.2,
+                        life: 1.0
+                    });
+                }
+            },
+
+            spawnJumpingFish(count = 1) {
+                const horizonY = Math.floor(this.h * 0.72);
+                const palettes = [
+                    { body: '#ff6b6b', belly: '#fff7ed', spot: '#ef4444', fin: 'rgba(255,255,255,0.78)' },
+                    { body: '#fbbf24', belly: '#fef9c3', spot: '#f97316', fin: 'rgba(254,240,138,0.82)' },
+                    { body: '#e0f2fe', belly: '#ffffff', spot: '#38bdf8', fin: 'rgba(224,242,254,0.85)' },
+                    { body: '#fb923c', belly: '#fff7ed', spot: '#dc2626', fin: 'rgba(255,237,213,0.8)' }
+                ];
+                for (let i = 0; i < count; i++) {
+                    if (this.jumpingFish.length >= 6) break;
+                    const startX = this.w * (0.20 + Math.random() * 0.60);
+                    const waterY = horizonY + this.h * (0.08 + Math.random() * 0.14);
+                    const dir = Math.random() < 0.5 ? 1 : -1;
+                    const vx = dir * (1.8 + Math.random() * 1.45);
+                    const vy = -(4.4 + Math.random() * 1.65);
+                    this.jumpingFish.push({
+                        x: startX,
+                        y: waterY,
+                        waterY,
+                        vx,
+                        vy,
+                        size: 0.9 + Math.random() * 0.42,
+                        phase: Math.random() * Math.PI * 2,
+                        pal: palettes[Math.floor(Math.random() * palettes.length)]
+                    });
+                    this.spawnWaterSplash(startX, waterY, 0.85);
+                }
+            },
+
+            spawnFirework(tx = null, ty = null, count = 24) {
+                if (this.fireworks.length > 180) return;
                 const pal = window.__currentThemeParticleColors || ['#ff5c8a', '#fbbf24', '#7dd3fc', '#ffffff'];
-                const cx = tx !== null ? tx : (this.w * (0.16 + Math.random() * 0.68));
-                const cy = ty !== null ? ty : (this.h * (0.13 + Math.random() * 0.28));
+                const cx = tx !== null ? tx : (this.w * (0.18 + Math.random() * 0.64));
+                const cy = ty !== null ? ty : (this.h * (0.14 + Math.random() * 0.25));
                 const c1 = pal[Math.floor(Math.random() * pal.length)];
                 const c2 = '#fff9d6';
-                // Outer chrysanthemum ring
                 for (let i = 0; i < count; i++) {
                     const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
-                    const spd = 1.15 + Math.random() * 1.1;
+                    const spd = 1.65 + Math.random() * 1.45;
                     this.fireworks.push({
                         x: cx, y: cy, px: cx, py: cy,
                         vx: Math.cos(ang) * spd,
                         vy: Math.sin(ang) * spd,
                         life: 1.0,
                         color: i % 4 === 0 ? c2 : c1,
-                        ring: 1
+                        ring: 1,
+                        originX: cx
                     });
                 }
-                // Inner golden glitter ring
-                const inner = Math.max(8, Math.floor(count * 0.5));
+                const inner = Math.max(10, Math.floor(count * 0.55));
                 for (let i = 0; i < inner; i++) {
                     const ang = (Math.PI * 2 * i) / inner + 0.15;
-                    const spd = 0.52 + Math.random() * 0.35;
+                    const spd = 0.72 + Math.random() * 0.46;
                     this.fireworks.push({
                         x: cx, y: cy, px: cx, py: cy,
                         vx: Math.cos(ang) * spd,
                         vy: Math.sin(ang) * spd,
                         life: 0.92,
                         color: c2,
-                        ring: 2
+                        ring: 2,
+                        originX: cx
                     });
                 }
             },
 
             spawnSpiritLantern(text) {
-                if (this.spiritLanterns.length >= 7) this.spiritLanterns.shift();
+                if (this.spiritLanterns.length >= 8) this.spiritLanterns.shift();
                 this.spiritLanterns.push({
                     x: this.w * (0.18 + Math.random() * 0.64),
-                    y: this.h * 0.76,
-                    vy: -0.54 - Math.random() * 0.24,
-                    phase: Math.random() * 6.28,
+                    y: this.h * 0.70,
+                    vy: -0.68 - Math.random() * 0.3,
+                    phase: Math.random() * Math.PI * 2,
                     life: 1.0,
                     text: String(text || '').slice(0, 6)
                 });
             },
 
             update() {
-                this.t += 0.04;
-                this.smoothMX += (this.mouseNX - this.smoothMX) * 0.055;
-                this.smoothMY += (this.mouseNY - this.smoothMY) * 0.055;
-                this.trainBoost *= 0.96;
-                this.windBoost *= 0.95;
+                this.t += 0.035;
+                this.smoothMX += (this.mouseNX - this.smoothMX) * 0.05;
+                this.smoothMY += (this.mouseNY - this.smoothMY) * 0.05;
+                this.trainBoost *= 0.962;
+                this.windBoost *= 0.955;
+
+                const horizonY = Math.floor(this.h * 0.72);
 
                 this.clouds.forEach(c => {
-                    c.x += c.spd + this.windBoost * 0.14;
-                    if (c.x - c.w > this.w + 40) c.x = -c.w - 30;
+                    c.rx += c.spd + this.windBoost * 0.00018;
+                    if (c.rx > 1.24) c.rx = -0.22;
+                });
+                this.cirrus.forEach(c => {
+                    c.rx += c.spd + this.windBoost * 0.00009;
+                    if (c.rx > 1.2) c.rx = -c.len - 0.1;
                 });
 
-                const baseTrainSpd = this.sceneKey === 'retro' ? 1.55 : (this.sceneKey === 'sakura' ? 1.25 : 0.92);
+                const baseTrainSpd = this.sceneKey === 'retro' ? 2.15 : (this.sceneKey === 'sakura' ? 1.75 : 1.38);
                 this.trainX += baseTrainSpd + this.trainBoost;
-                if (this.trainX > this.w + 260) this.trainX = -240;
+                if (this.trainX > this.w + 340) this.trainX = -320;
 
-                this.particles.forEach(p => {
-                    p.rx += (p.vx - this.windBoost * 0.55) / this.w;
-                    p.ry += (p.vy * (this.sceneKey === 'snow' ? 1.1 : 0.85)) / this.h;
-                    if (p.rx < -0.04) p.rx = 1.03;
-                    if (p.ry > 0.86) { p.ry = -0.03; p.rx = Math.random(); }
+                this.particles.forEach(pt => {
+                    pt.rx += pt.vx - this.windBoost * 0.0007 + Math.sin(this.t * 1.3 + pt.phase) * 0.00024;
+                    pt.ry += pt.vy * (this.sceneKey === 'snow' ? 1.05 : 0.85);
+                    pt.rot += pt.vrot;
+                    if (pt.rx < -0.04) pt.rx = 1.04;
+                    if (pt.ry > 1.02) { pt.ry = -0.03; pt.rx = Math.random(); }
                 });
 
                 this.birds.forEach(b => {
-                    b.x += b.spd;
-                    if (b.x > this.w + 40) { b.x = -36; b.y = 40 + Math.random() * (this.h * 0.25); }
+                    b.rx += b.spd;
+                    b.ry += Math.sin(this.t * 1.1 + b.phase) * 0.00012;
+                    if (b.rx > 1.08) { b.rx = -0.06; b.ry = 0.09 + Math.random() * 0.22; }
                 });
 
-                if (this.sceneKey === 'snow' && Math.random() < 0.2 && this.steamPuffs.length < 28) {
+                this.dragonflies.forEach(d => {
+                    d.rx += d.vx;
+                    d.ry += Math.sin(this.t * 4.2 + d.phase) * 0.0008;
+                    if (d.rx > 1.05) { d.rx = -0.05; }
+                    if (d.rx < -0.05) { d.rx = 1.05; }
+                    d.ry = Math.max(0.68, Math.min(0.95, d.ry));
+                });
+
+                // Swimming koi undulating gently across the lake
+                this.koiFish.forEach((k, idx) => {
+                    k.dartBoost *= 0.96;
+                    k.rx += k.dir * (k.spd + k.dartBoost * 0.00085);
+                    k.ry += Math.sin(this.t * 1.4 + k.phase) * 0.00012;
+                    if (k.dir > 0 && k.rx > 1.08) k.rx = -0.08;
+                    if (k.dir < 0 && k.rx < -0.08) k.rx = 1.08;
+                    k.ry = Math.max(0.75, Math.min(0.96, k.ry));
+                    if (Math.random() < (k.dartBoost > 0.3 ? 0.08 : 0.006) && this.waterRipples.length < 28) {
+                        this.waterRipples.push({
+                            x: k.rx * this.w,
+                            y: k.ry * this.h,
+                            r: 2,
+                            maxR: 16 * k.size,
+                            alpha: 0.32,
+                            lw: 1
+                        });
+                    }
+                    if (idx === 0 && k.dartBoost > 1.4 && this.jumpingFish.length < 2 && Math.random() < 0.02) {
+                        this.spawnJumpingFish(1);
+                    }
+                });
+
+                // Periodic jumping fish every ~2.5 - 4.5 seconds
+                this.fishJumpCooldown -= 1;
+                if (this.fishJumpCooldown <= 0) {
+                    this.spawnJumpingFish(Math.random() < 0.3 ? 2 : 1);
+                    this.fishJumpCooldown = 145 + Math.floor(Math.random() * 125);
+                }
+
+                // Update jumping fish parabolic arcs
+                for (let i = this.jumpingFish.length - 1; i >= 0; i--) {
+                    const f = this.jumpingFish[i];
+                    f.x += f.vx;
+                    f.y += f.vy;
+                    f.vy += 0.14;
+                    if (f.vy > 0 && f.y >= f.waterY) {
+                        this.spawnWaterSplash(f.x, f.waterY, 1.15);
+                        this.jumpingFish.splice(i, 1);
+                    }
+                }
+
+                // Expanding ripple rings
+                for (let i = this.waterRipples.length - 1; i >= 0; i--) {
+                    const rp = this.waterRipples[i];
+                    rp.r += (rp.maxR - rp.r) * 0.055 + 0.35;
+                    rp.alpha *= 0.955;
+                    if (rp.alpha < 0.03 || rp.r >= rp.maxR) this.waterRipples.splice(i, 1);
+                }
+
+                // Gravity water splash droplets
+                for (let i = this.waterSplashes.length - 1; i >= 0; i--) {
+                    const sp = this.waterSplashes[i];
+                    sp.x += sp.vx;
+                    sp.y += sp.vy;
+                    sp.vy += 0.16;
+                    sp.life -= 0.032;
+                    if (sp.life <= 0) this.waterSplashes.splice(i, 1);
+                }
+
+                // Drifting wooden rowboat
+                if (this.boat) {
+                    this.boat.rx += this.boat.dir * this.boat.spd;
+                    if (this.boat.rx > 0.72) this.boat.dir = -1;
+                    if (this.boat.rx < 0.24) this.boat.dir = 1;
+                }
+
+                // Rising Onsen steam puffs (Snow scene)
+                if (this.sceneKey === 'snow' && Math.random() < 0.18 && this.steamPuffs.length < 34) {
                     this.steamPuffs.push({
-                        x: this.w * 0.64 + (Math.random() - 0.5) * 20,
-                        y: Math.floor(this.h * 0.77),
-                        vy: -0.35 - Math.random() * 0.22,
-                        r: 4 + Math.random() * 3,
+                        x: this.w * 0.76 + (Math.random() - 0.5) * 42,
+                        y: horizonY - 6,
+                        vy: -0.45 - Math.random() * 0.28,
+                        r: 7 + Math.random() * 6,
                         life: 1.0
                     });
                 }
                 for (let i = this.steamPuffs.length - 1; i >= 0; i--) {
                     const s = this.steamPuffs[i];
                     s.y += s.vy;
-                    s.x += Math.sin(this.t + i) * 0.22;
-                    s.r += 0.08;
-                    s.life -= 0.011;
+                    s.x += Math.sin(this.t + i) * 0.35;
+                    s.r += 0.16;
+                    s.life -= 0.009;
                     if (s.life <= 0) this.steamPuffs.splice(i, 1);
                 }
 
+                // Pantograph electric sparks
                 for (let i = this.pantSparks.length - 1; i >= 0; i--) {
                     const sp = this.pantSparks[i];
                     sp.x += sp.vx;
                     sp.y += sp.vy;
-                    sp.vy += 0.06;
-                    sp.life -= 0.08;
+                    sp.vy += 0.09;
+                    sp.life -= 0.07;
                     if (sp.life <= 0) this.pantSparks.splice(i, 1);
                 }
 
-                if (this.sceneKey === 'matsuri' && Math.random() < 0.01) {
-                    this.spawnFirework(null, null, 20);
+                // Ambient fireworks in Matsuri
+                if (this.sceneKey === 'matsuri' && Math.random() < 0.011) {
+                    this.spawnFirework(null, null, 24);
                 }
-
+                // Ambient shooting stars
                 if ((this.sceneKey === 'matsuri' || this.sceneKey === 'snow' || this.sceneKey === 'ghibli') && this.shootingStars.length < 2 && Math.random() < 0.005) {
-                    this.shootingStars.push({ x: Math.random() * this.w * 0.62, y: 14 + Math.random() * 44, vx: 4.5, vy: 2.0, life: 1.0 });
+                    this.shootingStars.push({ x: Math.random() * this.w * 0.65, y: 18 + Math.random() * 60, vx: 6.2, vy: 2.6, life: 1.0 });
                 }
                 for (let i = this.shootingStars.length - 1; i >= 0; i--) {
                     const st = this.shootingStars[i];
                     st.x += st.vx;
                     st.y += st.vy;
-                    st.life -= 0.022;
-                    if (st.life <= 0 || st.x > this.w + 50) this.shootingStars.splice(i, 1);
+                    st.life -= 0.02;
+                    if (st.life <= 0 || st.x > this.w + 80) this.shootingStars.splice(i, 1);
                 }
 
                 for (let i = this.fireworks.length - 1; i >= 0; i--) {
@@ -18767,18 +18928,18 @@ CONVERSATION RULES:
                     f.py = f.y;
                     f.x += f.vx;
                     f.y += f.vy;
-                    f.vy += 0.025;
+                    f.vy += 0.032;
                     f.vx *= 0.968;
-                    f.life -= f.ring === 2 ? 0.026 : 0.019;
+                    f.life -= f.ring === 2 ? 0.024 : 0.017;
                     if (f.life <= 0) this.fireworks.splice(i, 1);
                 }
 
                 for (let i = this.spiritLanterns.length - 1; i >= 0; i--) {
                     const l = this.spiritLanterns[i];
                     l.y += l.vy;
-                    l.x += Math.sin(this.t * 0.75 + l.phase) * 0.25;
-                    l.life -= 0.0058;
-                    if (l.life <= 0 || l.y < -30) this.spiritLanterns.splice(i, 1);
+                    l.x += Math.sin(this.t * 0.8 + l.phase) * 0.35;
+                    l.life -= 0.0055;
+                    if (l.life <= 0 || l.y < -40) this.spiritLanterns.splice(i, 1);
                 }
             },
 
@@ -18786,764 +18947,1241 @@ CONVERSATION RULES:
                 const s = this.sceneKey;
                 if (s === 'ghibli') {
                     return {
-                        sky: ['#2f2963', '#563d7c', '#8e497f', '#c85c6b', '#e8825d', '#f6ab67', '#ffd187', '#ffebb0'],
-                        sunCore: '#fff9d6', sunMid: '#ffe291', sunRim: 'rgba(255, 145, 77, 0.34)',
-                        cloudHi: '#fff6de', cloudMid: '#ffd8ba', cloudLow: '#e09896', cloudShd: '#9f5d7b',
-                        farMtn1: '#6e4c78', farMtn2: '#553a63',
-                        fujiLit: '#6c4d73', fujiMid: '#483559', fujiShd: '#2f223d', snowLit: '#ffe9c6', snowShd: '#d99aa3',
-                        hill1: '#352b4f', hill2: '#251e3b', town: '#1f1830', wall: '#4d3a4b', roof: '#2d233d',
-                        water: ['#4b325c', '#7c4566', '#b86862', '#df9868'],
-                        bridge: '#2c233f', bridgeHi: '#4f3f69', train: '#3c7a57', trainStripe: '#ffe49e',
-                        accent: '#ff645b', accentShd: '#b8322c', leafDark: '#5b2848', leafMid: '#a44260', leafHi: '#e37e7d', leafRim: '#ffd0a1',
+                        sky: ['#2a235e', '#613c7d', '#b8536e', '#ec8758', '#ffd080', '#fff0bf'],
+                        sunCore: '#fffce2', sunMid: '#ffdb7e', sunGlow: 'rgba(255, 165, 92, 0.38)',
+                        cloudHi: '#fff6e0', cloudMid: '#ffd8b8', cloudShd: '#9f5c7b',
+                        mtn1: '#6e4a76', mtn2: '#4d3661', mtn3: '#312345',
+                        fujiLit: '#7d547b', fujiMid: '#4c345d', fujiShd: '#2c1e3b',
+                        snowLit: '#fff0d1', snowShd: '#d796a8',
+                        viaduct: '#3a2d4c', viaductHi: '#6c5685', viaductArch: '#241b33',
+                        train: '#4f9c74', trainDark: '#2c5c43', trainStripe: '#ffe49e',
+                        accent: '#e04f48', accentShd: '#912520', wood: '#3b2432', roof: '#251a33',
+                        leafDark: '#692a49', leafMid: '#be4e6a', leafHi: '#f48fa0', leafRim: '#ffe0b5',
+                        waterTop: '#9c5a6c', waterMid: '#6b3f63', waterBot: '#34234a',
+                        shimmer: 'rgba(255, 224, 150, 0.52)',
                         night: true
                     };
                 }
                 if (s === 'matsuri') {
                     return {
-                        sky: ['#090f24', '#0f1836', '#18234a', '#242e5f', '#36366f', '#4e3c78', '#6e457c', '#8c557e'],
-                        sunCore: '#fffce0', sunMid: '#fef08a', sunRim: 'rgba(148, 163, 184, 0.25)',
-                        cloudHi: '#5c609c', cloudMid: '#40457a', cloudLow: '#2b305c', cloudShd: '#1b2042',
-                        farMtn1: '#232c57', farMtn2: '#171e40',
-                        fujiLit: '#2d3766', fujiMid: '#1a2142', fujiShd: '#10142e', snowLit: '#dbeafe', snowShd: '#64748b',
-                        hill1: '#151b38', hill2: '#0f142b', town: '#0c1024', wall: '#283052', roof: '#181d38',
-                        water: ['#111836', '#182248', '#242e5c', '#36386e'],
-                        bridge: '#1a213d', bridgeHi: '#36416b', train: '#e2e8f0', trainStripe: '#ff5c8a',
-                        accent: '#ef4444', accentShd: '#991b1b', leafDark: '#2e1640', leafMid: '#6b2c70', leafHi: '#c05c9b', leafRim: '#ff9ebb',
+                        sky: ['#060b1d', '#0f1838', '#1d2754', '#37356e', '#66437d', '#945a82'],
+                        sunCore: '#fffde8', sunMid: '#fef08a', sunGlow: 'rgba(203, 213, 225, 0.24)',
+                        cloudHi: '#6268a8', cloudMid: '#373e75', cloudShd: '#1a1f42',
+                        mtn1: '#232c57', mtn2: '#171f42', mtn3: '#0e142e',
+                        fujiLit: '#364178', fujiMid: '#1e254c', fujiShd: '#10142e',
+                        snowLit: '#e2ecff', snowShd: '#64748b',
+                        viaduct: '#202847', viaductHi: '#424e7d', viaductArch: '#121830',
+                        train: '#f1f5f9', trainDark: '#94a3b8', trainStripe: '#ff5c8a',
+                        accent: '#ef4444', accentShd: '#991b1b', wood: '#1f2340', roof: '#131830',
+                        leafDark: '#36194a', leafMid: '#783280', leafHi: '#cc68a6', leafRim: '#ffb0cb',
+                        waterTop: '#312c5e', waterMid: '#19224a', waterBot: '#0c112b',
+                        shimmer: 'rgba(254, 240, 138, 0.48)',
                         night: true
                     };
                 }
                 if (s === 'snow') {
                     return {
-                        sky: ['#8ebfe8', '#aad2f2', '#c4e1f8', '#daedfc', '#eaf5fe', '#f4f9ff', '#fdf8fb', '#fff3f6'],
-                        sunCore: '#ffffff', sunMid: '#fff5cc', sunRim: 'rgba(255, 224, 150, 0.34)',
-                        cloudHi: '#ffffff', cloudMid: '#eef6fc', cloudLow: '#d1e4f5', cloudShd: '#abc4db',
-                        farMtn1: '#9fbcd9', farMtn2: '#7fa1c4',
-                        fujiLit: '#7fa2c9', fujiMid: '#5a7ea6', fujiShd: '#3e5c82', snowLit: '#ffffff', snowShd: '#bfd6ed',
-                        hill1: '#c5dceb', hill2: '#a8c6db', town: '#66758a', wall: '#cbd5e1', roof: '#f8fafc',
-                        water: ['#7ba8cf', '#95bddc', '#b4d3ea', '#d1e5f5'],
-                        bridge: '#526278', bridgeHi: '#8fa3bd', train: '#ffffff', trainStripe: '#ef4444',
-                        accent: '#e11d48', accentShd: '#9f1239', leafDark: '#476878', leafMid: '#6c92a3', leafHi: '#cbd5e1', leafRim: '#ffffff',
+                        sky: ['#7bb3e6', '#a8d1f2', '#d2e9fb', '#eef6fe', '#fff4f7'],
+                        sunCore: '#ffffff', sunMid: '#fff6d1', sunGlow: 'rgba(255, 232, 168, 0.38)',
+                        cloudHi: '#ffffff', cloudMid: '#ebf5fc', cloudShd: '#adc7e0',
+                        mtn1: '#9dbad6', mtn2: '#789abf', mtn3: '#597ca3',
+                        fujiLit: '#86abcf', fujiMid: '#5a7ea6', fujiShd: '#3d5c82',
+                        snowLit: '#ffffff', snowShd: '#bdd6ee',
+                        viaduct: '#5c6e85', viaductHi: '#9eb2c9', viaductArch: '#3e4d61',
+                        train: '#ffffff', trainDark: '#cbd5e1', trainStripe: '#ef4444',
+                        accent: '#e11d48', accentShd: '#9f1239', wood: '#475569', roof: '#f1f5f9',
+                        leafDark: '#47687a', leafMid: '#7298ab', leafHi: '#d4e2ed', leafRim: '#ffffff',
+                        waterTop: '#a2c9e6', waterMid: '#6e9ec7', waterBot: '#4674a1',
+                        shimmer: 'rgba(255, 255, 255, 0.56)',
                         night: false
                     };
                 }
                 if (s === 'retro') {
                     return {
-                        sky: ['#69d2fc', '#90dffe', '#b8ebff', '#dff5ff', '#ffe2f3', '#ffd4eb', '#ffe9d6', '#fff9e6'],
-                        sunCore: '#fff9b0', sunMid: '#ffde59', sunRim: 'rgba(255, 133, 161, 0.35)',
-                        cloudHi: '#ffffff', cloudMid: '#fff5fa', cloudLow: '#ffd8ec', cloudShd: '#f2a8cf',
-                        farMtn1: '#a2b7f2', farMtn2: '#879de0',
-                        fujiLit: '#869be8', fujiMid: '#6476cc', fujiShd: '#4954a6', snowLit: '#fff0f8', snowShd: '#f9a8d4',
-                        hill1: '#5d4d8f', hill2: '#463b73', town: '#3c3363', wall: '#8174ba', roof: '#ff85a1',
-                        water: ['#68aaf0', '#84bef5', '#a9d3fa', '#ffc7e2'],
-                        bridge: '#3d3766', bridgeHi: '#6b60a3', train: '#38bdf8', trainStripe: '#fef08a',
-                        accent: '#ff4d6d', accentShd: '#b91c45', leafDark: '#7c3a8a', leafMid: '#c062a8', leafHi: '#ff90b8', leafRim: '#ffd4e5',
+                        sky: ['#56c7fa', '#8ee0ff', '#caf0ff', '#ffd9ef', '#ffe9d6', '#fff9e6'],
+                        sunCore: '#fff9b8', sunMid: '#ffdf64', sunGlow: 'rgba(255, 138, 174, 0.38)',
+                        cloudHi: '#ffffff', cloudMid: '#fff4fa', cloudShd: '#e9add1',
+                        mtn1: '#9caef0', mtn2: '#7c8ee0', mtn3: '#5c68b8',
+                        fujiLit: '#869be8', fujiMid: '#6476cc', fujiShd: '#4954a6',
+                        snowLit: '#fff0f8', snowShd: '#f9a8d4',
+                        viaduct: '#473e75', viaductHi: '#7d70b8', viaductArch: '#2f2952',
+                        train: '#38bdf8', trainDark: '#0284c7', trainStripe: '#fef08a',
+                        accent: '#ff4d6d', accentShd: '#b91c45', wood: '#3b3263', roof: '#2d264f',
+                        leafDark: '#87388c', leafMid: '#cf6ab0', leafHi: '#ff9ac4', leafRim: '#ffe0ee',
+                        waterTop: '#a7ccf7', waterMid: '#6ba3eb', waterBot: '#4364b8',
+                        shimmer: 'rgba(255, 248, 200, 0.56)',
                         night: false
                     };
                 }
                 // Default: Sakura Bình minh
                 return {
-                    sky: ['#6cbbe0', '#88cbe8', '#a8dbf0', '#c7e8f6', '#e0f1fb', '#f5ecf5', '#ffe7ef', '#fff6e6'],
-                    sunCore: '#fffbe0', sunMid: '#ffe9a3', sunRim: 'rgba(255, 200, 215, 0.34)',
-                    cloudHi: '#ffffff', cloudMid: '#f7fbff', cloudLow: '#dbe9f7', cloudShd: '#b9cde3',
-                    farMtn1: '#a4b9db', farMtn2: '#819bc4',
-                    fujiLit: '#7990c2', fujiMid: '#5a70a1', fujiShd: '#3e5280', snowLit: '#ffffff', snowShd: '#c7d9f0',
-                    hill1: '#6e8bad', hill2: '#506a8a', town: '#3f4c6b', wall: '#e2d9ce', roof: '#2d3752',
-                    water: ['#7cb5db', '#98c7e5', '#b8d9ed', '#f7dce8'],
-                    bridge: '#475569', bridgeHi: '#788aa3', train: '#ffffff', trainStripe: '#38bdf8',
-                    accent: '#ef4444', accentShd: '#b91c1c', leafDark: '#d64579', leafMid: '#ff6f9c', leafHi: '#ff9ebb', leafRim: '#ffe0ea',
+                    sky: ['#5fb3e0', '#8bd0ee', '#bee6f7', '#e5f3fc', '#ffe4ee', '#fff5e6'],
+                    sunCore: '#fffdf0', sunMid: '#ffe8a3', sunGlow: 'rgba(255, 212, 224, 0.42)',
+                    cloudHi: '#ffffff', cloudMid: '#f4f9ff', cloudShd: '#b9cfe8',
+                    mtn1: '#9eb8db', mtn2: '#7695bf', mtn3: '#527099',
+                    fujiLit: '#7c94c7', fujiMid: '#566ea3', fujiShd: '#394f80',
+                    snowLit: '#ffffff', snowShd: '#c7dbf2',
+                    viaduct: '#596a82', viaductHi: '#95a7bf', viaductArch: '#3c495c',
+                    train: '#ffffff', trainDark: '#cbd5e1', trainStripe: '#0ea5e9',
+                    accent: '#e63946', accentShd: '#a41623', wood: '#3d3448', roof: '#2a334d',
+                    leafDark: '#c94173', leafMid: '#ff709d', leafHi: '#ffa6c4', leafRim: '#ffe5ee',
+                    waterTop: '#b8dcf0', waterMid: '#7cb5db', waterBot: '#487da8',
+                    shimmer: 'rgba(255, 255, 255, 0.6)',
                     night: false
                 };
             },
 
-            drawBandSky(ctx, w, h, bands) {
-                const skyH = Math.floor(h * 0.84);
-                const bandH = Math.ceil(skyH / bands.length);
-                for (let i = 0; i < bands.length; i++) {
-                    const y = i * bandH;
-                    ctx.fillStyle = bands[i];
-                    ctx.fillRect(0, y, w, bandH + 1);
-                    // Crisp 4×4 Bayer ordered dither transition seam (6 rows)
-                    if (i < bands.length - 1) {
-                        ctx.fillStyle = bands[i + 1];
-                        const seamTop = y + bandH - 6;
-                        for (let dy = 0; dy < 6; dy++) {
-                            const thresh = (dy / 6) * 16;
-                            const row = BAYER_4[dy & 3];
-                            for (let x = 0; x < w; x++) {
-                                if (row[x & 3] < thresh) ctx.fillRect(x, seamTop + dy, 1, 1);
-                            }
-                        }
-                    }
-                }
+            drawSky64(ctx, w, h, p) {
+                const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.74);
+                const last = p.sky.length - 1;
+                p.sky.forEach((col, i) => skyGrad.addColorStop(i / last, col));
+                ctx.fillStyle = skyGrad;
+                ctx.fillRect(0, 0, w, Math.ceil(h * 0.74));
             },
 
-            drawCloud32(ctx, cx, cy, cw, ch, p) {
-                const x = Math.round(cx);
-                const y = Math.round(cy);
-                // 4-tone billowy Ghibli cumulus puffs
+            drawCloud64(ctx, cx, cy, scale, p, seed = 0) {
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.scale(scale, scale);
                 const puffs = [
-                    { dx: -0.34, dy:  0.16, rx: 0.24, ry: 0.58 },
-                    { dx: -0.14, dy: -0.22, rx: 0.28, ry: 0.82 },
-                    { dx:  0.12, dy: -0.12, rx: 0.30, ry: 0.78 },
-                    { dx:  0.34, dy:  0.18, rx: 0.22, ry: 0.54 }
+                    { dx: -44, dy: 12, rx: 32, ry: 18 },
+                    { dx: -18, dy: -8, rx: 38, ry: 26 },
+                    { dx:  16, dy: -4, rx: 40, ry: 24 },
+                    { dx:  46, dy: 12, rx: 30, ry: 17 },
+                    { dx:   2, dy: 14, rx: 52, ry: 15 }
                 ];
-                puffs.forEach(f => this.pxEllipse(ctx, x + f.dx * cw, y + f.dy * ch + 4, f.rx * cw, f.ry * ch, p.cloudShd));
-                puffs.forEach(f => this.pxEllipse(ctx, x + f.dx * cw, y + f.dy * ch + 2, f.rx * cw, f.ry * ch * 0.94, p.cloudLow));
-                puffs.forEach(f => this.pxEllipse(ctx, x + f.dx * cw - 1, y + f.dy * ch, f.rx * cw * 0.94, f.ry * ch * 0.86, p.cloudMid));
-                puffs.forEach(f => this.pxEllipse(ctx, x + f.dx * cw - 2, y + f.dy * ch - 2, f.rx * cw * 0.68, f.ry * ch * 0.52, p.cloudHi));
-            },
-
-            drawFuji32(ctx, cx, baseY, mw, mh, p) {
-                const steps = Math.max(40, Math.round(mh * 0.65));
-                for (let i = 0; i < steps; i++) {
-                    const ratio = i / (steps - 1);
-                    const rowY = Math.round(baseY - mh * (1 - ratio));
-                    const nextY = Math.round(baseY - mh * (1 - (i + 1) / (steps - 1)));
-                    const rowH = Math.max(1, nextY - rowY + 1);
-                    // Graceful concave Fuji volcanic curve
-                    const halfW = Math.round((mw * 0.5) * (0.095 + Math.pow(ratio, 1.48) * 0.905));
-                    const xL = Math.round(cx - halfW);
-                    const xR = Math.round(cx + halfW);
-
-                    // Left lit slope, central ridge, right shadow slope
-                    ctx.fillStyle = p.fujiLit;
-                    ctx.fillRect(xL, rowY, Math.max(1, Math.round(halfW * 0.95)), rowH);
-                    ctx.fillStyle = p.fujiMid;
-                    ctx.fillRect(Math.round(cx - halfW * 0.05), rowY, Math.max(1, Math.round(halfW * 0.48)), rowH);
-                    ctx.fillStyle = p.fujiShd;
-                    ctx.fillRect(Math.round(cx + halfW * 0.42), rowY, Math.max(1, xR - Math.round(cx + halfW * 0.42)), rowH);
-
-                    // Sculpted jagged snow cap with sunlit & cool-shadow ridges
-                    if (ratio < 0.34) {
-                        const jag = Math.sin(i * 1.4) * 3;
-                        const capStop = 0.25 + (Math.sin(cx * 0.1 + 1.2) * 0.02);
-                        if (ratio < capStop || (ratio < 0.34 && jag > 0.2)) {
-                            const snowW = Math.round(halfW * (ratio < 0.22 ? 1.0 : Math.max(0.15, 1.0 - (ratio - 0.22) * 6.5)));
-                            const slitX = Math.round(cx - halfW * 0.22);
-                            ctx.fillStyle = p.snowLit;
-                            ctx.fillRect(xL, rowY, Math.max(1, Math.min(snowW + halfW, slitX + halfW + 14) - (xL - Math.round(cx) + halfW)), rowH);
-                            ctx.fillStyle = p.snowShd;
-                            const shadowStart = Math.round(cx + halfW * 0.18);
-                            if (shadowStart < xR) {
-                                ctx.fillRect(shadowStart, rowY, Math.max(1, Math.min(xR, Math.round(cx + snowW)) - shadowStart), rowH);
-                            }
-                        }
-                    }
-                }
-            },
-
-            drawTorii32(ctx, x, baseY, p, snowCap = false) {
-                const rx = Math.round(x);
-                const by = Math.round(baseY);
-                // Stone base pedestals (kamebara)
-                ctx.fillStyle = '#475569';
-                ctx.fillRect(rx - 1, by - 5, 7, 5);
-                ctx.fillRect(rx + 33, by - 5, 7, 5);
-                // Main pillars (hashira) with lit & shaded edges
-                ctx.fillStyle = p.accent;
-                ctx.fillRect(rx, by - 42, 5, 38);
-                ctx.fillRect(rx + 34, by - 42, 5, 38);
-                ctx.fillStyle = p.accentShd;
-                ctx.fillRect(rx + 3, by - 42, 2, 38);
-                ctx.fillRect(rx + 37, by - 42, 2, 38);
-                // Secondary beam (nuki) + wedges
-                ctx.fillStyle = p.accent;
-                ctx.fillRect(rx - 7, by - 31, 53, 4);
-                ctx.fillStyle = p.accentShd;
-                ctx.fillRect(rx - 7, by - 28, 53, 1);
-                // Central tablet (gakuzuka) with gold frame
-                ctx.fillStyle = '#1e293b';
-                ctx.fillRect(rx + 16, by - 41, 7, 10);
-                ctx.fillStyle = '#fbbf24';
-                ctx.fillRect(rx + 17, by - 40, 5, 8);
-                ctx.fillStyle = '#1e293b';
-                ctx.fillRect(rx + 18, by - 39, 3, 6);
-                // Swaying white shide paper zigzags
-                const sw = Math.round(Math.sin(this.t * 1.8) * 1);
-                ctx.fillStyle = '#ffffff';
-                [rx + 9, rx + 29].forEach(sx => {
-                    ctx.fillRect(sx, by - 27, 2, 2);
-                    ctx.fillRect(sx + sw, by - 25, 2, 2);
-                    ctx.fillRect(sx, by - 23, 2, 2);
+                // Soft underside shadow pass
+                puffs.forEach(f => {
+                    ctx.beginPath();
+                    ctx.ellipse(f.dx + Math.sin(seed) * 2, f.dy + 6, f.rx, f.ry, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = p.cloudShd;
+                    ctx.fill();
                 });
-                // Curved upturned top beam (kasagi + dark cap)
-                ctx.fillStyle = p.accent;
-                ctx.fillRect(rx - 10, by - 44, 59, 4);
-                ctx.fillRect(rx - 13, by - 46, 5, 3);
-                ctx.fillRect(rx + 47, by - 46, 5, 3);
-                ctx.fillStyle = p.roof;
-                ctx.fillRect(rx - 14, by - 48, 67, 3);
-                ctx.fillRect(rx - 16, by - 50, 5, 3);
-                ctx.fillRect(rx + 50, by - 50, 5, 3);
-                if (snowCap) {
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(rx - 15, by - 51, 69, 2);
-                    ctx.fillRect(rx - 6, by - 33, 51, 2);
-                }
-                // Pair of stone tōrō lanterns beside the Torii
-                [rx - 18, rx + 51].forEach(tx => {
-                    ctx.fillStyle = '#64748b';
-                    ctx.fillRect(tx, by - 12, 6, 12);
-                    ctx.fillRect(tx - 2, by - 14, 10, 3);
-                    ctx.fillRect(tx - 1, by - 2, 8, 2);
-                    ctx.fillStyle = Math.sin(this.t * 3 + tx) > -0.2 ? '#fef08a' : '#f59e0b';
-                    ctx.fillRect(tx + 1, by - 11, 4, 4);
+                // Midtone volume
+                puffs.forEach(f => {
+                    ctx.beginPath();
+                    ctx.ellipse(f.dx, f.dy + 1, f.rx * 0.96, f.ry * 0.92, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = p.cloudMid;
+                    ctx.fill();
+                });
+                // Sunlit cream/white top crowns
+                puffs.forEach(f => {
+                    const g = ctx.createRadialGradient(f.dx - f.rx * 0.2, f.dy - f.ry * 0.45, 2, f.dx, f.dy - f.ry * 0.1, f.rx * 0.95);
+                    g.addColorStop(0, p.cloudHi);
+                    g.addColorStop(1, 'rgba(255,255,255,0)');
+                    ctx.beginPath();
+                    ctx.ellipse(f.dx - 2, f.dy - 3, f.rx * 0.85, f.ry * 0.72, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = g;
+                    ctx.fill();
+                });
+                ctx.restore();
+            },
+
+            drawMountainRanges64(ctx, w, horizonY, pxMid, p) {
+                const layers = [
+                    { color: p.mtn1, amp: 58, base: 72, freq: 0.0085, off: 0.4, par: 0.22 },
+                    { color: p.mtn2, amp: 38, base: 46, freq: 0.013,  off: 1.9, par: 0.38 },
+                    { color: p.mtn3, amp: 18, base: 24, freq: 0.024,  off: 3.1, par: 0.52 }
+                ];
+                layers.forEach((L, li) => {
+                    ctx.beginPath();
+                    ctx.moveTo(0, horizonY);
+                    for (let x = 0; x <= w; x += 8) {
+                        const sx = x - pxMid * L.par;
+                        const y = horizonY - (L.base + Math.sin(sx * L.freq + L.off) * L.amp * 0.6 + Math.cos(sx * L.freq * 2.1 + li) * L.amp * 0.32);
+                        ctx.lineTo(x, y);
+                    }
+                    ctx.lineTo(w, horizonY);
+                    ctx.closePath();
+                    ctx.fillStyle = L.color;
+                    ctx.fill();
                 });
             },
 
-            drawPagoda32(ctx, x, baseY, p, lit = false, snowCap = false) {
-                const rx = Math.round(x);
-                const by = Math.round(baseY);
-                const cx = rx + 26;
-                // Tall ornate golden spire finial (sōrin)
-                ctx.fillStyle = '#fbbf24';
-                ctx.fillRect(cx - 1, by - 108, 2, 26);
-                for (let r = 0; r < 5; r++) {
-                    ctx.fillRect(cx - 3, by - 102 + r * 4, 6, 1);
+            drawFuji64(ctx, cx, baseY, mw, mh, p) {
+                // Smooth concave volcanic silhouette
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(cx - mw * 0.52, baseY);
+                ctx.quadraticCurveTo(cx - mw * 0.19, baseY - mh * 0.28, cx - mw * 0.075, baseY - mh);
+                ctx.quadraticCurveTo(cx, baseY - mh - 4, cx + mw * 0.075, baseY - mh);
+                ctx.quadraticCurveTo(cx + mw * 0.19, baseY - mh * 0.28, cx + mw * 0.52, baseY);
+                ctx.closePath();
+
+                const bodyGrad = ctx.createLinearGradient(cx - mw * 0.35, baseY - mh, cx + mw * 0.38, baseY);
+                bodyGrad.addColorStop(0, p.fujiLit);
+                bodyGrad.addColorStop(0.52, p.fujiMid);
+                bodyGrad.addColorStop(1, p.fujiShd);
+                ctx.fillStyle = bodyGrad;
+                ctx.fill();
+
+                // Clipped ridge shadow & snow cap
+                ctx.clip();
+
+                // Right cool-shadow ridge facet
+                ctx.beginPath();
+                ctx.moveTo(cx + mw * 0.015, baseY - mh);
+                ctx.quadraticCurveTo(cx + mw * 0.1, baseY - mh * 0.38, cx + mw * 0.52, baseY);
+                ctx.lineTo(cx + mw * 0.52, baseY - mh);
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(18, 22, 48, 0.24)';
+                ctx.fill();
+
+                // Sculpted jagged snow cap
+                const snowH = mh * 0.38;
+                ctx.beginPath();
+                ctx.moveTo(cx - mw * 0.22, baseY - mh + snowH);
+                const lobes = 7;
+                for (let i = 0; i <= lobes; i++) {
+                    const fx = cx - mw * 0.22 + (mw * 0.44 * i) / lobes;
+                    const fy = baseY - mh + snowH + (i % 2 === 0 ? -12 : 14) + Math.sin(i * 1.9) * 6;
+                    ctx.lineTo(fx, fy);
                 }
-                // 5 gracefully tiered curved-eave stories
-                for (let f = 0; f < 5; f++) {
-                    const fw = 42 - f * 5;
-                    const fx = cx - Math.floor(fw / 2);
-                    const fy = by - (f + 1) * 16;
-                    // Shaded interior wall & wooden balcony railing
-                    ctx.fillStyle = p.town;
-                    ctx.fillRect(fx + 4, fy + 4, fw - 8, 12);
-                    ctx.fillStyle = p.accent;
-                    ctx.fillRect(fx + 2, fy + 12, fw - 4, 2);
-                    ctx.fillStyle = p.accentShd;
-                    ctx.fillRect(fx + 4, fy + 4, 2, 12);
-                    ctx.fillRect(fx + fw - 6, fy + 4, 2, 12);
-                    if (lit) {
-                        ctx.fillStyle = '#fde68a';
-                        ctx.fillRect(fx + 9, fy + 6, 4, 5);
-                        ctx.fillRect(fx + fw - 13, fy + 6, 4, 5);
-                    }
-                    // Curved upturned tiled eaves
-                    ctx.fillStyle = p.roof;
-                    ctx.fillRect(fx - 7, fy + 1, fw + 14, 4);
-                    ctx.fillRect(fx - 10, fy - 1, 5, 3);
-                    ctx.fillRect(fx + fw + 5, fy - 1, 5, 3);
-                    ctx.fillStyle = p.accent;
-                    ctx.fillRect(fx - 5, fy + 4, fw + 10, 1);
-                    if (snowCap) {
-                        ctx.fillStyle = '#ffffff';
-                        ctx.fillRect(fx - 9, fy - 2, fw + 18, 2);
-                    }
-                }
+                ctx.lineTo(cx + mw * 0.24, baseY - mh - 8);
+                ctx.lineTo(cx - mw * 0.24, baseY - mh - 8);
+                ctx.closePath();
+
+                const snowGrad = ctx.createLinearGradient(cx - mw * 0.14, baseY - mh, cx + mw * 0.16, baseY - mh + snowH);
+                snowGrad.addColorStop(0, p.snowLit);
+                snowGrad.addColorStop(0.6, p.snowLit);
+                snowGrad.addColorStop(1, p.snowShd);
+                ctx.fillStyle = snowGrad;
+                ctx.fill();
+                ctx.restore();
+
+                // Soft lenticular cap cloud (kasagumo) drifting above the summit
+                const capDrift = Math.sin(this.t * 0.45) * 6;
+                ctx.save();
+                ctx.beginPath();
+                ctx.ellipse(cx + capDrift, baseY - mh - 10, mw * 0.14, 9, 0, 0, Math.PI * 2);
+                ctx.fillStyle = p.night ? 'rgba(255,240,220,0.22)' : 'rgba(255,255,255,0.58)';
+                ctx.fill();
+                ctx.restore();
+
+                // Layered valley mist hugging Fuji's foothills
+                const mistGrad = ctx.createLinearGradient(0, baseY - 48, 0, baseY + 6);
+                mistGrad.addColorStop(0, 'rgba(255,255,255,0)');
+                mistGrad.addColorStop(0.6, p.night ? 'rgba(205, 195, 235, 0.18)' : 'rgba(255, 255, 255, 0.42)');
+                mistGrad.addColorStop(1, 'rgba(255,255,255,0)');
+                ctx.fillStyle = mistGrad;
+                ctx.fillRect(0, baseY - 48, this.w, 54);
             },
 
-            drawSakuraTree32(ctx, x, baseY, p, scale = 1, sway = 0) {
-                const rx = Math.round(x);
-                const by = Math.round(baseY);
-                const s = scale;
-                // Crooked tapered bark trunk + twin branches
-                this.pxLine(ctx, rx, by, rx - 3 * s, by - 22 * s, p.roof, Math.max(3, Math.round(5 * s)));
-                this.pxLine(ctx, rx - 2 * s, by - 14 * s, rx - 14 * s, by - 26 * s, p.roof, Math.max(2, Math.round(3 * s)));
-                this.pxLine(ctx, rx - 2 * s, by - 16 * s, rx + 12 * s, by - 27 * s, p.roof, Math.max(2, Math.round(3 * s)));
-
-                // 4-tone layered blossom canopy puffs
-                const sx = Math.round(sway);
-                const clusters = [
-                    { dx: -14 * s, dy: -28 * s, rx: 14 * s, ry: 9 * s },
-                    { dx:  12 * s, dy: -27 * s, rx: 13 * s, ry: 9 * s },
-                    { dx:   0,     dy: -34 * s, rx: 18 * s, ry: 12 * s },
-                    { dx:  -6 * s, dy: -39 * s, rx: 11 * s, ry: 7 * s }
-                ];
-                clusters.forEach(c => this.pxEllipse(ctx, rx + c.dx + sx, by + c.dy + 3, c.rx, c.ry, p.leafDark));
-                clusters.forEach(c => this.pxEllipse(ctx, rx + c.dx + sx, by + c.dy + 1, c.rx * 0.94, c.ry * 0.9, p.leafMid));
-                clusters.forEach(c => this.pxEllipse(ctx, rx + c.dx + sx - 1, by + c.dy - 1, c.rx * 0.8, c.ry * 0.72, p.leafHi));
-                clusters.forEach(c => this.pxEllipse(ctx, rx + c.dx + sx - 2, by + c.dy - 3, c.rx * 0.45, c.ry * 0.36, p.leafRim));
-            },
-
-            drawMachiyaRow(ctx, w, baseY, p, isSnow = false) {
-                const startX = Math.round(w * 0.28);
-                const endX = Math.round(w * 0.68);
-                let idx = 0;
-                for (let x = startX; x < endX; x += 42) {
-                    const bw = 36;
-                    const bh = 22 + ((idx * 7) % 12);
-                    // Timber walls
-                    ctx.fillStyle = p.town;
-                    ctx.fillRect(x, baseY - bh, bw, bh);
-                    ctx.fillStyle = p.wall;
-                    ctx.fillRect(x + 2, baseY - bh + 2, bw - 4, Math.floor(bh * 0.45));
-                    // Wooden vertical slats (koshi)
-                    ctx.fillStyle = p.roof;
-                    for (let sx = x + 4; sx < x + bw - 4; sx += 5) {
-                        ctx.fillRect(sx, baseY - 9, 1, 9);
-                    }
-                    // Warm glowing mullioned shoji windows
-                    const lit = p.night || isSnow || idx % 3 === 0;
-                    if (lit) {
-                        ctx.fillStyle = Math.sin(this.t * 1.4 + idx) > -0.6 ? '#fde68a' : '#f59e0b';
-                        ctx.fillRect(x + 6, baseY - bh + 5, 9, 6);
-                        ctx.fillRect(x + 21, baseY - bh + 5, 9, 6);
-                        ctx.fillStyle = p.roof;
-                        ctx.fillRect(x + 10, baseY - bh + 5, 1, 6);
-                        ctx.fillRect(x + 25, baseY - bh + 5, 1, 6);
-                    }
-                    // Hanging noren curtain & red chōchin lantern
-                    ctx.fillStyle = idx % 2 === 0 ? p.accent : '#3b82f6';
-                    ctx.fillRect(x + 12, baseY - 9, 12, 4);
-                    if (p.night || isSnow) {
-                        ctx.fillStyle = '#ff4d6d';
-                        ctx.fillRect(x + 30, baseY - 12, 4, 6);
-                        ctx.fillStyle = '#fef08a';
-                        ctx.fillRect(x + 31, baseY - 10, 2, 2);
-                    }
-                    // Curved tiled roof (kawara)
-                    ctx.fillStyle = p.roof;
-                    ctx.fillRect(x - 3, baseY - bh - 4, bw + 6, 5);
-                    ctx.fillRect(x, baseY - bh - 7, bw, 3);
-                    if (isSnow) {
-                        ctx.fillStyle = '#ffffff';
-                        ctx.fillRect(x - 2, baseY - bh - 6, bw + 4, 3);
-                    }
-                    idx++;
-                }
-            },
-
-            drawTokyoTower32(ctx, cx, baseY) {
-                const x = Math.round(cx);
-                const by = Math.round(baseY);
-                const towerH = 148;
-                // Curved steel lattice legs & alternating red/white bands
+            drawTokyoTower64(ctx, cx, baseY) {
+                const towerH = 195;
+                ctx.save();
+                // Steel lattice bands (smooth curved taper)
                 const bands = 10;
                 for (let b = 0; b < bands; b++) {
-                    const r0 = b / bands;
-                    const r1 = (b + 1) / bands;
-                    const y0 = by - r0 * towerH;
-                    const y1 = by - r1 * towerH;
-                    const w0 = 32 * Math.pow(1 - r0 * 0.92, 1.45);
-                    const w1 = 32 * Math.pow(1 - r1 * 0.92, 1.45);
+                    const r0 = b / bands, r1 = (b + 1) / bands;
+                    const y0 = baseY - r0 * towerH, y1 = baseY - r1 * towerH;
+                    const w0 = 42 * Math.pow(1 - r0 * 0.9, 1.48);
+                    const w1 = 42 * Math.pow(1 - r1 * 0.9, 1.48);
                     const col = b % 2 === 0 ? '#ef4444' : '#ffffff';
-                    this.pxLine(ctx, x - w0, y0, x - w1, y1, col, 3);
-                    this.pxLine(ctx, x + w0, y0, x + w1, y1, col, 3);
-                    // Criss-cross X truss braces
-                    this.pxLine(ctx, x - w0, y0, x + w1, y1, col, 1);
-                    this.pxLine(ctx, x + w0, y0, x - w1, y1, col, 1);
-                    // Horizontal ring beam
-                    ctx.fillStyle = col;
-                    ctx.fillRect(Math.round(x - w1), Math.round(y1), Math.max(2, Math.round(w1 * 2)), 2);
+                    ctx.strokeStyle = col;
+                    ctx.lineWidth = 3.2;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - w0, y0); ctx.lineTo(cx - w1, y1);
+                    ctx.moveTo(cx + w0, y0); ctx.lineTo(cx + w1, y1);
+                    ctx.stroke();
+
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - w0, y0); ctx.lineTo(cx + w1, y1);
+                    ctx.moveTo(cx + w0, y0); ctx.lineTo(cx - w1, y1);
+                    ctx.moveTo(cx - w1, y1); ctx.lineTo(cx + w1, y1);
+                    ctx.stroke();
                 }
-                // Main arch cutout at base
-                this.pxEllipse(ctx, x, by - 4, 15, 16, 'rgba(135, 157, 224, 0.45)');
-                // Main & Top observation decks
+                // Observation decks
                 ctx.fillStyle = '#ffffff';
-                ctx.fillRect(x - 16, by - 58, 32, 9);
+                ctx.fillRect(cx - 21, baseY - 76, 42, 11);
                 ctx.fillStyle = '#ef4444';
-                ctx.fillRect(x - 17, by - 61, 34, 3);
+                ctx.fillRect(cx - 23, baseY - 79, 46, 4);
                 ctx.fillStyle = '#fef08a';
-                for (let wx = x - 12; wx <= x + 10; wx += 4) ctx.fillRect(wx, by - 55, 2, 4);
+                for (let wx = cx - 16; wx <= cx + 14; wx += 6) ctx.fillRect(wx, baseY - 73, 3.5, 5);
+
                 ctx.fillStyle = '#ffffff';
-                ctx.fillRect(x - 9, by - 114, 18, 6);
+                ctx.fillRect(cx - 12, baseY - 148, 24, 8);
                 ctx.fillStyle = '#fef08a';
-                ctx.fillRect(x - 6, by - 112, 12, 2);
-                // Spire & blinking red aviation beacon
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(x - 1, by - 168, 2, 20);
-                if (Math.sin(this.t * 4) > -0.1) {
-                    this.pxCircle(ctx, x, by - 169, 4, 'rgba(255, 77, 109, 0.36)');
-                    this.pxCircle(ctx, x, by - 169, 2, '#ff4d6d');
+                ctx.fillRect(cx - 8, baseY - 145, 16, 3);
+
+                // Spire & pulsing beacon
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.moveTo(cx, baseY - towerH); ctx.lineTo(cx, baseY - towerH - 28);
+                ctx.stroke();
+                if (Math.sin(this.t * 3.8) > -0.2) {
+                    const bg = ctx.createRadialGradient(cx, baseY - towerH - 29, 1, cx, baseY - towerH - 29, 10);
+                    bg.addColorStop(0, '#ff4d6d');
+                    bg.addColorStop(1, 'rgba(255,77,109,0)');
+                    ctx.fillStyle = bg;
+                    ctx.beginPath(); ctx.arc(cx, baseY - towerH - 29, 10, 0, Math.PI * 2); ctx.fill();
                 }
+                ctx.restore();
             },
 
-            drawFerrisWheel32(ctx, cx, cy, r) {
-                const x = Math.round(cx);
-                const y = Math.round(cy);
-                // A-frame support legs
-                this.pxLine(ctx, x, y, x - r * 0.72, y + r + 14, '#5a4e8c', 3);
-                this.pxLine(ctx, x, y, x + r * 0.72, y + r + 14, '#5a4e8c', 3);
-                // Outer & inner pixel rims
-                const segs = 40;
-                for (let i = 0; i < segs; i++) {
-                    const a = (i * Math.PI * 2) / segs;
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r), 2, 2);
-                    ctx.fillStyle = '#cbd5e1';
-                    ctx.fillRect(Math.round(x + Math.cos(a) * (r * 0.65)), Math.round(y + Math.sin(a) * (r * 0.65)), 1, 1);
-                }
-                // 16 spokes + rotating pastel glowing cabins
+            drawFerrisWheel64(ctx, cx, cy, r) {
+                ctx.save();
+                ctx.strokeStyle = '#5a4e8c';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy); ctx.lineTo(cx - r * 0.72, cy + r + 24);
+                ctx.moveTo(cx, cy); ctx.lineTo(cx + r * 0.72, cy + r + 24);
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+                ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath(); ctx.arc(cx, cy, r * 0.65, 0, Math.PI * 2); ctx.stroke();
+
                 const cabins = 16;
                 for (let i = 0; i < cabins; i++) {
-                    const a = this.t * 0.22 + (i * Math.PI * 2) / cabins;
-                    const gx = x + Math.cos(a) * r;
-                    const gy = y + Math.sin(a) * r;
-                    this.pxLine(ctx, x, y, gx, gy, 'rgba(255,255,255,0.55)', 1);
+                    const a = this.t * 0.18 + (i * Math.PI * 2) / cabins;
+                    const gx = cx + Math.cos(a) * r;
+                    const gy = cy + Math.sin(a) * r;
+                    ctx.strokeStyle = 'rgba(255,255,255,0.48)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(gx, gy); ctx.stroke();
+
                     ctx.fillStyle = i % 3 === 0 ? '#ff85a1' : (i % 3 === 1 ? '#38bdf8' : '#fbbf24');
-                    ctx.fillRect(Math.round(gx) - 3, Math.round(gy) - 2, 6, 5);
-                    ctx.fillStyle = '#fff9c4';
-                    ctx.fillRect(Math.round(gx) - 2, Math.round(gy) - 1, 4, 2);
+                    ctx.beginPath(); ctx.arc(gx, gy + 2, 4.5, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#fff9d6';
+                    ctx.fillRect(gx - 2.5, gy, 5, 2.5);
                 }
-                this.pxCircle(ctx, x, y, 5, '#fef08a');
-                this.pxCircle(ctx, x, y, 3, '#ff5c8a');
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#ff5c8a';
+                ctx.beginPath(); ctx.arc(cx, cy, 3.6, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
             },
 
-            drawShinkansen32(ctx, bridgeY, p) {
-                const tx = Math.round(this.trainX);
-                const ty = bridgeY - 12;
+            drawViaduct64(ctx, w, bridgeY, horizonY, p) {
+                ctx.save();
+                // Overhead catenary masts & sagging power cables
+                ctx.fillStyle = p.viaductHi;
+                ctx.strokeStyle = p.night ? 'rgba(180,190,220,0.34)' : 'rgba(51,65,85,0.36)';
+                ctx.lineWidth = 1.2;
+                const span = 156;
+                for (let px = 40; px < w + span; px += span) {
+                    ctx.fillRect(px, bridgeY - 34, 3, 34);
+                    ctx.fillRect(px - 8, bridgeY - 31, 19, 2.2);
+                    // Sagging cable between masts
+                    ctx.beginPath();
+                    ctx.moveTo(px + 1, bridgeY - 28);
+                    ctx.quadraticCurveTo(px + span * 0.5, bridgeY - 22, px + span + 1, bridgeY - 28);
+                    ctx.stroke();
+                }
 
-                // Speed boost anime light-trails
-                if (this.trainBoost > 0.7) {
-                    const trailAlpha = Math.min(0.65, this.trainBoost * 0.14);
-                    ctx.fillStyle = `rgba(255, 255, 255, ${trailAlpha.toFixed(2)})`;
-                    for (let k = 1; k <= 6; k++) {
-                        ctx.fillRect(tx - k * 14, ty + 3 + (k % 2) * 3, 12, 2);
+                // Concrete bridge deck + recessed stone arches
+                const deckH = horizonY - bridgeY + 2;
+                const deckGrad = ctx.createLinearGradient(0, bridgeY, 0, horizonY);
+                deckGrad.addColorStop(0, p.viaductHi);
+                deckGrad.addColorStop(0.18, p.viaduct);
+                deckGrad.addColorStop(1, p.viaductArch);
+                ctx.fillStyle = deckGrad;
+                ctx.fillRect(0, bridgeY, w, deckH);
+
+                // Clean steel handrail highlight
+                ctx.fillStyle = p.night ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.5)';
+                ctx.fillRect(0, bridgeY - 3, w, 1.5);
+                ctx.fillRect(0, bridgeY, w, 3);
+
+                // Rhythmic arched pier cutouts showing water/mist behind
+                const archSpan = 74;
+                for (let ax = 12; ax < w; ax += archSpan) {
+                    ctx.fillStyle = p.waterTop;
+                    ctx.beginPath();
+                    ctx.ellipse(ax + archSpan * 0.42, horizonY + 2, 22, Math.max(10, deckH - 8), 0, Math.PI, 0, false);
+                    ctx.lineTo(ax + archSpan * 0.42 + 22, horizonY + 2);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                ctx.restore();
+            },
+
+            drawShinkansen64(ctx, bridgeY, p) {
+                const tx = this.trainX;
+                const carW = 54;
+                const carGap = 4;
+                const carH = 14.5;
+                const ty = bridgeY - carH - 1.5;
+                const noseX = tx + 5 * (carW + carGap);
+
+                ctx.save();
+                // Anime speed-ribbon trails on boosted typing
+                if (this.trainBoost > 0.65) {
+                    const alpha = Math.min(0.62, this.trainBoost * 0.11);
+                    for (let k = 0; k < 5; k++) {
+                        const lg = ctx.createLinearGradient(tx - 110 - k * 14, 0, tx, 0);
+                        lg.addColorStop(0, 'rgba(255,255,255,0)');
+                        lg.addColorStop(1, `rgba(255,255,255,${alpha.toFixed(2)})`);
+                        ctx.fillStyle = lg;
+                        ctx.fillRect(tx - 110 - k * 14, ty + 2 + k * 2.5, 110 + k * 14, 1.8);
                     }
                 }
 
-                // Glowing headlight cone ahead of nose
-                const noseTip = tx + 5 * 44 + 14;
-                ctx.fillStyle = p.night ? 'rgba(254, 240, 138, 0.26)' : 'rgba(255, 255, 224, 0.22)';
-                for (let hx = 0; hx < 46; hx += 2) {
-                    const spread = Math.floor(hx * 0.2);
-                    ctx.fillRect(noseTip + hx, ty + 5 - spread, 2, 3 + spread * 2);
-                }
+                // Soft volumetric headlight cone ahead of nose
+                const headGrad = ctx.createLinearGradient(noseX + 24, ty + 8, noseX + 128, ty + 8);
+                headGrad.addColorStop(0, p.night ? 'rgba(254, 240, 138, 0.42)' : 'rgba(255, 255, 220, 0.34)');
+                headGrad.addColorStop(1, 'rgba(255, 255, 220, 0)');
+                ctx.fillStyle = headGrad;
+                ctx.beginPath();
+                ctx.moveTo(noseX + 22, ty + 6);
+                ctx.lineTo(noseX + 128, ty - 14);
+                ctx.lineTo(noseX + 128, ty + 26);
+                ctx.lineTo(noseX + 22, ty + 12);
+                ctx.closePath();
+                ctx.fill();
 
-                // 5-car sleek bullet train
+                // 5-car sleek metallic body
                 for (let car = 0; car < 5; car++) {
-                    const cx = tx + car * 44;
-                    ctx.fillStyle = p.train;
-                    ctx.fillRect(cx, ty, 41, 11);
-                    // Roof highlight & sleek blue/gold stripe
-                    ctx.fillStyle = 'rgba(255,255,255,0.6)';
-                    ctx.fillRect(cx + 1, ty, 39, 2);
+                    const cx = tx + car * (carW + carGap);
+                    const cg = ctx.createLinearGradient(0, ty, 0, ty + carH);
+                    cg.addColorStop(0, '#ffffff');
+                    cg.addColorStop(0.28, p.train);
+                    cg.addColorStop(1, p.trainDark);
+                    ctx.fillStyle = cg;
+                    ctx.fillRect(cx, ty, carW, carH);
+
+                    // Signature stripe
                     ctx.fillStyle = p.trainStripe;
-                    ctx.fillRect(cx, ty + 7, 41, 2);
-                    ctx.fillStyle = '#334155';
-                    ctx.fillRect(cx, ty + 10, 41, 2);
-                    // Windows
+                    ctx.fillRect(cx, ty + 9, carW, 2.6);
+
+                    // Undercarriage shadow / bogies
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fillRect(cx + 6, ty + carH - 1.5, 11, 3);
+                    ctx.fillRect(cx + carW - 17, ty + carH - 1.5, 11, 3);
+
+                    // Warm glowing windows
                     ctx.fillStyle = p.night ? '#fef08a' : '#38bdf8';
-                    for (let wx = cx + 4; wx < cx + 36; wx += 7) {
-                        ctx.fillRect(wx, ty + 3, 5, 3);
+                    for (let wx = cx + 6; wx < cx + carW - 8; wx += 9) {
+                        ctx.fillRect(wx, ty + 3.5, 6.5, 4);
                     }
-                    // Car coupler
+
+                    // Coupler
                     if (car < 4) {
                         ctx.fillStyle = '#1e293b';
-                        ctx.fillRect(cx + 41, ty + 3, 3, 7);
+                        ctx.fillRect(cx + carW, ty + 3, carGap, carH - 4);
                     }
-                    // Pantograph on car 2
+
+                    // Diamond pantograph on car 2
                     if (car === 2) {
-                        this.pxLine(ctx, cx + 16, ty, cx + 22, ty - 7, '#334155', 1);
-                        this.pxLine(ctx, cx + 28, ty, cx + 22, ty - 7, '#334155', 1);
-                        ctx.fillStyle = '#1e293b';
-                        ctx.fillRect(cx + 18, ty - 8, 8, 2);
+                        ctx.strokeStyle = '#334155';
+                        ctx.lineWidth = 1.4;
+                        ctx.beginPath();
+                        ctx.moveTo(cx + 20, ty);
+                        ctx.lineTo(cx + 27, ty - 11);
+                        ctx.lineTo(cx + 34, ty);
+                        ctx.stroke();
+                        ctx.fillStyle = '#0f172a';
+                        ctx.fillRect(cx + 22, ty - 12.5, 10, 2);
                     }
                 }
-                // Aerodynamic tapered nose cone (front car)
-                const nx = tx + 5 * 44 - 3;
-                ctx.fillStyle = p.train;
-                ctx.fillRect(nx, ty + 2, 7, 9);
-                ctx.fillRect(nx + 7, ty + 5, 6, 6);
-                ctx.fillRect(nx + 13, ty + 7, 4, 4);
+
+                // Smooth Bezier Aerodynamic Nose Cone
+                const ng = ctx.createLinearGradient(noseX, ty, noseX, ty + carH);
+                ng.addColorStop(0, '#ffffff');
+                ng.addColorStop(0.32, p.train);
+                ng.addColorStop(1, p.trainDark);
+                ctx.fillStyle = ng;
+                ctx.beginPath();
+                ctx.moveTo(noseX - 4, ty);
+                ctx.bezierCurveTo(noseX + 10, ty, noseX + 20, ty + 6, noseX + 28, ty + 11);
+                ctx.lineTo(noseX + 28, ty + carH);
+                ctx.lineTo(noseX - 4, ty + carH);
+                ctx.closePath();
+                ctx.fill();
+                // Cockpit windshield & stripe
                 ctx.fillStyle = '#0f172a';
-                ctx.fillRect(nx + 2, ty + 3, 5, 3);
+                ctx.beginPath();
+                ctx.moveTo(noseX + 2, ty + 3);
+                ctx.lineTo(noseX + 11, ty + 5.5);
+                ctx.lineTo(noseX + 7, ty + 7.5);
+                ctx.lineTo(noseX + 1, ty + 6.5);
+                ctx.closePath();
+                ctx.fill();
                 ctx.fillStyle = p.trainStripe;
-                ctx.fillRect(nx, ty + 7, 13, 2);
-                ctx.fillStyle = '#fef08a';
-                ctx.fillRect(nx + 14, ty + 8, 2, 2);
+                ctx.fillRect(noseX - 4, ty + 9, 25, 2.6);
+                // Bright headlight lens
+                ctx.fillStyle = '#fffce0';
+                ctx.beginPath(); ctx.arc(noseX + 24, ty + 11, 2.2, 0, Math.PI * 2); ctx.fill();
 
                 // Electric pantograph sparks
                 this.pantSparks.forEach(sp => {
-                    ctx.fillStyle = sp.life > 0.5 ? '#ffffff' : '#38bdf8';
-                    ctx.fillRect(Math.round(sp.x), Math.round(sp.y), 2, 2);
+                    ctx.fillStyle = sp.life > 0.5 ? '#ffffff' : `rgba(56, 189, 248, ${sp.life.toFixed(2)})`;
+                    ctx.beginPath(); ctx.arc(sp.x, sp.y, 1.8 + sp.life, 0, Math.PI * 2); ctx.fill();
                 });
+                ctx.restore();
+            },
+
+            drawTorii64(ctx, x, baseY, p, snowCap = false) {
+                ctx.save();
+                ctx.translate(x, baseY);
+                // Stone pedestals
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(-3, -7, 11, 7);
+                ctx.fillRect(41, -7, 11, 7);
+                // Main vermilion pillars with cylinder highlight
+                [-1, 43].forEach(px => {
+                    const pg = ctx.createLinearGradient(px, 0, px + 7, 0);
+                    pg.addColorStop(0, p.accent);
+                    pg.addColorStop(0.65, p.accent);
+                    pg.addColorStop(1, p.accentShd);
+                    ctx.fillStyle = pg;
+                    ctx.fillRect(px, -54, 7, 48);
+                });
+                // Lower crossbeam (nuki)
+                ctx.fillStyle = p.accent;
+                ctx.fillRect(-11, -40, 71, 5.5);
+                ctx.fillStyle = p.accentShd;
+                ctx.fillRect(-11, -36, 71, 1.5);
+                // Gold-framed plaque (gakuzuka)
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(20, -52, 9, 12);
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 1.4;
+                ctx.strokeRect(21, -51, 7, 10);
+                // Swaying white shide paper zigzags
+                const sw = Math.sin(this.t * 1.9) * 2;
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2.2;
+                [10, 38].forEach(sx => {
+                    ctx.beginPath();
+                    ctx.moveTo(sx, -35);
+                    ctx.lineTo(sx + sw, -31);
+                    ctx.lineTo(sx - sw * 0.6, -27);
+                    ctx.stroke();
+                });
+                // Curved upturned kasagi roof beam
+                ctx.fillStyle = p.accent;
+                ctx.beginPath();
+                ctx.moveTo(-18, -59);
+                ctx.quadraticCurveTo(24, -52, 66, -59);
+                ctx.lineTo(64, -53);
+                ctx.quadraticCurveTo(24, -47, -16, -53);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = p.roof;
+                ctx.beginPath();
+                ctx.moveTo(-21, -63);
+                ctx.quadraticCurveTo(24, -55, 69, -63);
+                ctx.lineTo(67, -58);
+                ctx.quadraticCurveTo(24, -51, -19, -58);
+                ctx.closePath();
+                ctx.fill();
+                if (snowCap) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.moveTo(-20, -64);
+                    ctx.quadraticCurveTo(24, -57, 68, -64);
+                    ctx.lineTo(67, -61);
+                    ctx.quadraticCurveTo(24, -54, -19, -61);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                // Pair of mossed stone tōrō lanterns with warm radial glow
+                [-20, 62].forEach(tx => {
+                    ctx.fillStyle = '#64748b';
+                    ctx.fillRect(tx, -16, 7, 16);
+                    ctx.fillRect(tx - 3, -19, 13, 3.5);
+                    const flicker = 0.65 + 0.35 * Math.sin(this.t * 3.1 + tx);
+                    const lg = ctx.createRadialGradient(tx + 3.5, -13, 1, tx + 3.5, -13, 16);
+                    lg.addColorStop(0, `rgba(254, 240, 138, ${(0.68 * flicker).toFixed(2)})`);
+                    lg.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                    ctx.fillStyle = lg;
+                    ctx.beginPath(); ctx.arc(tx + 3.5, -13, 16, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#fef08a';
+                    ctx.fillRect(tx + 1.5, -15, 4, 4);
+                });
+                ctx.restore();
+            },
+
+            drawPagoda64(ctx, x, baseY, p, lit = false, snowCap = false) {
+                ctx.save();
+                ctx.translate(x, baseY);
+                // Tall golden sōrin finial spire
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath(); ctx.moveTo(0, -138); ctx.lineTo(0, -102); ctx.stroke();
+                ctx.lineWidth = 1.4;
+                for (let r = 0; r < 5; r++) {
+                    ctx.beginPath(); ctx.moveTo(-4, -130 + r * 5); ctx.lineTo(4, -130 + r * 5); ctx.stroke();
+                }
+                // 5 curved-eave tiered stories
+                for (let f = 0; f < 5; f++) {
+                    const fw = 58 - f * 7.5;
+                    const fy = -(f + 1) * 20;
+                    // Interior wooden walls & balcony
+                    ctx.fillStyle = p.wood;
+                    ctx.fillRect(-fw * 0.44, fy + 4, fw * 0.88, 16);
+                    ctx.fillStyle = p.accent;
+                    ctx.fillRect(-fw * 0.48, fy + 15, fw * 0.96, 2.5);
+                    if (lit) {
+                        ctx.fillStyle = '#fde68a';
+                        ctx.fillRect(-fw * 0.28, fy + 7, 5, 6);
+                        ctx.fillRect(fw * 0.28 - 5, fy + 7, 5, 6);
+                    }
+                    // Curved upturned tiled eaves
+                    ctx.fillStyle = p.roof;
+                    ctx.beginPath();
+                    ctx.moveTo(-fw * 0.68, fy - 2);
+                    ctx.quadraticCurveTo(0, fy + 5, fw * 0.68, fy - 2);
+                    ctx.lineTo(fw * 0.58, fy + 5);
+                    ctx.quadraticCurveTo(0, fy + 8, -fw * 0.58, fy + 5);
+                    ctx.closePath();
+                    ctx.fill();
+                    if (snowCap) {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.beginPath();
+                        ctx.moveTo(-fw * 0.66, fy - 3);
+                        ctx.quadraticCurveTo(0, fy + 3, fw * 0.66, fy - 3);
+                        ctx.lineTo(fw * 0.62, fy);
+                        ctx.quadraticCurveTo(0, fy + 6, -fw * 0.62, fy);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                }
+                ctx.restore();
+            },
+
+            drawSakuraTree64(ctx, x, baseY, p, scale = 1, sway = 0) {
+                ctx.save();
+                ctx.translate(x, baseY);
+                ctx.scale(scale, scale);
+                // Graceful twisted trunk + branches
+                ctx.strokeStyle = p.roof;
+                ctx.lineCap = 'round';
+                ctx.lineWidth = 8;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.quadraticCurveTo(-5, -20, -3 + sway * 0.25, -42);
+                ctx.stroke();
+
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(-2, -26);
+                ctx.quadraticCurveTo(-18, -38, -26 + sway * 0.5, -48);
+                ctx.moveTo(-2, -28);
+                ctx.quadraticCurveTo(16, -40, 26 + sway * 0.5, -49);
+                ctx.stroke();
+
+                // Soft multi-tone radial blossom canopies
+                const puffs = [
+                    { dx: -24, dy: -48, rx: 22, ry: 15 },
+                    { dx:  24, dy: -47, rx: 21, ry: 14 },
+                    { dx:   0, dy: -60, rx: 28, ry: 19 },
+                    { dx: -10, dy: -68, rx: 18, ry: 12 },
+                    { dx:  12, dy: -64, rx: 16, ry: 11 }
+                ];
+                puffs.forEach(c => {
+                    ctx.beginPath();
+                    ctx.ellipse(c.dx + sway, c.dy + 4, c.rx, c.ry, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = p.leafDark;
+                    ctx.fill();
+                });
+                puffs.forEach(c => {
+                    const g = ctx.createRadialGradient(c.dx + sway - 4, c.dy - 5, 2, c.dx + sway, c.dy, c.rx);
+                    g.addColorStop(0, p.leafRim);
+                    g.addColorStop(0.45, p.leafHi);
+                    g.addColorStop(1, p.leafMid);
+                    ctx.beginPath();
+                    ctx.ellipse(c.dx + sway, c.dy, c.rx * 0.94, c.ry * 0.88, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = g;
+                    ctx.fill();
+                });
+                ctx.restore();
+            },
+
+            drawKoiFish64(ctx, k) {
+                const x = k.rx * this.w;
+                const y = k.ry * this.h;
+                const wag = Math.sin(this.t * 4.6 + k.phase) * 0.28;
+                const wagTail = Math.sin(this.t * 6.5 + k.phase) * 5.2;
+
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.scale(k.dir * k.size, k.size);
+                ctx.rotate(wag * 0.14);
+
+                // Soft underwater shadow
+                ctx.fillStyle = 'rgba(10, 22, 48, 0.22)';
+                ctx.beginPath();
+                ctx.ellipse(-2, 7, 16, 4.8, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Translucent fanning pectoral fins
+                ctx.fillStyle = k.style.fin;
+                ctx.beginPath();
+                ctx.ellipse(2, -5.5 + wag * 4, 6.5, 2.8, -0.55, 0, Math.PI * 2);
+                ctx.ellipse(2,  5.5 - wag * 4, 6.5, 2.8,  0.55, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Swaying forked tail fin
+                ctx.beginPath();
+                ctx.moveTo(-13, 0);
+                ctx.quadraticCurveTo(-20, wagTail - 6, -24, wagTail - 7);
+                ctx.quadraticCurveTo(-19, wagTail, -24, wagTail + 7);
+                ctx.quadraticCurveTo(-20, wagTail + 6, -13, 0);
+                ctx.fillStyle = k.style.fin;
+                ctx.fill();
+
+                // Smooth undulating Koi body
+                ctx.beginPath();
+                ctx.moveTo(15, 0);
+                ctx.quadraticCurveTo(9, -6.5, -2, -5);
+                ctx.quadraticCurveTo(-10, -3 + wagTail * 0.35, -14, wagTail * 0.5);
+                ctx.quadraticCurveTo(-10, 3 + wagTail * 0.35, -2, 5);
+                ctx.quadraticCurveTo(9, 6.5, 15, 0);
+                ctx.closePath();
+                ctx.fillStyle = k.style.base;
+                ctx.fill();
+
+                // Signature Koi dorsal spots
+                ctx.fillStyle = k.style.patch;
+                ctx.beginPath(); ctx.ellipse(4, -0.5, 5.2, 3.2, 0.2, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = k.style.patch2;
+                ctx.beginPath(); ctx.ellipse(-5, 0.5, 3.6, 2.4, -0.3, 0, Math.PI * 2); ctx.fill();
+
+                // Soft surface highlight shimmer
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+                ctx.beginPath(); ctx.ellipse(5, -2.2, 7, 1.5, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            },
+
+            drawLilyPads64(ctx) {
+                this.lilyPads.forEach(lp => {
+                    const x = lp.rx * this.w + Math.sin(this.t * 0.8 + lp.phase) * 2.5;
+                    const y = lp.ry * this.h + Math.cos(this.t * 0.9 + lp.phase) * 1.2;
+                    ctx.save();
+                    ctx.translate(x, y);
+                    // Water shadow under pad
+                    ctx.fillStyle = 'rgba(10, 30, 42, 0.24)';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 3, lp.r * 1.15, lp.r * 0.44, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Notched emerald lily pad
+                    const pg = ctx.createRadialGradient(-lp.r * 0.2, -lp.r * 0.1, 1, 0, 0, lp.r * 1.1);
+                    pg.addColorStop(0, '#6ee7b7');
+                    pg.addColorStop(0.55, '#10b981');
+                    pg.addColorStop(1, '#047857');
+                    ctx.fillStyle = pg;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.ellipse(0, 0, lp.r, lp.r * 0.42, 0, lp.rot + 0.35, lp.rot + Math.PI * 2 - 0.15);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Blooming lotus flower
+                    if (lp.lotus) {
+                        const bob = Math.sin(this.t * 1.2 + lp.phase) * 0.8;
+                        ctx.translate(0, -3 + bob);
+                        for (let pIdx = 0; pIdx < 6; pIdx++) {
+                            const pa = (pIdx * Math.PI) / 3 + 0.2;
+                            ctx.save();
+                            ctx.rotate(pa);
+                            ctx.fillStyle = pIdx % 2 === 0 ? lp.lColor : '#ffffff';
+                            ctx.beginPath();
+                            ctx.ellipse(0, -5.2, 3.2, 6, 0, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.restore();
+                        }
+                        ctx.fillStyle = '#fde047';
+                        ctx.beginPath(); ctx.arc(0, -1, 2.8, 0, Math.PI * 2); ctx.fill();
+                    }
+                    ctx.restore();
+                });
+            },
+
+            drawBoat64(ctx, p) {
+                if (!this.boat) return;
+                const x = this.boat.rx * this.w;
+                const y = this.boat.ry * this.h + Math.sin(this.t * 1.5) * 1.8;
+                const tilt = Math.sin(this.t * 1.1) * 0.035;
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.scale(this.boat.dir, 1);
+                ctx.rotate(tilt);
+
+                // Gentle wake ripple behind stern
+                ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(-22, 5); ctx.lineTo(-48 - Math.sin(this.t * 3) * 4, 8);
+                ctx.stroke();
+
+                // Warm lantern reflection on water
+                const lg = ctx.createRadialGradient(22, 10, 1, 22, 12, 18);
+                lg.addColorStop(0, p.night ? 'rgba(254, 240, 138, 0.42)' : 'rgba(255, 240, 180, 0.26)');
+                lg.addColorStop(1, 'rgba(254, 240, 138, 0)');
+                ctx.fillStyle = lg;
+                ctx.beginPath(); ctx.ellipse(22, 10, 18, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+                // Curved traditional wooden wasen hull
+                ctx.fillStyle = '#4a2c20';
+                ctx.beginPath();
+                ctx.moveTo(-28, -3);
+                ctx.quadraticCurveTo(0, 10, 30, -5);
+                ctx.lineTo(24, 5);
+                ctx.quadraticCurveTo(0, 11, -22, 5);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#7c4d35';
+                ctx.fillRect(-20, -2, 42, 3);
+
+                // Bamboo canopy & bow lantern pole
+                ctx.fillStyle = '#a16207';
+                ctx.beginPath();
+                ctx.ellipse(-3, -6, 12, 5, 0, Math.PI, 0, false);
+                ctx.fill();
+                ctx.strokeStyle = '#3b2416';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath(); ctx.moveTo(22, -3); ctx.lineTo(24, -14); ctx.stroke();
+                ctx.fillStyle = '#fde68a';
+                ctx.beginPath(); ctx.arc(24, -12, 2.8, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            },
+
+            drawJumpingFish64(ctx, f) {
+                const ang = Math.atan2(f.vy, f.vx);
+                const flutter = Math.sin(this.t * 14 + f.phase) * 3.5;
+                ctx.save();
+                ctx.translate(f.x, f.y);
+                ctx.rotate(ang);
+                ctx.scale(f.size, f.size);
+
+                // Tail fin
+                ctx.fillStyle = f.pal.fin;
+                ctx.beginPath();
+                ctx.moveTo(-10, 0);
+                ctx.lineTo(-18, -6 + flutter);
+                ctx.lineTo(-15, 0);
+                ctx.lineTo(-18, 6 + flutter);
+                ctx.closePath();
+                ctx.fill();
+
+                // Dorsal fin
+                ctx.beginPath();
+                ctx.moveTo(-3, -4);
+                ctx.quadraticCurveTo(1, -9, 5, -3.5);
+                ctx.fillStyle = f.pal.fin;
+                ctx.fill();
+
+                // Sleek curving fish body
+                const fg = ctx.createLinearGradient(0, -6, 0, 6);
+                fg.addColorStop(0, f.pal.body);
+                fg.addColorStop(0.58, f.pal.belly);
+                fg.addColorStop(1, '#e2e8f0');
+                ctx.fillStyle = fg;
+                ctx.beginPath();
+                ctx.moveTo(13, 0);
+                ctx.quadraticCurveTo(6, -6.5, -10, -2.5);
+                ctx.lineTo(-10, 2.5);
+                ctx.quadraticCurveTo(6, 6.5, 13, 0);
+                ctx.closePath();
+                ctx.fill();
+
+                // Spot + specular sheen + eye
+                ctx.fillStyle = f.pal.spot;
+                ctx.beginPath(); ctx.ellipse(2, -1.8, 4, 2, 0.2, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(255,255,255,0.68)';
+                ctx.beginPath(); ctx.ellipse(3, -3.2, 6, 1.1, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath(); ctx.arc(9, -1, 1.1, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            },
+
+            drawWaterSplashesAndRipples64(ctx) {
+                ctx.save();
+                this.waterRipples.forEach(rp => {
+                    ctx.strokeStyle = `rgba(255, 255, 255, ${rp.alpha.toFixed(2)})`;
+                    ctx.lineWidth = rp.lw;
+                    ctx.beginPath();
+                    ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.28, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                });
+                this.waterSplashes.forEach(sp => {
+                    ctx.fillStyle = `rgba(240, 249, 255, ${Math.max(0, sp.life).toFixed(2)})`;
+                    ctx.beginPath();
+                    ctx.arc(sp.x, sp.y, sp.r * Math.max(0.35, sp.life), 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                ctx.restore();
+            },
+
+            drawWater64(ctx, w, h, horizonY, sunX, sunR, pxMid, pxFg, p) {
+                const waterH = h - horizonY;
+                const wg = ctx.createLinearGradient(0, horizonY, 0, h);
+                wg.addColorStop(0, p.waterTop);
+                wg.addColorStop(0.45, p.waterMid);
+                wg.addColorStop(1, p.waterBot);
+                ctx.fillStyle = wg;
+                ctx.fillRect(0, horizonY, w, waterH);
+
+                // Inverted subtle Mount Fuji reflection
+                if (this.sceneKey !== 'retro') {
+                    ctx.save();
+                    const fcx = w * 0.5 + pxMid;
+                    ctx.fillStyle = p.night ? 'rgba(18, 22, 52, 0.2)' : 'rgba(56, 82, 128, 0.14)';
+                    for (let ry = 2; ry < Math.min(waterH, 92); ry += 4) {
+                        const rw = Math.max(18, 280 - ry * 2.9);
+                        const disp = Math.sin(this.t * 2.1 + ry * 0.18) * 5;
+                        ctx.fillRect(fcx - rw * 0.5 + disp, horizonY + ry, rw, 2.5);
+                    }
+                    ctx.restore();
+                }
+
+                // Vermilion Torii reflection on left water edge
+                if (this.sceneKey !== 'retro') {
+                    const torX = w * 0.085 + pxFg;
+                    ctx.fillStyle = p.night ? 'rgba(239, 68, 68, 0.24)' : 'rgba(230, 57, 70, 0.2)';
+                    for (let ry = 2; ry < Math.min(waterH, 58); ry += 4) {
+                        const d = Math.sin(this.t * 2.5 + ry * 0.25) * 3;
+                        ctx.fillRect(torX + d, horizonY + ry, 7, 2.5);
+                        ctx.fillRect(torX + 43 + d, horizonY + ry, 7, 2.5);
+                    }
+                }
+
+                // Passing Shinkansen reflection streak
+                const tRefAlpha = p.night ? 0.34 : 0.26;
+                ctx.fillStyle = p.night ? `rgba(254, 240, 138, ${tRefAlpha})` : `rgba(255, 255, 255, ${tRefAlpha})`;
+                for (let ry = 4; ry < 26; ry += 4) {
+                    const disp = Math.sin(this.t * 3 + ry * 0.4) * 4;
+                    ctx.fillRect(this.trainX + disp, horizonY + ry, 280, 2);
+                }
+
+                // Sun / Moon shimmering reflection column
+                ctx.fillStyle = p.shimmer;
+                for (let y = horizonY + 3; y < h; y += 5) {
+                    const rw = Math.max(16, sunR * 2.2 - (y - horizonY) * 0.22 + Math.sin(this.t * 2.0 + y * 0.24) * 14);
+                    const rx = sunX - rw * 0.5 + Math.sin(this.t * 1.6 + y * 0.16) * 8;
+                    ctx.fillRect(rx, y, rw, 1.8);
+                }
+
+                // Subtle animated horizontal lake wave glints
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+                for (let i = 0; i < 20; i++) {
+                    const wx = ((i * 137 + this.t * 16) % (w + 60)) - 30;
+                    const wy = horizonY + 10 + ((i * 29) % Math.max(20, waterH - 20));
+                    const ww = 16 + Math.sin(this.t * 2 + i) * 9;
+                    ctx.fillRect(wx, wy, ww, 1.4);
+                }
+
+                // Swimming koi underneath the surface
+                this.koiFish.forEach(k => this.drawKoiFish64(ctx, k));
+
+                // Ripples & splashes + floating lily pads + drifting wooden boat
+                this.drawWaterSplashesAndRipples64(ctx);
+                this.drawLilyPads64(ctx);
+                this.drawBoat64(ctx, p);
             },
 
             draw() {
                 const ctx = this.ctx;
                 if (!ctx) return;
-                const w = this.w;
-                const h = this.h;
+                const w = this.w, h = this.h;
                 const p = this.getPalette();
-                const horizonY = Math.floor(h * 0.83);
-                const waterH = h - horizonY;
+                const horizonY = Math.floor(h * 0.72);
+                const bridgeY = horizonY - 26;
 
-                // 1. 8-Band Bayer-Dithered 32-Bit Sky
-                this.drawBandSky(ctx, w, h, p.sky);
+                // 1. 64-Bit Smooth Sky Gradient + Cirrus Wisps
+                this.drawSky64(ctx, w, h, p);
 
-                // 2. Twinkling Starfield + Diagonal Shooting Stars
+                // Wispy high cirrus streaks
+                ctx.save();
+                ctx.strokeStyle = p.night ? 'rgba(255,235,250,0.08)' : 'rgba(255,255,255,0.34)';
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                this.cirrus.forEach(c => {
+                    ctx.beginPath();
+                    ctx.moveTo(c.rx * w, c.ry * h);
+                    ctx.quadraticCurveTo((c.rx + c.len * 0.5) * w, c.ry * h - 8, (c.rx + c.len) * w, c.ry * h + 2);
+                    ctx.stroke();
+                });
+                ctx.restore();
+
+                // 2. Twinkling Stars & Diagonal Shooting Stars
                 if (this.sceneKey === 'matsuri' || this.sceneKey === 'ghibli' || this.sceneKey === 'snow') {
                     this.stars.forEach(s => {
-                        const tw = 0.35 + 0.65 * Math.sin(this.t * 1.5 + s.phase);
+                        const tw = 0.35 + 0.65 * Math.sin(this.t * 1.4 + s.phase);
                         if (tw < 0.25) return;
-                        ctx.fillStyle = this.sceneKey === 'snow' ? 'rgba(255,255,255,0.65)' : (s.sz === 3 ? '#fff7c2' : '#e2e8f0');
-                        const sx = Math.round(s.rx * w);
-                        const sy = Math.round(s.ry * h);
-                        if (s.sz === 3) {
-                            ctx.fillRect(sx - 1, sy, 3, 1);
-                            ctx.fillRect(sx, sy - 1, 1, 3);
-                        } else {
-                            ctx.fillRect(sx, sy, s.sz, s.sz);
-                        }
+                        ctx.globalAlpha = this.sceneKey === 'snow' ? tw * 0.5 : tw;
+                        ctx.fillStyle = s.tint;
+                        ctx.beginPath();
+                        ctx.arc(s.rx * w, s.ry * h, s.sz, 0, Math.PI * 2);
+                        ctx.fill();
                     });
+                    ctx.globalAlpha = 1;
                 }
                 this.shootingStars.forEach(st => {
-                    for (let k = 0; k < 10; k++) {
-                        ctx.fillStyle = k < 3 ? '#fffde7' : (k < 6 ? '#fde68a' : 'rgba(255,255,255,0.45)');
-                        ctx.fillRect(Math.round(st.x - k * 4), Math.round(st.y - k * 1.7), Math.max(1, 3 - Math.floor(k / 4)), Math.max(1, 2 - Math.floor(k / 6)));
-                    }
+                    const sg = ctx.createLinearGradient(st.x, st.y, st.x - 68, st.y - 28);
+                    sg.addColorStop(0, '#fffde7');
+                    sg.addColorStop(0.35, 'rgba(253, 230, 138, 0.7)');
+                    sg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                    ctx.strokeStyle = sg;
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath(); ctx.moveTo(st.x, st.y); ctx.lineTo(st.x - 68, st.y - 28); ctx.stroke();
                 });
 
-                // 3. Sculpted Circular Sun / Cratered Crescent Moon + Halo Rings
-                const pxSky = Math.round(-this.smoothMX * 7);
-                const pySky = Math.round(-this.smoothMY * 4);
-                const sunX = Math.round(w * (this.sceneKey === 'matsuri' ? 0.8 : 0.5) + pxSky);
-                const sunY = Math.round(h * (this.sceneKey === 'ghibli' ? 0.58 : (this.sceneKey === 'matsuri' ? 0.2 : 0.32)) + pySky);
-                const sunR = this.sceneKey === 'ghibli' ? 44 : (this.sceneKey === 'matsuri' ? 20 : 30);
+                // 3. Sun / Crescent Moon + Soft Volumetric Atmospheric Glow & God Rays
+                const pxSky = -this.smoothMX * 10;
+                const pySky = -this.smoothMY * 6;
+                const sunX = w * (this.sceneKey === 'matsuri' ? 0.80 : 0.50) + pxSky;
+                const sunY = h * (this.sceneKey === 'ghibli' ? 0.48 : (this.sceneKey === 'matsuri' ? 0.18 : 0.28)) + pySky;
+                const sunR = this.sceneKey === 'ghibli' ? 58 : (this.sceneKey === 'matsuri' ? 28 : 42);
 
-                // Volumetric diagonal god-rays (Sakura & Ghibli)
                 if (this.sceneKey === 'sakura' || this.sceneKey === 'ghibli') {
-                    ctx.fillStyle = this.sceneKey === 'ghibli' ? 'rgba(255, 224, 150, 0.08)' : 'rgba(255, 255, 255, 0.11)';
+                    ctx.save();
                     for (let r = -2; r <= 2; r++) {
-                        const rx0 = sunX + r * 36;
-                        for (let y = 0; y < horizonY; y += 2) {
-                            const shift = Math.floor((y - sunY) * 0.22);
-                            ctx.fillRect(rx0 + shift, y, 16, 2);
-                        }
+                        const rayG = ctx.createLinearGradient(sunX, sunY, sunX + r * 90, horizonY);
+                        rayG.addColorStop(0, this.sceneKey === 'ghibli' ? 'rgba(255, 224, 150, 0.14)' : 'rgba(255, 255, 255, 0.18)');
+                        rayG.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                        ctx.fillStyle = rayG;
+                        ctx.beginPath();
+                        ctx.moveTo(sunX + r * 22 - 12, sunY);
+                        ctx.lineTo(sunX + r * 22 + 12, sunY);
+                        ctx.lineTo(sunX + r * 110 + 48, horizonY);
+                        ctx.lineTo(sunX + r * 110 - 16, horizonY);
+                        ctx.closePath();
+                        ctx.fill();
                     }
+                    ctx.restore();
                 }
 
-                this.pxCircle(ctx, sunX, sunY, sunR + 18, p.sunRim);
-                this.pxCircle(ctx, sunX, sunY, sunR + 8, p.sunRim);
-                this.pxCircle(ctx, sunX, sunY, sunR, p.sunMid);
-                this.pxCircle(ctx, sunX, sunY, Math.floor(sunR * 0.78), p.sunCore);
+                const sunBloom = ctx.createRadialGradient(sunX, sunY, sunR * 0.4, sunX, sunY, sunR * 2.8);
+                sunBloom.addColorStop(0, p.sunCore);
+                sunBloom.addColorStop(0.35, p.sunGlow);
+                sunBloom.addColorStop(1, 'rgba(255,255,255,0)');
+                ctx.fillStyle = sunBloom;
+                ctx.beginPath(); ctx.arc(sunX, sunY, sunR * 2.8, 0, Math.PI * 2); ctx.fill();
+
+                ctx.fillStyle = p.sunMid;
+                ctx.beginPath(); ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = p.sunCore;
+                ctx.beginPath(); ctx.arc(sunX, sunY, sunR * 0.8, 0, Math.PI * 2); ctx.fill();
                 if (this.sceneKey === 'matsuri') {
-                    this.pxCircle(ctx, sunX - 8, sunY - 4, sunR, p.sky[2]);
-                } else if (this.sceneKey === 'retro') {
-                    ctx.fillStyle = p.sky[3];
-                    for (let sy = 2; sy < sunR; sy += 7) {
-                        ctx.fillRect(sunX - sunR - 2, sunY + sy, (sunR + 2) * 2, 3);
-                    }
+                    ctx.fillStyle = p.sky[1];
+                    ctx.beginPath(); ctx.arc(sunX - 11, sunY - 6, sunR * 0.94, 0, Math.PI * 2); ctx.fill();
                 }
 
-                // 4. 4-Tone Billowy Ghibli Cumulus Clouds
+                // 4. Billowy 64-Bit Ghibli Clouds
                 this.clouds.forEach(c => {
-                    this.drawCloud32(ctx, c.x + pxSky * (c.layer + 1) * 0.6, c.y + pySky * 0.6, c.w, c.h, p);
+                    this.drawCloud64(ctx, c.rx * w + pxSky * (c.layer + 1) * 0.5, c.ry * h + pySky * 0.4, c.scale, p, c.seed);
                 });
 
                 // 5. Trailing Chrysanthemum Hanabi Fireworks
+                ctx.save();
                 this.fireworks.forEach(f => {
-                    if (f.life <= 0.06) return;
-                    this.pxLine(ctx, f.px, f.py, f.x, f.y, f.color, f.life > 0.6 ? 2 : 1);
-                    ctx.fillStyle = f.life > 0.5 ? '#ffffff' : f.color;
-                    ctx.fillRect(Math.round(f.x), Math.round(f.y), f.life > 0.55 ? 3 : 2, f.life > 0.55 ? 3 : 2);
+                    if (f.life <= 0.05) return;
+                    ctx.globalAlpha = Math.max(0, f.life);
+                    ctx.strokeStyle = f.color;
+                    ctx.lineWidth = f.life > 0.55 ? 2.4 : 1.4;
+                    ctx.beginPath(); ctx.moveTo(f.px, f.py); ctx.lineTo(f.x, f.y); ctx.stroke();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath(); ctx.arc(f.x, f.y, f.life > 0.55 ? 2.2 : 1.2, 0, Math.PI * 2); ctx.fill();
                 });
+                ctx.globalAlpha = 1;
+                ctx.restore();
 
-                // 6. Distant Mountain Chains + Sculpted 32-Bit Mount Fuji OR Tokyo Tower Skyline
-                const pxMid = Math.round(-this.smoothMX * 14);
+                // 6. Distant Mountain Ranges + Mount Fuji OR Tokyo Skyline (NO red/blue houses!)
+                const pxMid = -this.smoothMX * 18;
+                const pxFg = -this.smoothMX * 26;
                 if (this.sceneKey === 'retro') {
                     const blds = [
-                        { x: 0.03, bw: 44, bh: 88, c: '#726bb0' },
-                        { x: 0.10, bw: 36, bh: 122, c: '#8f80cc' },
-                        { x: 0.16, bw: 50, bh: 74, c: '#f29bc1' },
-                        { x: 0.25, bw: 42, bh: 102, c: '#6ec4f2' },
-                        { x: 0.33, bw: 40, bh: 80, c: '#96a5f5' },
-                        { x: 0.56, bw: 46, bh: 92, c: '#7f8cf0' },
-                        { x: 0.64, bw: 38, bh: 118, c: '#726bb0' },
-                        { x: 0.72, bw: 52, bh: 76, c: '#f29bc1' },
-                        { x: 0.89, bw: 48, bh: 96, c: '#8f80cc' }
+                        { x: 0.02, bw: 58, bh: 112, c: '#7b74bd' },
+                        { x: 0.09, bw: 48, bh: 158, c: '#9688d4' },
+                        { x: 0.16, bw: 62, bh: 92,  c: '#eda2c6' },
+                        { x: 0.25, bw: 54, bh: 132, c: '#72c5f2' },
+                        { x: 0.34, bw: 50, bh: 104, c: '#9eadf7' },
+                        { x: 0.56, bw: 58, bh: 118, c: '#8691f2' },
+                        { x: 0.65, bw: 50, bh: 152, c: '#7b74bd' },
+                        { x: 0.73, bw: 64, bh: 96,  c: '#eda2c6' },
+                        { x: 0.90, bw: 58, bh: 122, c: '#9688d4' }
                     ];
                     blds.forEach((b, bi) => {
-                        const bx = Math.round(b.x * w + pxMid * 0.55);
-                        ctx.fillStyle = b.c;
+                        const bx = b.x * w + pxMid * 0.5;
+                        const bg = ctx.createLinearGradient(bx, bridgeY - b.bh, bx + b.bw, bridgeY);
+                        bg.addColorStop(0, b.c);
+                        bg.addColorStop(1, '#3c346b');
+                        ctx.fillStyle = bg;
                         ctx.fillRect(bx, horizonY - b.bh, b.bw, b.bh);
                         ctx.fillStyle = 'rgba(255,255,255,0.22)';
                         ctx.fillRect(bx, horizonY - b.bh, 4, b.bh);
-                        ctx.fillStyle = '#334155';
-                        ctx.fillRect(bx + Math.floor(b.bw * 0.5), horizonY - b.bh - 14, 2, 14);
                         ctx.fillStyle = '#fef9c3';
-                        for (let wy = horizonY - b.bh + 10; wy < horizonY - 22; wy += 12) {
-                            for (let wx = bx + 8; wx < bx + b.bw - 8; wx += 10) {
-                                if (((wx + wy + bi * 3) % 3) !== 0) ctx.fillRect(wx, wy, 5, 6);
+                        for (let wy = horizonY - b.bh + 14; wy < bridgeY - 12; wy += 14) {
+                            for (let wx = bx + 9; wx < bx + b.bw - 9; wx += 11) {
+                                if (((Math.round(wx + wy + bi * 3)) % 3) !== 0) ctx.fillRect(wx, wy, 5, 7);
                             }
                         }
                     });
-                    this.drawTokyoTower32(ctx, w * 0.48 + pxMid, horizonY - 12);
-                    this.drawFerrisWheel32(ctx, w * 0.82 + pxMid * 0.8, horizonY - 68, 34);
+                    this.drawTokyoTower64(ctx, w * 0.48 + pxMid, horizonY - 4);
+                    this.drawFerrisWheel64(ctx, w * 0.82 + pxMid * 0.8, horizonY - 76, 48);
                 } else {
-                    // Far atmospheric mountain range 1
-                    ctx.fillStyle = p.farMtn1;
-                    for (let x = 0; x < w; x += 2) {
-                        const hh = 56 + Math.round(Math.sin((x - pxMid * 0.25) * 0.015) * 16 + Math.cos(x * 0.033) * 10);
-                        ctx.fillRect(x, horizonY - hh, 2, hh);
-                    }
-                    // Far ridge 2
-                    ctx.fillStyle = p.farMtn2;
-                    for (let x = 0; x < w; x += 2) {
-                        const hh = 36 + Math.round(Math.sin((x - pxMid * 0.45) * 0.022 + 1.4) * 12 + Math.cos(x * 0.048) * 6);
-                        ctx.fillRect(x, horizonY - hh, 2, hh);
-                    }
-                    this.drawFuji32(ctx, w * 0.5 + pxMid, horizonY - 8, Math.min(390, w * 0.46), Math.min(182, h * 0.4), p);
-                    // Soft valley mist hovering at Fuji's base
-                    ctx.fillStyle = p.night ? 'rgba(200, 190, 230, 0.14)' : 'rgba(255, 255, 255, 0.34)';
-                    ctx.fillRect(0, horizonY - 34, w, 14);
-                    ctx.fillStyle = p.night ? 'rgba(200, 190, 230, 0.08)' : 'rgba(255, 255, 255, 0.22)';
-                    ctx.fillRect(0, horizonY - 46, w, 12);
+                    this.drawMountainRanges64(ctx, w, horizonY, pxMid, p);
+                    this.drawFuji64(ctx, w * 0.5 + pxMid, horizonY, Math.min(540, w * 0.48), Math.min(255, h * 0.42), p);
                 }
 
-                // 7. Arched Viaduct Bridge + Overhead Catenary Wires + 32-Bit Bullet Train
-                const bridgeY = horizonY - 26;
-                // Overhead catenary poles & sagging wire
-                ctx.fillStyle = p.bridgeHi;
-                for (let px = 40; px < w; px += 120) {
-                    ctx.fillRect(px, bridgeY - 28, 3, 28);
-                    ctx.fillRect(px - 6, bridgeY - 26, 15, 2);
-                }
-                ctx.fillStyle = 'rgba(51, 65, 85, 0.48)';
-                ctx.fillRect(0, bridgeY - 21, w, 1);
+                // 7. UNOBSTRUCTED Arched Stone Viaduct + Sleek 64-Bit Bullet Train (ZERO houses blocking it!)
+                this.drawViaduct64(ctx, w, bridgeY, horizonY, p);
+                this.drawShinkansen64(ctx, bridgeY, p);
 
-                // Bridge deck + safety railing + arched piers
-                ctx.fillStyle = p.bridge;
-                ctx.fillRect(0, bridgeY, w, 26);
-                ctx.fillStyle = p.bridgeHi;
-                ctx.fillRect(0, bridgeY, w, 3);
-                ctx.fillStyle = p.sky[p.sky.length - 1];
-                for (let ax = 12; ax < w; ax += 62) {
-                    this.pxEllipse(ctx, ax + 22, bridgeY + 26, 20, 18, p.farMtn2);
-                }
-                this.drawShinkansen32(ctx, bridgeY, p);
-
-                // 8. Foreground Village Hills, Torii, Pagoda, Machiya & 4-Tone Sakura Trees
-                const pxFg = Math.round(-this.smoothMX * 20);
-                ctx.fillStyle = p.hill1;
-                ctx.fillRect(0, horizonY - 14, w, 8);
-                ctx.fillStyle = p.hill2;
-                ctx.fillRect(0, horizonY - 8, w, 8);
-
+                // 8. Extreme Edge-Only Framing Landmarks (Left lakeside Torii, Right Pagoda, outer Sakura)
                 if (this.sceneKey !== 'retro') {
-                    const sway = Math.sin(this.t * 0.85) * (1.8 + this.windBoost * 1.4);
-                    this.drawMachiyaRow(ctx, w, horizonY - 8, p, this.sceneKey === 'snow');
-                    this.drawTorii32(ctx, w * 0.11 + pxFg, horizonY - 8, p, this.sceneKey === 'snow');
-                    this.drawPagoda32(ctx, w * 0.78 + pxFg, horizonY - 8, p, p.night, this.sceneKey === 'snow');
-                    this.drawSakuraTree32(ctx, w * 0.04 + pxFg, horizonY - 8, p, 1.15, sway);
-                    this.drawSakuraTree32(ctx, w * 0.22 + pxFg, horizonY - 8, p, 0.95, sway * 0.8);
-                    this.drawSakuraTree32(ctx, w * 0.91 + pxFg, horizonY - 8, p, 1.2, -sway * 0.75);
+                    const sway = Math.sin(this.t * 0.85) * (2.6 + this.windBoost * 2.0);
+                    this.drawTorii64(ctx, w * 0.085 + pxFg, horizonY + 1, p, this.sceneKey === 'snow');
+                    this.drawPagoda64(ctx, w * 0.88 + pxFg, horizonY + 2, p, p.night, this.sceneKey === 'snow');
+                    this.drawSakuraTree64(ctx, w * 0.02 + pxFg * 0.8, horizonY + 2, p, 1.12, sway);
+                    this.drawSakuraTree64(ctx, w * 0.97 + pxFg * 0.8, horizonY + 2, p, 1.16, -sway * 0.8);
 
-                    // Hanging Matsuri Chōchin lantern garlands
+                    // Hanging Matsuri chōchin lanterns at the very top of the sky
                     if (this.sceneKey === 'matsuri') {
-                        for (let x = 0; x < w; x += 4) {
-                            const ly = 22 + Math.round(Math.sin((x / w) * Math.PI) * 20);
-                            ctx.fillStyle = '#334155';
-                            ctx.fillRect(x, ly, 4, 1);
-                        }
-                        for (let lx = 26; lx < w - 20; lx += 54) {
-                            const sw = Math.round(Math.sin(this.t * 1.5 + lx * 0.04) * 2);
-                            const ly = 24 + Math.round(Math.sin((lx / w) * Math.PI) * 20);
-                            this.pxCircle(ctx, lx + sw, ly + 7, 13, 'rgba(255, 130, 90, 0.16)');
-                            this.pxEllipse(ctx, lx + sw, ly + 7, 5, 7, lx % 108 === 26 ? '#ff4d6d' : '#fbbf24');
+                        ctx.strokeStyle = '#334155';
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath();
+                        ctx.moveTo(0, 26);
+                        ctx.quadraticCurveTo(w * 0.5, 62, w, 26);
+                        ctx.stroke();
+                        for (let lx = 38; lx < w - 30; lx += 76) {
+                            const frac = lx / w;
+                            const ly = 26 + 4 * frac * (1 - frac) * 36;
+                            const lsw = Math.sin(this.t * 1.4 + lx * 0.03) * 3;
+                            const aura = ctx.createRadialGradient(lx + lsw, ly + 10, 2, lx + lsw, ly + 10, 22);
+                            aura.addColorStop(0, lx % 152 === 38 ? 'rgba(255,77,109,0.4)' : 'rgba(251,191,36,0.4)');
+                            aura.addColorStop(1, 'rgba(255,150,90,0)');
+                            ctx.fillStyle = aura;
+                            ctx.beginPath(); ctx.arc(lx + lsw, ly + 10, 22, 0, Math.PI * 2); ctx.fill();
+                            ctx.fillStyle = lx % 152 === 38 ? '#ff4d6d' : '#fbbf24';
+                            ctx.beginPath(); ctx.ellipse(lx + lsw, ly + 10, 7.5, 10, 0, 0, Math.PI * 2); ctx.fill();
                             ctx.fillStyle = '#fff9d6';
-                            ctx.fillRect(lx + sw - 2, ly + 4, 4, 6);
+                            ctx.beginPath(); ctx.ellipse(lx + lsw, ly + 10, 3.8, 6, 0, 0, Math.PI * 2); ctx.fill();
                             ctx.fillStyle = '#1e293b';
-                            ctx.fillRect(lx + sw - 3, ly, 6, 2);
-                            ctx.fillRect(lx + sw - 3, ly + 13, 6, 2);
+                            ctx.fillRect(lx + lsw - 4, ly, 8, 2.5);
+                            ctx.fillRect(lx + lsw - 4, ly + 18, 8, 2.5);
                         }
                     }
 
                     // Rising soft Onsen steam puffs (Snow scene)
                     if (this.sceneKey === 'snow') {
                         this.steamPuffs.forEach(s => {
-                            this.pxEllipse(ctx, s.x, s.y, s.r * 1.2, s.r * 0.85, `rgba(255,255,255,${Math.max(0, s.life * 0.56).toFixed(2)})`);
+                            const sg = ctx.createRadialGradient(s.x, s.y, 1, s.x, s.y, s.r * 1.4);
+                            sg.addColorStop(0, `rgba(255,255,255,${Math.max(0, s.life * 0.5).toFixed(2)})`);
+                            sg.addColorStop(1, 'rgba(255,255,255,0)');
+                            ctx.fillStyle = sg;
+                            ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 1.4, 0, Math.PI * 2); ctx.fill();
                         });
                     }
                 }
 
-                // 9. Detailed Flapping Swallows (Sakura & Retro)
-                if (this.sceneKey === 'sakura' || this.sceneKey === 'retro') {
+                // 9. Living 64-Bit Lake (reflections, koi fish, lily pads, boat, ripples & splashes)
+                this.drawWater64(ctx, w, h, horizonY, sunX, sunR, pxMid, pxFg, p);
+
+                // 10. Jumping Fish leaping cleanly above the lake surface!
+                this.jumpingFish.forEach(f => this.drawJumpingFish64(ctx, f));
+
+                // 11. Graceful Curved-Wing Flapping Birds / Cranes
+                if (this.sceneKey === 'sakura' || this.sceneKey === 'retro' || this.sceneKey === 'ghibli') {
+                    ctx.save();
+                    ctx.strokeStyle = p.night ? '#2c1e3b' : '#334155';
+                    ctx.lineWidth = 1.8;
+                    ctx.lineCap = 'round';
                     this.birds.forEach(b => {
-                        const flap = Math.sin(this.t * 4.5 + b.phase) * 3;
-                        const bx = Math.round(b.x), by = Math.round(b.y);
-                        this.pxLine(ctx, bx - 6, by + flap, bx, by, p.roof, 1);
-                        this.pxLine(ctx, bx, by, bx + 6, by + flap, p.roof, 1);
+                        const bx = b.rx * w, by = b.ry * h;
+                        const flap = Math.sin(this.t * 4.2 + b.phase) * 5.5 * b.size;
+                        ctx.beginPath();
+                        ctx.moveTo(bx - 11 * b.size, by + flap);
+                        ctx.quadraticCurveTo(bx - 5 * b.size, by - 4 * b.size, bx, by);
+                        ctx.quadraticCurveTo(bx + 5 * b.size, by - 4 * b.size, bx + 11 * b.size, by + flap);
+                        ctx.stroke();
+                    });
+                    ctx.restore();
+                }
+
+                // 12. Darting Iridescent Dragonflies (day/dusk) & Warm Glowing Fireflies (dusk/night)
+                if (this.sceneKey === 'sakura' || this.sceneKey === 'retro' || this.sceneKey === 'ghibli') {
+                    this.dragonflies.forEach(d => {
+                        const dx = d.rx * w, dy = d.ry * h;
+                        const dir = d.vx >= 0 ? 1 : -1;
+                        ctx.save();
+                        ctx.translate(dx, dy);
+                        ctx.scale(dir, 1);
+                        const wf = Math.sin(this.t * 28 + d.phase) * 3;
+                        ctx.fillStyle = 'rgba(255,255,255,0.68)';
+                        ctx.beginPath();
+                        ctx.ellipse(0, -3 + wf * 0.4, 6, 1.8, -0.35, 0, Math.PI * 2);
+                        ctx.ellipse(0,  3 - wf * 0.4, 5, 1.6,  0.35, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = d.color;
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath(); ctx.moveTo(-7, 0); ctx.lineTo(5, 0); ctx.stroke();
+                        ctx.restore();
                     });
                 }
-
-                // 10. 32-Bit Reflective Water Strip with Sun/Moon Shimmer & Inverted Silhouettes
-                const bandWH = Math.ceil(waterH / p.water.length);
-                for (let i = 0; i < p.water.length; i++) {
-                    ctx.fillStyle = p.water[i];
-                    ctx.fillRect(0, horizonY + i * bandWH, w, bandWH + 1);
-                }
-                // Inverted Fuji subtle reflection
-                if (this.sceneKey !== 'retro') {
-                    ctx.fillStyle = 'rgba(30, 40, 70, 0.14)';
-                    const fcx = Math.round(w * 0.5 + pxMid);
-                    for (let ry = 0; ry < Math.min(waterH, 42); ry += 2) {
-                        const rw = Math.max(8, Math.round(140 - ry * 2.8));
-                        const disp = Math.round(Math.sin(this.t * 2.2 + ry * 0.6) * 3);
-                        ctx.fillRect(fcx - Math.floor(rw / 2) + disp, horizonY + ry, rw, 2);
-                    }
-                }
-                // Sun/Moon water shimmer column
-                ctx.fillStyle = p.night ? 'rgba(254, 240, 138, 0.5)' : 'rgba(255, 255, 255, 0.58)';
-                for (let y = horizonY + 2; y < h; y += 3) {
-                    const rw = Math.max(8, Math.round(sunR * 1.9 - (y - horizonY) * 0.25 + Math.sin(this.t * 2.2 + y * 0.45) * 6));
-                    const rx = Math.round(sunX - rw / 2 + Math.sin(this.t * 1.8 + y * 0.35) * 4);
-                    ctx.fillRect(rx, y, rw, 1);
-                }
-                // Passing train reflection streak
-                ctx.fillStyle = p.night ? 'rgba(254, 240, 138, 0.36)' : 'rgba(255, 255, 255, 0.3)';
-                for (let ty = horizonY + 4; ty < horizonY + 18; ty += 3) {
-                    ctx.fillRect(Math.round(this.trainX + Math.sin(this.t * 3 + ty) * 4), ty, 200, 1);
-                }
-                // Sparkle water glints
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
-                for (let gx = 0; gx < 14; gx++) {
-                    const sx = Math.round(((gx * 97 + this.t * 12) % w));
-                    const sy = horizonY + 5 + ((gx * 19) % Math.max(8, waterH - 8));
-                    if (Math.sin(this.t * 3 + gx) > 0.35) ctx.fillRect(sx, sy, 4, 1);
-                }
-
-                // 11. Warm Glowing Fireflies (Ghibli & Matsuri)
                 if (this.sceneKey === 'ghibli' || this.sceneKey === 'matsuri') {
                     this.fireflies.forEach(f => {
-                        const glow = 0.35 + 0.65 * Math.sin(this.t * 2.4 + f.phase);
-                        if (glow < 0.3) return;
-                        const fx = Math.round(f.rx * w + Math.sin(this.t + f.phase) * 9);
-                        const fy = Math.round(f.ry * h + Math.cos(this.t * 0.8 + f.phase) * 5);
-                        this.pxCircle(ctx, fx, fy, 4, 'rgba(254, 240, 138, 0.22)');
-                        ctx.fillStyle = '#fef08a';
-                        ctx.fillRect(fx - 1, fy - 1, 2, 2);
+                        const glow = 0.35 + 0.65 * Math.sin(this.t * f.spd * 2 + f.phase);
+                        if (glow < 0.32) return;
+                        const fx = f.rx * w + Math.sin(this.t * 0.9 + f.phase) * 14;
+                        const fy = f.ry * h + Math.cos(this.t * 0.7 + f.phase) * 9;
+                        const fg = ctx.createRadialGradient(fx, fy, 0.5, fx, fy, f.sz * 4);
+                        fg.addColorStop(0, `rgba(254, 240, 138, ${(0.75 * glow).toFixed(2)})`);
+                        fg.addColorStop(1, 'rgba(254, 240, 138, 0)');
+                        ctx.fillStyle = fg;
+                        ctx.beginPath(); ctx.arc(fx, fy, f.sz * 4, 0, Math.PI * 2); ctx.fill();
                     });
                 }
 
-                // 12. Multi-Depth Falling Petals / Snowflakes
+                // 13. Tumbling Notched Sakura Petals / Soft Snowflakes
                 const pal = window.__currentThemeParticleColors || ['#ff8fab', '#fbbf24', '#7dd3fc', '#ffb3c6'];
                 this.particles.forEach((pt, idx) => {
-                    ctx.fillStyle = this.sceneKey === 'snow' ? '#ffffff' : pal[idx % pal.length];
-                    const x = Math.round(pt.rx * w), y = Math.round(pt.ry * h);
-                    if (pt.sz === 3 && this.sceneKey !== 'snow') {
-                        ctx.fillRect(x, y, 2, 2);
-                        ctx.fillRect(x + 1, y + 1, 2, 2);
+                    const x = pt.rx * w, y = pt.ry * h;
+                    ctx.save();
+                    ctx.translate(x, y);
+                    ctx.rotate(pt.rot);
+                    if (this.sceneKey === 'snow') {
+                        const sf = ctx.createRadialGradient(0, 0, 0.4, 0, 0, pt.sz * 0.9);
+                        sf.addColorStop(0, 'rgba(255,255,255,0.95)');
+                        sf.addColorStop(1, 'rgba(255,255,255,0)');
+                        ctx.fillStyle = sf;
+                        ctx.beginPath(); ctx.arc(0, 0, pt.sz * 0.9, 0, Math.PI * 2); ctx.fill();
                     } else {
-                        ctx.fillRect(x, y, pt.sz, pt.sz);
+                        ctx.fillStyle = pal[idx % pal.length];
+                        ctx.globalAlpha = 0.85;
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, pt.sz * 0.9, pt.sz * 0.48, 0.25, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = 'rgba(255,255,255,0.5)';
+                        ctx.beginPath();
+                        ctx.ellipse(-pt.sz * 0.2, -pt.sz * 0.1, pt.sz * 0.35, pt.sz * 0.18, 0.25, 0, Math.PI * 2);
+                        ctx.fill();
                     }
+                    ctx.restore();
                 });
 
-                // 13. Sculpted 32-Bit Rising Spirit Lanterns carrying mastered Japanese words!
+                // 14. Glowing Rising Sky Lanterns carrying mastered Japanese words!
                 this.spiritLanterns.forEach(l => {
-                    const lx = Math.round(l.x);
-                    const ly = Math.round(l.y);
                     ctx.save();
                     ctx.globalAlpha = Math.max(0, Math.min(1, l.life * 1.45));
-                    this.pxCircle(ctx, lx, ly, 16, 'rgba(255, 190, 90, 0.22)');
-                    this.pxCircle(ctx, lx, ly, 10, 'rgba(255, 220, 120, 0.34)');
-                    // Tapered lantern body + top/bottom wooden rims + flame core
-                    ctx.fillStyle = '#78350f';
-                    ctx.fillRect(lx - 5, ly - 8, 10, 2);
-                    ctx.fillRect(lx - 4, ly + 7, 8, 2);
+                    const lg = ctx.createRadialGradient(l.x, l.y, 2, l.x, l.y, 28);
+                    lg.addColorStop(0, 'rgba(255, 224, 130, 0.65)');
+                    lg.addColorStop(1, 'rgba(255, 160, 80, 0)');
+                    ctx.fillStyle = lg;
+                    ctx.beginPath(); ctx.arc(l.x, l.y, 28, 0, Math.PI * 2); ctx.fill();
+
                     ctx.fillStyle = '#ff9f43';
-                    ctx.fillRect(lx - 6, ly - 6, 12, 13);
+                    ctx.beginPath(); ctx.ellipse(l.x, l.y, 9, 11.5, 0, 0, Math.PI * 2); ctx.fill();
                     ctx.fillStyle = '#fde68a';
-                    ctx.fillRect(lx - 4, ly - 4, 8, 9);
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(lx - 2, ly - 1, 4, 4);
+                    ctx.beginPath(); ctx.ellipse(l.x, l.y + 1, 5.5, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#78350f';
+                    ctx.fillRect(l.x - 6, l.y - 11, 12, 2);
+                    ctx.fillRect(l.x - 5, l.y + 10, 10, 2);
                     if (l.text) {
-                        ctx.font = 'bold 14px "Noto Sans JP", sans-serif';
+                        ctx.font = 'bold 16px "Noto Sans JP", sans-serif';
                         ctx.textAlign = 'center';
                         ctx.fillStyle = p.night ? '#fff9d6' : '#272343';
-                        ctx.fillText(l.text, lx, ly - 13);
+                        ctx.fillText(l.text, l.x, l.y - 17);
                     }
                     ctx.restore();
                 });
