@@ -6872,10 +6872,314 @@
             background: var(--accent);
             color: #ffffff;
         }
+
+        /* ========== 4 EXTRA THEMES (12 TOTAL: PEACH, FUJI, PUDDING, RETRO 98) ========== */
+        body.theme-peach {
+            --bg: #fff4ee;
+            --bg2: #ffe5d9;
+            --bg3: #fff0f6;
+            --card2: #fff8f4;
+            --accent: #ff7b7b;
+            --accent2: #ffa5a5;
+            --accent-dark: #d94646;
+            --accent3: #fb923c;
+            --sky: #f9a8d4;
+            --border: #ffd6c9;
+            --border-ink: #4a1d1f;
+            --ink: #4a1d1f;
+            --text: #4a1d1f;
+            --text2: #7d3f42;
+            --glow: 0 4px 0 #d94646, 0 10px 24px rgba(255, 123, 123, 0.24);
+            --pop-shadow: 5px 5px 0 #4a1d1f;
+            --soft-shadow: 0 6px 0 #ffd8cc;
+        }
+
+        body.theme-fuji {
+            --bg: #eef4ff;
+            --bg2: #e0ebff;
+            --bg3: #fff2f2;
+            --card2: #f4f8ff;
+            --accent: #3b82f6;
+            --accent2: #60a5fa;
+            --accent-dark: #1d4ed8;
+            --accent3: #ef4444;
+            --sky: #ef4444;
+            --border: #c7d9ff;
+            --border-ink: #172554;
+            --ink: #172554;
+            --text: #172554;
+            --text2: #334e86;
+            --glow: 0 4px 0 #1d4ed8, 0 10px 24px rgba(59, 130, 246, 0.24);
+            --pop-shadow: 5px 5px 0 #172554;
+            --soft-shadow: 0 6px 0 #d4e3ff;
+        }
+
+        body.theme-pudding {
+            --bg: #fffbe8;
+            --bg2: #fef1c2;
+            --bg3: #fff4e6;
+            --card2: #fffdf0;
+            --accent: #d97706;
+            --accent2: #f59e0b;
+            --accent-dark: #92400e;
+            --accent3: #78350f;
+            --sky: #fbbf24;
+            --border: #f8de9a;
+            --border-ink: #422006;
+            --ink: #422006;
+            --text: #422006;
+            --text2: #713f12;
+            --glow: 0 4px 0 #92400e, 0 10px 24px rgba(217, 119, 6, 0.22);
+            --pop-shadow: 5px 5px 0 #422006;
+            --soft-shadow: 0 6px 0 #f7df9d;
+        }
+
+        body.theme-pixel98 {
+            --bg: #e9f0f5;
+            --bg2: #dde7f0;
+            --bg3: #f3f6fa;
+            --card2: #f1f5f9;
+            --accent: #2563eb;
+            --accent2: #3b82f6;
+            --accent-dark: #1e40af;
+            --accent3: #0d9488;
+            --sky: #14b8a6;
+            --border: #cbd5e1;
+            --border-ink: #111827;
+            --ink: #111827;
+            --text: #111827;
+            --text2: #374151;
+            --glow: 0 4px 0 #1e40af, 0 8px 18px rgba(37, 99, 235, 0.2);
+            --pop-shadow: 4px 4px 0 #111827;
+            --soft-shadow: 0 5px 0 #cbd5e1;
+        }
+
+        /* ========== 3 VISUAL FRAME STYLES (COMIC / 8-BIT / MỀM) ========== */
+        body.ui-style-pixel8 .word-card,
+        body.ui-style-pixel8 .drill3-arena,
+        body.ui-style-pixel8 .mascot-portrait-card,
+        body.ui-style-pixel8 .stat-card,
+        body.ui-style-pixel8 .panel,
+        body.ui-style-pixel8 .session-setup,
+        body.ui-style-pixel8 .pixel-buddy-bar,
+        body.ui-style-pixel8 .drill3-box,
+        body.ui-style-pixel8 .nav-tab,
+        body.ui-style-pixel8 .drill3-btn,
+        body.ui-style-pixel8 .btn-start,
+        body.ui-style-pixel8 .btn-check,
+        body.ui-style-pixel8 .pixel-switch-btn,
+        body.ui-style-pixel8 .romaji-input,
+        body.ui-style-pixel8 .drill3-input,
+        body.ui-style-pixel8 .form-input,
+        body.ui-style-pixel8 .kp-modal-card,
+        body.ui-style-pixel8 .study-dock,
+        body.ui-style-pixel8 .pixel-pet-frame {
+            border-radius: 4px !important;
+        }
+
+        body.ui-style-pixel8 .drill3-btn,
+        body.ui-style-pixel8 .btn-start,
+        body.ui-style-pixel8 .btn-check,
+        body.ui-style-pixel8 .pixel-switch-btn,
+        body.ui-style-pixel8 .panel-title,
+        body.ui-style-pixel8 .opt-label,
+        body.ui-style-pixel8 .stat-title {
+            font-family: 'Pixelify Sans', 'DotGothic16', monospace !important;
+            letter-spacing: 0.02em;
+        }
+
+        body.ui-style-pixel8 .word-card::after,
+        body.ui-style-pixel8 .drill3-arena::after,
+        body.ui-style-pixel8 .pixel-buddy-bar::after {
+            border-radius: 0 !important;
+            height: 4px;
+            opacity: 0.7;
+        }
+
+        body.ui-style-soft .word-card,
+        body.ui-style-soft .drill3-arena,
+        body.ui-style-soft .mascot-portrait-card,
+        body.ui-style-soft .stat-card,
+        body.ui-style-soft .panel,
+        body.ui-style-soft .session-setup,
+        body.ui-style-soft .pixel-buddy-bar {
+            border-radius: 26px !important;
+            border-width: 2px !important;
+            border-color: var(--border) !important;
+            box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 16%, transparent) !important;
+        }
+
+        body.ui-style-soft .nav-tab,
+        body.ui-style-soft .pixel-pet-frame,
+        body.ui-style-soft .pixel-speech,
+        body.ui-style-soft .drill3-box {
+            border-width: 2px !important;
+            border-color: var(--border) !important;
+            box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 14%, transparent) !important;
+        }
+
+        body.ui-style-soft header {
+            border-bottom: 2px solid var(--border) !important;
+        }
+
+        body.ui-style-soft header::after {
+            opacity: 0.55;
+            border-top: none;
+        }
+
+        /* ========== 8-BIT JAPANESE PIXEL SKYLINE BACKDROP ========== */
+        .pixel-skyline-bg {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 122px;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.24;
+            overflow: hidden;
+        }
+
+        .pixel-skyline-bg svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            image-rendering: pixelated;
+        }
+
+        /* ========== JUICY CARTOON & PIXEL MICRO-ANIMATIONS ========== */
+        .blank-char.filled {
+            animation: tilePop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes tilePop {
+            0% { transform: scale(0.76) translateY(4px); }
+            65% { transform: scale(1.12) translateY(-2px); }
+            100% { transform: scale(1) translateY(0); }
+        }
+
+        .pixel-pet-frame:hover,
+        .logo-icon:hover {
+            transform: rotate(-4deg) scale(1.06);
+            transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .pixel-spark {
+            position: fixed;
+            width: 7px;
+            height: 7px;
+            pointer-events: none;
+            z-index: 1800;
+            border: 1.5px solid var(--border-ink);
+            box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.2);
+            animation: sparkFly 0.52s ease-out forwards;
+        }
+
+        @keyframes sparkFly {
+            0% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+            100% { opacity: 0; transform: translate(var(--dx, 24px), var(--dy, -36px)) scale(0.35) rotate(135deg); }
+        }
+
+        .comic-word-stamp {
+            position: fixed;
+            font-family: 'Pixelify Sans', 'DotGothic16', monospace;
+            font-size: 1.05rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            background: #ffffff;
+            color: var(--accent-dark);
+            border: 2.5px solid var(--border-ink);
+            border-radius: 10px;
+            box-shadow: 3px 3px 0 var(--border-ink);
+            pointer-events: none;
+            z-index: 1805;
+            transform: translate(-50%, -50%) rotate(-5deg);
+            animation: comicBadgePop 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes comicBadgePop {
+            0% { opacity: 0; transform: translate(-50%, -30%) scale(0.55) rotate(-10deg); }
+            28% { opacity: 1; transform: translate(-50%, -75%) scale(1.14) rotate(4deg); }
+            100% { opacity: 0; transform: translate(-50%, -140%) scale(0.95) rotate(-3deg); }
+        }
+
+        .panel-title .icon svg {
+            width: 16px;
+            height: 16px;
+            display: block;
+            image-rendering: pixelated;
+        }
+
+        /* Cute decorative pixel studs on main cards */
+        .word-card::before,
+        .drill3-arena::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            box-shadow: -10px 0 0 var(--yellow), -20px 0 0 var(--sky);
+            pointer-events: none;
+            opacity: 0.85;
+        }
     </style>
 </head>
 
 <body>
+    <!-- 8-BIT JAPANESE PIXEL SKYLINE BACKDROP (PURELY VISUAL) -->
+    <div class="pixel-skyline-bg" id="pixel-skyline-bg" aria-hidden="true">
+        <svg viewBox="0 0 320 48" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges">
+            <!-- Stepped Pixel Hills -->
+            <rect x="0" y="38" width="320" height="10" fill="var(--border-ink)" opacity="0.28"/>
+            <rect x="0" y="35" width="76" height="3" fill="var(--border-ink)" opacity="0.24"/>
+            <rect x="242" y="34" width="78" height="4" fill="var(--border-ink)" opacity="0.24"/>
+            <!-- Pixel Mount Fuji -->
+            <rect x="114" y="34" width="92" height="4" fill="var(--border-ink)" opacity="0.38"/>
+            <rect x="122" y="30" width="76" height="4" fill="var(--border-ink)" opacity="0.38"/>
+            <rect x="130" y="26" width="60" height="4" fill="var(--border-ink)" opacity="0.38"/>
+            <rect x="138" y="22" width="44" height="4" fill="var(--border-ink)" opacity="0.38"/>
+            <rect x="145" y="18" width="30" height="4" fill="var(--border-ink)" opacity="0.38"/>
+            <rect x="150" y="14" width="20" height="4" fill="#ffffff"/>
+            <rect x="146" y="18" width="28" height="3" fill="#ffffff"/>
+            <rect x="142" y="21" width="6" height="2" fill="#ffffff"/>
+            <rect x="152" y="21" width="6" height="3" fill="#ffffff"/>
+            <rect x="163" y="21" width="9" height="2" fill="#ffffff"/>
+            <!-- Pixel Torii Gate (Left) -->
+            <rect x="44" y="20" width="30" height="3" fill="var(--accent)"/>
+            <rect x="42" y="18" width="34" height="2" fill="var(--border-ink)"/>
+            <rect x="47" y="25" width="24" height="2" fill="var(--accent)"/>
+            <rect x="49" y="23" width="3" height="15" fill="var(--accent)"/>
+            <rect x="66" y="23" width="3" height="15" fill="var(--accent)"/>
+            <rect x="57" y="22" width="4" height="4" fill="var(--border-ink)"/>
+            <!-- Pixel Sakura Trees -->
+            <rect x="18" y="29" width="3" height="9" fill="var(--border-ink)" opacity="0.5"/>
+            <rect x="12" y="21" width="15" height="8" fill="var(--accent)"/>
+            <rect x="14" y="18" width="11" height="3" fill="var(--accent2)"/>
+            <rect x="92" y="31" width="3" height="7" fill="var(--border-ink)" opacity="0.5"/>
+            <rect x="87" y="25" width="13" height="6" fill="var(--accent)"/>
+            <rect x="89" y="22" width="9" height="3" fill="var(--accent2)"/>
+            <!-- Pixel Kyoto Pagoda (Right) -->
+            <rect x="256" y="29" width="18" height="9" fill="var(--border-ink)" opacity="0.46"/>
+            <rect x="251" y="27" width="28" height="2" fill="var(--border-ink)"/>
+            <rect x="258" y="21" width="14" height="6" fill="var(--border-ink)" opacity="0.46"/>
+            <rect x="253" y="19" width="24" height="2" fill="var(--border-ink)"/>
+            <rect x="260" y="13" width="10" height="6" fill="var(--border-ink)" opacity="0.46"/>
+            <rect x="256" y="11" width="18" height="2" fill="var(--border-ink)"/>
+            <rect x="264" y="5" width="2" height="6" fill="var(--accent)"/>
+            <!-- Distant Sakura Tree (Far Right) -->
+            <rect x="296" y="28" width="3" height="10" fill="var(--border-ink)" opacity="0.5"/>
+            <rect x="290" y="20" width="15" height="8" fill="var(--accent)"/>
+            <rect x="293" y="17" width="9" height="3" fill="var(--accent2)"/>
+            <!-- Tiny Pixel Stars -->
+            <rect x="34" y="8" width="2" height="2" fill="var(--yellow)"/>
+            <rect x="108" y="10" width="2" height="2" fill="var(--sky)"/>
+            <rect x="218" y="9" width="2" height="2" fill="var(--yellow)"/>
+            <rect x="282" y="7" width="2" height="2" fill="var(--sky)"/>
+        </svg>
+    </div>
+
     <header>
         <div class="container">
             <div class="header-inner">
@@ -6934,6 +7238,7 @@
             <div class="pixel-buddy-right">
                 <span class="pixel-speech" id="pixel-pet-speech">Sẵn sàng luyện gõ để tăng EXP</span>
                 <div class="theme-picker-wrap" id="theme-swatch-bar" title="Chọn giao diện màu sắc"></div>
+                <button type="button" class="pixel-switch-btn" id="btn-ui-style" onclick="cycleUiStyle()" title="Đổi kiểu nét viền Comic / 8-Bit / Mềm">Nét: Comic</button>
                 <button type="button" class="pixel-switch-btn" onclick="cyclePixelBuddyPet()">Đổi Pet</button>
             </div>
         </div>
@@ -7317,7 +7622,7 @@
                 <div style="display:flex;flex-direction:column;gap:16px;">
                     <div class="panel">
                         <div class="panel-title">
-                            <div class="icon pixel-font">+</div> Thêm từ mới
+                            <div class="icon pixel-font"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="2" width="2" height="12" fill="currentColor"/><rect x="2" y="7" width="12" height="2" fill="currentColor"/><rect x="6" y="6" width="4" height="4" fill="#fbbf24"/></svg></div> Thêm từ mới
                         </div>
                         <div class="form-group">
                             <label class="form-label">Kanji / Từ tiếng Nhật</label>
@@ -7344,7 +7649,7 @@
 
                     <div class="panel">
                         <div class="panel-title">
-                            <div class="icon pixel-font">+</div> Import / Export JSON
+                            <div class="icon pixel-font"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="3" y="2" width="10" height="12" fill="currentColor"/><rect x="5" y="4" width="6" height="2" fill="#ffffff"/><rect x="5" y="8" width="6" height="2" fill="#ffffff"/><rect x="5" y="11" width="4" height="1" fill="#fbbf24"/></svg></div> Import / Export JSON
                         </div>
                         <p style="font-size:0.8rem;color:var(--text3);margin-bottom:10px;">Định dạng:
                             <br>• JSON: <code style="color:var(--accent3);">[{"kanji":"日本語","hiragana":"にほんご","meaning":"tiếng Nhật"}]</code>
@@ -7371,7 +7676,7 @@
                 <div class="panel">
                     <div class="panel-title" style="display:flex; justify-content:space-between; align-items:center;">
                         <div style="display:flex; align-items:center; gap:8px;">
-                            <div class="icon pixel-font">V</div> Danh sách từ vựng
+                            <div class="icon pixel-font"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="2" width="12" height="12" fill="currentColor"/><rect x="4" y="4" width="3" height="8" fill="#ffffff"/><rect x="9" y="4" width="3" height="8" fill="#ffe4ee"/><rect x="7" y="3" width="2" height="10" fill="#fbbf24"/></svg></div> Danh sách từ vựng
                         </div>
                         <button class="btn-copy" onclick="deleteAllVocab()"
                             style="background:#fff1f2; color:var(--red); border-color:var(--border-ink); font-size:0.75rem; padding:4px 10px;">Xoá tất cả</button>
@@ -7399,7 +7704,7 @@
             <div class="panel" style="margin-top: 0; padding: 24px;">
                 <div class="panel-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap: wrap; gap: 12px;">
                     <div style="display:flex; align-items:center; gap:8px;">
-                        <div class="icon pixel-font">#</div> Bảng Từ Vựng <span id="sheet-page-indicator" style="font-size: 0.95rem; color: var(--text3); font-weight: 500; margin-left: 8px;"></span>
+                        <div class="icon pixel-font"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="2" width="12" height="12" fill="currentColor"/><rect x="4" y="4" width="3" height="3" fill="#ffffff"/><rect x="9" y="4" width="3" height="3" fill="#ffffff"/><rect x="4" y="9" width="3" height="3" fill="#fbbf24"/><rect x="9" y="9" width="3" height="3" fill="#ffffff"/></svg></div> Bảng Từ Vựng <span id="sheet-page-indicator" style="font-size: 0.95rem; color: var(--text3); font-weight: 500; margin-left: 8px;"></span>
                     </div>
                     <div style="display:flex; align-items:center; gap: 12px; flex-wrap: wrap;">
                         <div style="display:flex; align-items:center; gap: 8px; background: var(--bg2); padding: 5px 12px; border-radius: 10px; border: 1px solid var(--border);">
@@ -7728,7 +8033,7 @@
             <div class="panel" style="margin-top: 0; padding: 24px; max-width: 820px; margin-left: auto; margin-right: auto;">
                 <div class="panel-title" style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
                     <div style="display:flex; align-items:center; gap:8px;">
-                        <div class="icon pixel-font">S</div>
+                        <div class="icon pixel-font"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="6" y="1" width="4" height="3" fill="currentColor"/><rect x="6" y="12" width="4" height="3" fill="currentColor"/><rect x="1" y="6" width="3" height="4" fill="currentColor"/><rect x="12" y="6" width="3" height="4" fill="currentColor"/><rect x="3" y="3" width="10" height="10" fill="currentColor"/><rect x="6" y="6" width="4" height="4" fill="#ffffff"/></svg></div>
                         <span style="font-size: 1.25rem; font-weight: 800;">Cài Đặt Hệ Thống</span>
                     </div>
                     <button class="btn btn-start" style="padding: 8px 18px; font-size: 0.85rem;" onclick="switchTab('practice')">Vào Luyện Gõ</button>
@@ -11942,6 +12247,8 @@
                 triggerConfettiBurst(typingStreak >= 5 && typingStreak % 5 === 0);
                 spawnFloatingScoreFX(document.getElementById('word-card'), `+${100 + (typingStreak) * 25} PTS`);
                 onMascotWordCorrect();
+                if (typeof spawnPixelSparkBurst === 'function') spawnPixelSparkBurst(inputEl || cardEl, 10);
+                if (typeof spawnComicWordStamp === 'function') spawnComicWordStamp(cardEl);
                 if (typeof TypingSFX !== 'undefined') {
                     if (typingStreak >= 5 && typingStreak % 5 === 0) TypingSFX.playCombo(typingStreak);
                     else TypingSFX.playCorrect();
@@ -16179,6 +16486,8 @@ CONVERSATION RULES:
                     } else if (typeof grantPixelBuddyXP === 'function') {
                         grantPixelBuddyXP(drill3Session.streak >= 3 ? 15 : 10, drill3Session.streak >= 3 ? `Chuỗi x${drill3Session.streak}!` : 'Gõ 3 Ô chuẩn!');
                     }
+                    if (typeof spawnPixelSparkBurst === 'function') spawnPixelSparkBurst(inp, 8);
+                    if (typeof spawnComicWordStamp === 'function') spawnComicWordStamp(box);
                     if (drill3Session.streak > 0 && drill3Session.streak % 5 === 0) {
                         if (typeof onMascotComboCheer === 'function') onMascotComboCheer(drill3Session.streak);
                         if (typeof TypingSFX !== 'undefined') TypingSFX.playCombo(drill3Session.streak);
@@ -16528,7 +16837,7 @@ CONVERSATION RULES:
             else if (action === 'remove') removeWrongWord(kanji);
         });
 
-        // ========== SAKURA POP! PIXEL PET STUDY BUDDY (10 FREE 16x16 SPRITES) ==========
+        // ========== SAKURA POP! PIXEL PET STUDY BUDDY (16 FREE 16x16 SPRITES) ==========
         const PIXEL_PET_PALETTES = {
             shiba:   { name: 'Shiba Pixel',  f: '#f59e0b', c: '#fff7ed', d: '#272343', p: '#ff85a1', r: '#ef4444' },
             neko:    { name: 'Mochi Neko',   f: '#ffffff', c: '#ffe4ee', d: '#272343', p: '#ff5c8a', r: '#fbbf24' },
@@ -16539,10 +16848,19 @@ CONVERSATION RULES:
             ramen:   { name: 'Ramen-chan',   f: '#fbbf24', c: '#ffffff', d: '#272343', p: '#fb7185', r: '#ef4444' },
             taiyaki: { name: 'Taiyaki Gold', f: '#f59e0b', c: '#fde68a', d: '#272343', p: '#ff85a1', r: '#b45309' },
             tanuki:  { name: 'Tanuki Leaf',  f: '#92400e', c: '#fef3c7', d: '#272343', p: '#ff85a1', r: '#10b981' },
-            dragon:  { name: 'Sakura Ryu',   f: '#a78bfa', c: '#fef08a', d: '#272343', p: '#ff5c8a', r: '#38bdf8' }
+            dragon:  { name: 'Sakura Ryu',   f: '#a78bfa', c: '#fef08a', d: '#272343', p: '#ff5c8a', r: '#38bdf8' },
+            dango:   { name: 'Dango 3 Màu',  f: '#ff85a1', c: '#ffffff', d: '#272343', p: '#4ade80', r: '#92400e' },
+            maneki:  { name: 'Maneki-neko',  f: '#fffaf0', c: '#fee2e2', d: '#272343', p: '#ff5c8a', r: '#ef4444' },
+            kappa:   { name: 'Kappa Mini',   f: '#34d399', c: '#a7f3d0', d: '#272343', p: '#fbbf24', r: '#38bdf8' },
+            frog:    { name: 'Keroppi 8-Bit',f: '#4ade80', c: '#ffffff', d: '#272343', p: '#fb7185', r: '#ef4444' },
+            bunny:   { name: 'Usagi Mochi',  f: '#ffffff', c: '#ffe4ee', d: '#272343', p: '#ff85a1', r: '#7dd3fc' },
+            ufo:     { name: 'UFO 8-Bit',    f: '#38bdf8', c: '#e0f2fe', d: '#272343', p: '#fbbf24', r: '#a78bfa' }
         };
 
-        const PIXEL_PET_KEYS = ['shiba', 'neko', 'slime', 'kitsune', 'onigiri', 'daruma', 'ramen', 'taiyaki', 'tanuki', 'dragon'];
+        const PIXEL_PET_KEYS = [
+            'shiba', 'neko', 'slime', 'kitsune', 'onigiri', 'daruma', 'ramen', 'taiyaki',
+            'tanuki', 'dragon', 'dango', 'maneki', 'kappa', 'frog', 'bunny', 'ufo'
+        ];
 
         const PIXEL_PET_SPRITES = {
             shiba: [
@@ -16724,6 +17042,114 @@ CONVERSATION RULES:
                 '....ddd..ddd....',
                 '................',
                 '................'
+            ],
+            dango: [
+                '.......dd.......',
+                '.....ddffdd.....',
+                '....dffffffd....',
+                '....dfdfdffd....',
+                '.....ddffdd.....',
+                '.....ddccdd.....',
+                '....dccccccd....',
+                '....dcdccdcd....',
+                '.....ddccdd.....',
+                '.....ddppdd.....',
+                '....dppppppd....',
+                '....dpdppdpd....',
+                '.....ddppdd.....',
+                '.......rr.......',
+                '.......rr.......',
+                '.......dd.......'
+            ],
+            maneki: [
+                '..dd......dd.dd.',
+                '.dpcd.dd.dpcdffd',
+                '..dfffffffffdffd',
+                '.dfffffffffffdfd',
+                '.dffdfdfffdfddfd',
+                '.dfpffffffffpfd.',
+                '..dffffppffffd..',
+                '..drrrrrrrrrrd..',
+                '..dffffRRffffd..',
+                '..dffRRRRRRffd..',
+                '..dfffRRRRfffd..',
+                '..dffffffffffd..',
+                '...dffd..dffd...',
+                '...dddd..dddd...',
+                '................',
+                '................'
+            ],
+            kappa: [
+                '.....drrrrd.....',
+                '....drrccrrd....',
+                '...ddffffffdd...',
+                '..dffffffffffd..',
+                '.dffffffffffffd.',
+                '.dffdfdfffdfdfd.',
+                '.dfpffffffffpfd.',
+                '.dffffppppffffd.',
+                '..dfffppppfffd..',
+                '..dffffffffffd..',
+                '..dffccccccffd..',
+                '..dffccccccffd..',
+                '...dffd..dffd...',
+                '...dddd..dddd...',
+                '................',
+                '................'
+            ],
+            frog: [
+                '..ddd....ddd....',
+                '.dcccddddcccd...',
+                '.dcdcdffcdcdc...',
+                '.dccccfffcccd...',
+                '..dfffffffffd...',
+                '.dfffffffffffd..',
+                '.dfpfffffffpfd..',
+                '.dfffdddddfffd..',
+                '..dfffffffffd...',
+                '..drrrrrrrrrrd..',
+                '..dffccccccffd..',
+                '..dffffffffffd..',
+                '...dffd..dffd...',
+                '...dddd..dddd...',
+                '................',
+                '................'
+            ],
+            bunny: [
+                '...dd....dd.....',
+                '..dpcd..dpcd....',
+                '..dpcd..dpcd....',
+                '..dpcd..dpcd....',
+                '..dffd..dffd....',
+                '.dffffffffffd...',
+                '.dffdfdfffdfdd..',
+                '.dfpffffffffpfd.',
+                '.dfffffppfffffd.',
+                '..drrrrrrrrrrd..',
+                '..dfffccccfffd..',
+                '..dffccccccffd..',
+                '...dffd..dffd...',
+                '...dddd..dddd...',
+                '................',
+                '................'
+            ],
+            ufo: [
+                '................',
+                '.....dddddd.....',
+                '....dccccccd....',
+                '...dcdccccdcd...',
+                '...dccccccccd...',
+                '.dddddddddddddd.',
+                'dffffffffffffffd',
+                'dfpdffdppdffdpfd',
+                'drrrrrrRRrrrrrrd',
+                '.dddddddddddddd.',
+                '....p..RR..p....',
+                '...p...RR...p...',
+                '.......p........',
+                '................',
+                '................',
+                '................'
             ]
         };
 
@@ -16846,6 +17272,16 @@ CONVERSATION RULES:
                     }
                 }
 
+                // Cute happy pixel sparkles around pet
+                if (_pixelBuddyState.happyTimer > 0) {
+                    const spCol = _pixelBuddyState.frame % 2 === 0 ? '#fbbf24' : '#7dd3fc';
+                    ctx.fillStyle = spCol;
+                    ctx.fillRect(2, 4, 1, 3);
+                    ctx.fillRect(1, 5, 3, 1);
+                    ctx.fillRect(20, 7, 1, 3);
+                    ctx.fillRect(19, 8, 3, 1);
+                }
+
                 // Floating pixel heart
                 for (let i = _pixelBuddyState.hearts.length - 1; i >= 0; i--) {
                     const h = _pixelBuddyState.hearts[i];
@@ -16861,7 +17297,7 @@ CONVERSATION RULES:
             }, 140);
         }
 
-        // ========== 8 ANIME & PIXEL THEMES + ADAPTIVE CARTOON PIXEL SKY ==========
+        // ========== 12 ANIME & PIXEL THEMES + 3 FRAME STYLES + PIXEL FX ==========
         const APP_THEMES = [
             { key: 'sakura',   label: 'Sakura',   cls: '',               dot: '#ff5c8a', p: ['#ff8fab', '#fbbf24', '#7dd3fc', '#ffb3c6'] },
             { key: 'matcha',   label: 'Matcha',   cls: 'theme-matcha',   dot: '#10b981', p: ['#34d399', '#fbbf24', '#a7f3d0', '#6ee7b7'] },
@@ -16870,8 +17306,70 @@ CONVERSATION RULES:
             { key: 'mango',    label: 'Mango',    cls: 'theme-mango',    dot: '#f59e0b', p: ['#fbbf24', '#fb7185', '#fde68a', '#fdba74'] },
             { key: 'berry',    label: 'Berry',    cls: 'theme-berry',    dot: '#f43f5e', p: ['#fb7185', '#fb923c', '#fda4af', '#fecdd3'] },
             { key: 'gameboy',  label: '8-Bit GB', cls: 'theme-gameboy',  dot: '#3b8c3b', p: ['#62b34f', '#84a92c', '#3b8c3b', '#b8d08f'] },
-            { key: 'sunset',   label: 'Sunset',   cls: 'theme-sunset',   dot: '#f97316', p: ['#fb923c', '#f43f5e', '#fbbf24', '#fecdd3'] }
+            { key: 'sunset',   label: 'Sunset',   cls: 'theme-sunset',   dot: '#f97316', p: ['#fb923c', '#f43f5e', '#fbbf24', '#fecdd3'] },
+            { key: 'peach',    label: 'Momo',     cls: 'theme-peach',    dot: '#ff7b7b', p: ['#ffa5a5', '#fb923c', '#f9a8d4', '#ffd6c9'] },
+            { key: 'fuji',     label: 'Fuji',     cls: 'theme-fuji',     dot: '#3b82f6', p: ['#60a5fa', '#ef4444', '#93c5fd', '#fbbf24'] },
+            { key: 'pudding',  label: 'Purin',    cls: 'theme-pudding',  dot: '#d97706', p: ['#f59e0b', '#fbbf24', '#fde68a', '#92400e'] },
+            { key: 'pixel98',  label: 'Retro 98', cls: 'theme-pixel98',  dot: '#2563eb', p: ['#3b82f6', '#14b8a6', '#94a3b8', '#60a5fa'] }
         ];
+
+        const UI_STYLES = [
+            { key: 'comic',  label: 'Comic', cls: '' },
+            { key: 'pixel8', label: '8-Bit', cls: 'ui-style-pixel8' },
+            { key: 'soft',   label: 'Mềm',   cls: 'ui-style-soft' }
+        ];
+
+        function applyUiStyle(key) {
+            const cfg = UI_STYLES.find(s => s.key === key) || UI_STYLES[0];
+            document.body.classList.remove('ui-style-pixel8', 'ui-style-soft');
+            if (cfg.cls) document.body.classList.add(cfg.cls);
+            localStorage.setItem('kanapop_ui_style', cfg.key);
+            const btn = document.getElementById('btn-ui-style');
+            if (btn) btn.textContent = `Nét: ${cfg.label}`;
+        }
+
+        function cycleUiStyle() {
+            const cur = localStorage.getItem('kanapop_ui_style') || 'comic';
+            const idx = UI_STYLES.findIndex(s => s.key === cur);
+            applyUiStyle(UI_STYLES[(idx + 1) % UI_STYLES.length].key);
+        }
+
+        const COMIC_WORD_STAMPS = ['NICE!', 'SUGOI!', 'GOOD!', 'YATTA!', 'CLEAR!', 'PIN PON!'];
+        let _activeSparkCount = 0;
+
+        function spawnPixelSparkBurst(anchorEl, count = 8) {
+            if (!anchorEl || _activeSparkCount > 40) return;
+            const rect = anchorEl.getBoundingClientRect();
+            const cx = rect.left + rect.width * 0.5;
+            const cy = rect.top + rect.height * 0.45;
+            const palette = window.__currentThemeParticleColors || ['#ff5c8a', '#fbbf24', '#38bdf8', '#ff85a1'];
+            for (let i = 0; i < count; i++) {
+                const sp = document.createElement('div');
+                sp.className = 'pixel-spark';
+                const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+                const dist = 34 + Math.random() * 44;
+                sp.style.left = `${Math.round(cx)}px`;
+                sp.style.top = `${Math.round(cy)}px`;
+                sp.style.background = palette[i % palette.length];
+                sp.style.setProperty('--dx', `${Math.round(Math.cos(ang) * dist)}px`);
+                sp.style.setProperty('--dy', `${Math.round(Math.sin(ang) * dist - 14)}px`);
+                document.body.appendChild(sp);
+                _activeSparkCount++;
+                setTimeout(() => { sp.remove(); _activeSparkCount = Math.max(0, _activeSparkCount - 1); }, 540);
+            }
+        }
+
+        function spawnComicWordStamp(anchorEl, customText = null) {
+            if (!anchorEl) return;
+            const rect = anchorEl.getBoundingClientRect();
+            const st = document.createElement('div');
+            st.className = 'comic-word-stamp';
+            st.textContent = customText || COMIC_WORD_STAMPS[Math.floor(Math.random() * COMIC_WORD_STAMPS.length)];
+            st.style.left = `${Math.round(rect.left + rect.width * (0.28 + Math.random() * 0.44))}px`;
+            st.style.top = `${Math.round(rect.top + 18)}px`;
+            document.body.appendChild(st);
+            setTimeout(() => st.remove(), 700);
+        }
 
         window.__currentThemeParticleColors = APP_THEMES[0].p;
 
@@ -16886,7 +17384,10 @@ CONVERSATION RULES:
 
         function applyAppTheme(key) {
             const cfg = APP_THEMES.find(t => t.key === key) || APP_THEMES[0];
-            document.body.classList.remove('theme-matcha', 'theme-soda', 'theme-lavender', 'theme-mango', 'theme-berry', 'theme-gameboy', 'theme-sunset');
+            document.body.classList.remove(
+                'theme-matcha', 'theme-soda', 'theme-lavender', 'theme-mango', 'theme-berry',
+                'theme-gameboy', 'theme-sunset', 'theme-peach', 'theme-fuji', 'theme-pudding', 'theme-pixel98'
+            );
             if (cfg.cls) document.body.classList.add(cfg.cls);
             localStorage.setItem('kanapop_theme', cfg.key);
             window.__currentThemeParticleColors = cfg.p;
@@ -17116,6 +17617,7 @@ CONVERSATION RULES:
             resize();
 
             const particles = [];
+            const shootingStars = [];
             const count = 42;
             for (let i = 0; i < count; i++) {
                 const r = Math.random();
@@ -17190,6 +17692,33 @@ CONVERSATION RULES:
                     if (p.x < -50) { p.x = w + 46; }
                     drawParticle(p);
                 });
+                // Occasional stepped 8-bit shooting star
+                if (shootingStars.length < 2 && Math.random() < 0.008) {
+                    shootingStars.push({
+                        x: Math.random() * w * 0.7,
+                        y: Math.random() * h * 0.35,
+                        vx: 7 + Math.random() * 4,
+                        vy: 3.5 + Math.random() * 2,
+                        life: 1.0,
+                        slot: Math.floor(Math.random() * 4)
+                    });
+                }
+                const palette = window.__currentThemeParticleColors || ['#ff8fab', '#fbbf24', '#7dd3fc', '#ffb3c6'];
+                for (let i = shootingStars.length - 1; i >= 0; i--) {
+                    const st = shootingStars[i];
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, st.life * 0.65);
+                    ctx.fillStyle = palette[st.slot % palette.length];
+                    for (let k = 0; k < 5; k++) {
+                        const sz = Math.max(2, 6 - k);
+                        ctx.fillRect(Math.round(st.x - k * st.vx * 1.6), Math.round(st.y - k * st.vy * 1.6), sz, sz);
+                    }
+                    ctx.restore();
+                    st.x += st.vx;
+                    st.y += st.vy;
+                    st.life -= 0.025;
+                    if (st.life <= 0 || st.x > w + 80 || st.y > h + 80) shootingStars.splice(i, 1);
+                }
                 requestAnimationFrame(loop);
             }
             loop();
@@ -17200,6 +17729,7 @@ CONVERSATION RULES:
         loadAiSettings();
         loadTtsSettings();
         applyAppTheme(localStorage.getItem('kanapop_theme') || 'sakura');
+        applyUiStyle(localStorage.getItem('kanapop_ui_style') || 'comic');
         initPixelBuddy();
         initStudyDock();
         syncSfxButtonsUI();
