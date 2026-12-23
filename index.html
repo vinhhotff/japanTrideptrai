@@ -18436,14 +18436,9 @@ CONVERSATION RULES:
             document.getElementById('kana-cheat-modal')?.classList.remove('open');
         }
 
-        // ========== KANAWORLD: 5 VIBRANT 32-BIT PIXEL ART JAPANESE MASTERPIECE WORLDS ==========
-        const WORLD_SCENES = [
-            { key: 'sakura',  label: 'Bình minh' },
-            { key: 'ghibli',  label: 'Hoàng hôn' },
-            { key: 'matsuri', label: 'Đêm lễ hội' },
-            { key: 'snow',    label: 'Tuyết Fuji' },
-            { key: 'retro',   label: 'Tokyo 32-Bit' }
-        ];
+        // ========== KANAWORLD: THE GREAT JAPAN RAIL JOURNEY — 7 ICONIC STOPS × 4 SEASONS (32-BIT PIXEL ART) ==========
+        const JOURNEY_STOP_SEC = 85;   // 7 stops × 85s ≈ 10 minutes per full loop
+        const JOURNEY_BLEND_SEC = 8;   // smooth cross-dissolve window between two stops
 
         const BAYER_4 = [
             [ 0,  8,  2, 10],
@@ -18452,45 +18447,68 @@ CONVERSATION RULES:
             [15,  7, 13,  5]
         ];
 
+        function kwHash(n) {
+            const s = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
+            return s - Math.floor(s);
+        }
+
+        const _kwMixCache = new Map();
+        function kwMix(a, b, t) {
+            const key = a + b + t;
+            let v = _kwMixCache.get(key);
+            if (v) return v;
+            const pa = [parseInt(a.slice(1, 3), 16), parseInt(a.slice(3, 5), 16), parseInt(a.slice(5, 7), 16)];
+            const pb = [parseInt(b.slice(1, 3), 16), parseInt(b.slice(3, 5), 16), parseInt(b.slice(5, 7), 16)];
+            const c = pa.map((x, i) => Math.round(x + (pb[i] - x) * t));
+            v = '#' + c.map(x => x.toString(16).padStart(2, '0')).join('');
+            _kwMixCache.set(key, v);
+            return v;
+        }
+
+        const SEASON_DEFS = {
+            spring: { leaf: ['#9f1239', '#e11d48', '#fb7185', '#fda4af', '#fff1f2'], grass: ['#3aa655', '#5fd06f', '#9be7a2'], hill: '#4fae72', trunk: '#4a3340', fall: ['#ffb3c6', '#ff8fab', '#fff0f5'], snow: false },
+            summer: { leaf: ['#064e3b', '#15803d', '#22c55e', '#4ade80', '#bbf7d0'], grass: ['#1f7a3a', '#2fb457', '#8ae89d'], hill: '#1f9d55', trunk: '#4a3a2a', fall: ['#ffffff', '#fff7c2', '#e0f2fe'], snow: false },
+            autumn: { leaf: ['#7f1d1d', '#b91c1c', '#ea580c', '#f59e0b', '#fde68a'], grass: ['#b0802a', '#d9a53a', '#f4cf6a'], hill: '#c2680f', trunk: '#4a3126', fall: ['#ea580c', '#f59e0b', '#b91c1c'], snow: false },
+            winter: { leaf: ['#0f3d33', '#14604a', '#1e7f60', '#e8f1f8', '#ffffff'], grass: ['#c4d8ea', '#e6f0f9', '#ffffff'], hill: '#c3d6e8', trunk: '#3c3040', fall: ['#ffffff', '#ffffff', '#dbeafe'], snow: true }
+        };
+
+        const SKY_PRESETS = {
+            spring:  { sky: ['#3d9be9', '#62b5f1', '#8accf7', '#b3e1fb', '#d6f1fd', '#fdeef4', '#ffd9e6', '#ffe9dc'], cloud: ['#ffffff', '#fdf3f8', '#e6d9f0', '#b9b9de'], sun: ['#fffbe8', '#ffe58a', '#ffc2d4'] },
+            summer:  { sky: ['#1b7fe0', '#2f98ec', '#53b2f4', '#7fcaf9', '#a9ddfc', '#d0eefd', '#eaf8ff', '#fffbe8'], cloud: ['#ffffff', '#f1f8ff', '#c6dff7', '#8fb3dc'], sun: ['#fffef0', '#fff09a', '#ffffff'] },
+            dusk:    { sky: ['#2b2a6e', '#4b3584', '#7a3f8f', '#b04f8a', '#dd6a7a', '#f58c63', '#fcb35e', '#ffd98a'], cloud: ['#ffd9a8', '#f7a98a', '#c9658a', '#6e3a7e'], sun: ['#fffbe0', '#ffd76a', '#ff9a52'] },
+            sunrise: { sky: ['#4a77c4', '#6b97d6', '#93b7e3', '#c0d2ea', '#f5cfd0', '#ffc2a4', '#ffb184', '#ffd49a'], cloud: ['#fff3e6', '#ffd9c2', '#f2a99a', '#a56f93'], sun: ['#fffbe8', '#ffdf86', '#ffb48a'] },
+            autumn:  { sky: ['#2a86d8', '#4c9fe3', '#73b6ec', '#9ccaf1', '#c5def3', '#ecdfd0', '#fbd9a8', '#ffe7b8'], cloud: ['#ffffff', '#fff6ea', '#f2d9bd', '#b9a2b5'], sun: ['#fffbe8', '#ffe58a', '#ffcf8a'] },
+            night:   { sky: ['#0b1236', '#142050', '#1f3068', '#2f4585', '#4a5ea0', '#7479b5', '#b98aa3', '#f0b48c'], cloud: ['#8b97d0', '#5e6ba8', '#3b467f', '#232b5a'], sun: ['#fffde8', '#f4eaa8', '#8a95d6'] }
+        };
+
+        const JOURNEY_STOPS = [
+            { key: 'tokyo',       name: 'Tokyo',       jp: '東京',   place: 'Skytree · Tokyo Tower',    season: 'spring', seasonVi: 'Xuân', sky: 'spring',  lit: false, stars: false, landmark: 'tokyo',       lmW: 200, mid: 'city',      near: 'cityLow',  fg: 'city',   ground: 'land',  field: ['#9cc59a', '#86b787', '#6fa273'], sunX: 0.30, sunY: 0.20 },
+            { key: 'osaka',       name: 'Osaka',       jp: '大阪',   place: 'Lâu đài Osaka',            season: 'summer', seasonVi: 'Hạ',   sky: 'summer',  lit: false, stars: false, landmark: 'osaka',       lmW: 220, mid: 'cityMid',   near: 'shops',    fg: 'city',   ground: 'land',  field: ['#86c27c', '#6aa968', '#52904f'], sunX: 0.70, sunY: 0.17 },
+            { key: 'kyoto',       name: 'Kyoto',       jp: '京都',   place: 'Fushimi Inari · Chùa 5 tầng', season: 'autumn', seasonVi: 'Thu',  sky: 'dusk',    lit: true,  stars: false, landmark: 'kyoto',       lmW: 230, mid: 'templeHills', near: 'machiya', fg: 'maple',  ground: 'land',  field: ['#a0793f', '#85622f', '#6b4d27'], sunX: 0.48, sunY: 0.40 },
+            { key: 'itsukushima', name: 'Itsukushima', jp: '厳島',   place: 'Cổng Torii nổi Miyajima',   season: 'spring', seasonVi: 'Xuân', sky: 'sunrise', lit: false, stars: false, landmark: 'itsukushima', lmW: 260, mid: 'sea',       near: 'seaside',  fg: 'pine',   ground: 'water', water: ['#a9d6ea', '#82bfe0', '#5fa6d2', '#488bc0', '#336fa6'], sunX: 0.78, sunY: 0.34 },
+            { key: 'fuji',        name: 'Núi Phú Sĩ',  jp: '富士山', place: 'Hồ Kawaguchi',             season: 'autumn', seasonVi: 'Thu',  sky: 'autumn',  lit: false, stars: false, landmark: 'fuji',        lmW: 400, mid: 'lakeHills', near: 'pampas',   fg: 'maple',  ground: 'water', water: ['#9acdee', '#74b6e3', '#559fd5', '#3f86c2', '#2c6ba7'], sunX: 0.82, sunY: 0.16 },
+            { key: 'shirakawa',   name: 'Shirakawa-go', jp: '白川郷', place: 'Làng mái tranh Gassho',   season: 'winter', seasonVi: 'Đông', sky: 'night',   lit: true,  stars: true,  landmark: 'shirakawa',   lmW: 260, mid: 'snowMountains', near: 'gassho', fg: 'pine',  ground: 'land',  field: ['#dfe9f4', '#c9d9ea', '#b2c6de'], sunX: 0.74, sunY: 0.16 },
+            { key: 'furano',      name: 'Furano',      jp: '富良野', place: 'Đồi hoa oải hương Hokkaido', season: 'summer', seasonVi: 'Hạ',  sky: 'summer',  lit: false, stars: false, landmark: 'furano',      lmW: 330, mid: 'farmland',  near: 'lavender', fg: 'grass',  ground: 'land',  field: ['#8bcb74', '#6fb15f', '#58964c'], sunX: 0.22, sunY: 0.16 }
+        ];
+
+        const WORLD_SCENES = JOURNEY_STOPS.map(s => ({ key: s.key, label: `${s.name} · ${s.seasonVi}` }));
+
         const KanaWorldEngine = {
             bitDepth: 32,
-            sceneKey: 'sakura',
-            canvas: null,
-            ctx: null,
-            backdropCache: null,
-            backdropCacheKey: '',
-            pixelScale: 1.75,
-            w: 740,
-            h: 420,
-            t: 0,
-            mouseNX: 0,
-            mouseNY: 0,
-            smoothMX: 0,
-            smoothMY: 0,
-            trainX: -220,
-            trainBoost: 0,
-            windBoost: 0,
-            fishJumpCooldown: 380,
+            pixelScale: 3,
+            sceneKey: 'tokyo',
+            stopIndex: 0,
+            canvas: null, ctx: null,
+            layer: null, lctx: null,
+            snap: null, sctx: null, snapAlpha: 0, hasDrawn: false,
+            w: 480, h: 270, lay: null,
+            t: 0, camX: 0, journeyT: 0, journeySpeed: 1, lastNow: 0,
+            mouseNX: 0, mouseNY: 0, smoothMX: 0, smoothMY: 0,
+            trainBoost: 0, windBoost: 0,
+            bgCache: {}, palCache: {},
+            clouds: [], stars: [], particles: [], birds: [], fireflies: [],
+            fireworks: [], spiritLanterns: [], shootingStars: [], pantSparks: [],
             rafId: null,
-            clouds: [],
-            cirrus: [],
-            stars: [],
-            milkyWay: [],
-            particles: [],
-            fireworks: [],
-            spiritLanterns: [],
-            shootingStars: [],
-            birds: [],
-            steamPuffs: [],
-            fireflies: [],
-            pantSparks: [],
-            koiFish: [],
-            jumpingFish: [],
-            waterRipples: [],
-            waterSplashes: [],
-            lilyPads: [],
-            floatingLanterns: [],
-            boat: null,
 
             init() {
                 if (this.canvas) return;
@@ -18501,6 +18519,7 @@ CONVERSATION RULES:
                 this.ctx = canvas.getContext('2d');
                 this.resize();
                 this.seedEntities();
+                this.lastNow = Date.now();
 
                 window.addEventListener('resize', () => this.resize());
                 window.addEventListener('mousemove', (e) => {
@@ -18512,7 +18531,7 @@ CONVERSATION RULES:
 
                 const loop = () => {
                     this.rafId = requestAnimationFrame(loop);
-                    if (document.hidden) return;
+                    if (document.hidden) { this.lastNow = Date.now(); return; }
                     this.update();
                     this.draw();
                 };
@@ -18523,15 +18542,30 @@ CONVERSATION RULES:
                 if (!this.canvas) return;
                 const iw = window.innerWidth || 1280;
                 const ih = window.innerHeight || 720;
-                this.w = Math.max(460, Math.ceil(iw / this.pixelScale));
-                this.h = Math.max(260, Math.ceil(ih / this.pixelScale));
+                this.w = Math.max(400, Math.ceil(iw / this.pixelScale));
+                this.h = Math.max(230, Math.ceil(ih / this.pixelScale));
                 this.canvas.width = this.w;
                 this.canvas.height = this.h;
                 if (this.ctx) this.ctx.imageSmoothingEnabled = false;
-                this.rebuildBackdropCache();
+                const mk = () => {
+                    const c = document.createElement('canvas');
+                    c.width = this.w; c.height = this.h;
+                    const x = c.getContext('2d');
+                    if (x) x.imageSmoothingEnabled = false;
+                    return [c, x];
+                };
+                [this.layer, this.lctx] = mk();
+                [this.snap, this.sctx] = mk();
+                this.lay = {
+                    horizon: Math.round(this.h * 0.48),
+                    midBase: Math.round(this.h * 0.58),
+                    nearBase: Math.round(this.h * 0.700),
+                    rail: Math.round(this.h * 0.835)
+                };
+                this.bgCache = {};
             },
 
-            // ---- 100% Pure 32-Bit Pixel Raster Primitives (integer fillRect ONLY) ----
+            // ---- 100% pure pixel raster primitives (integer fillRect only) ----
             pxCircle(ctx, cx, cy, r, color) {
                 const icx = Math.round(cx), icy = Math.round(cy);
                 const ir = Math.max(1, Math.round(r));
@@ -18542,11 +18576,9 @@ CONVERSATION RULES:
                     ctx.fillRect(icx - dx, icy + dy, dx * 2 + 1, 1);
                 }
             },
-
             pxEllipse(ctx, cx, cy, rx, ry, color) {
                 const icx = Math.round(cx), icy = Math.round(cy);
-                const irx = Math.max(1, Math.round(rx));
-                const iry = Math.max(1, Math.round(ry));
+                const irx = Math.max(1, Math.round(rx)), iry = Math.max(1, Math.round(ry));
                 ctx.fillStyle = color;
                 for (let dy = -iry; dy <= iry; dy++) {
                     const norm = 1 - (dy * dy) / (iry * iry);
@@ -18555,7 +18587,6 @@ CONVERSATION RULES:
                     ctx.fillRect(icx - dx, icy + dy, dx * 2 + 1, 1);
                 }
             },
-
             pxLine(ctx, x0, y0, x1, y1, color, thickness = 1) {
                 let ix0 = Math.round(x0), iy0 = Math.round(y0);
                 const ix1 = Math.round(x1), iy1 = Math.round(y1);
@@ -18564,7 +18595,8 @@ CONVERSATION RULES:
                 let err = dx - dy;
                 ctx.fillStyle = color;
                 const half = Math.floor(thickness / 2);
-                while (true) {
+                let guard = 0;
+                while (guard++ < 2000) {
                     ctx.fillRect(ix0 - half, iy0 - half, thickness, thickness);
                     if (ix0 === ix1 && iy0 === iy1) break;
                     const e2 = err * 2;
@@ -18572,7 +18604,6 @@ CONVERSATION RULES:
                     if (e2 < dx) { err += dx; iy0 += sy; }
                 }
             },
-
             pxDitherBand(ctx, x, y, width, height, color, density = 0.5) {
                 const ix = Math.round(x), iy = Math.round(y);
                 const iw = Math.max(1, Math.round(width)), ih = Math.max(1, Math.round(height));
@@ -18585,7 +18616,6 @@ CONVERSATION RULES:
                     }
                 }
             },
-
             pxDitherCircle(ctx, cx, cy, r, color, density = 0.5) {
                 const icx = Math.round(cx), icy = Math.round(cy);
                 const ir = Math.max(1, Math.round(r));
@@ -18597,1514 +18627,1083 @@ CONVERSATION RULES:
                     const py = icy + dy;
                     const row = BAYER_4[py & 3];
                     for (let dx = -dxMax; dx <= dxMax; dx++) {
-                        const distRatio = 1 - (dx * dx + dy * dy) / r2;
-                        const px = icx + dx;
-                        if (row[px & 3] < thresh * (0.35 + distRatio * 0.9)) {
-                            ctx.fillRect(px, py, 1, 1);
-                        }
+                        const k = 1 - (dx * dx + dy * dy) / r2;
+                        if (row[(icx + dx) & 3] < thresh * (0.35 + k * 0.9)) ctx.fillRect(icx + dx, py, 1, 1);
                     }
                 }
             },
 
-            pxRing(ctx, cx, cy, rx, ry, color, alpha = 0.75) {
-                const icx = Math.round(cx), icy = Math.round(cy);
-                const irx = Math.max(2, Math.round(rx));
-                const iry = Math.max(1, Math.round(ry));
-                const steps = Math.max(18, Math.round(irx * 3.4));
-                ctx.save();
-                ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-                ctx.fillStyle = color;
-                for (let i = 0; i < steps; i++) {
-                    const a = (i / steps) * Math.PI * 2;
-                    ctx.fillRect(Math.round(icx + Math.cos(a) * irx), Math.round(icy + Math.sin(a) * iry), 1, 1);
-                }
-                ctx.restore();
-            },
-
-            renderBackdropBands(ctx, w, h, p) {
-                const waterTopY = Math.floor(h * 0.66);
-                // 9-band Bayer 4x4 ordered dither luminous sky
-                const sBandH = Math.ceil((waterTopY + 2) / p.sky.length);
-                for (let i = 0; i < p.sky.length; i++) {
-                    const y = i * sBandH;
-                    ctx.fillStyle = p.sky[i];
-                    ctx.fillRect(0, y, w, sBandH + 1);
-                    if (i < p.sky.length - 1) {
-                        ctx.fillStyle = p.sky[i + 1];
-                        const seamTop = y + sBandH - 9;
-                        for (let dy = 0; dy < 9; dy++) {
-                            const thresh = (dy / 9) * 16;
+            bands(c, y0, y1, colors, seam) {
+                const w = this.w;
+                const n = colors.length;
+                const bh = Math.ceil((y1 - y0) / n);
+                for (let i = 0; i < n; i++) {
+                    const y = y0 + i * bh;
+                    c.fillStyle = colors[i];
+                    c.fillRect(0, y, w, bh + 1);
+                    if (i < n - 1) {
+                        c.fillStyle = colors[i + 1];
+                        const top = y + bh - seam;
+                        for (let dy = 0; dy < seam; dy++) {
+                            const th = (dy / seam) * 16;
                             const row = BAYER_4[dy & 3];
-                            for (let x = 0; x < w; x++) {
-                                if (row[x & 3] < thresh) ctx.fillRect(x, seamTop + dy, 1, 1);
-                            }
-                        }
-                    }
-                }
-                // 6-band Bayer 4x4 ordered dither jewel-toned lake
-                const waterH = h - waterTopY;
-                const wBandH = Math.ceil(waterH / p.water.length);
-                for (let i = 0; i < p.water.length; i++) {
-                    const y = waterTopY + i * wBandH;
-                    ctx.fillStyle = p.water[i];
-                    ctx.fillRect(0, y, w, wBandH + 1);
-                    if (i < p.water.length - 1) {
-                        ctx.fillStyle = p.water[i + 1];
-                        const seamTop = y + wBandH - 6;
-                        for (let dy = 0; dy < 6; dy++) {
-                            const thresh = (dy / 6) * 16;
-                            const row = BAYER_4[dy & 3];
-                            for (let x = 0; x < w; x++) {
-                                if (row[x & 3] < thresh) ctx.fillRect(x, seamTop + dy, 1, 1);
-                            }
+                            for (let x = 0; x < w; x++) if (row[x & 3] < th) c.fillRect(x, top + dy, 1, 1);
                         }
                     }
                 }
             },
 
-            rebuildBackdropCache() {
-                const key = `${this.sceneKey}_${this.w}x${this.h}`;
-                if (this.backdropCache && this.backdropCacheKey === key) return;
-                this.backdropCacheKey = key;
-                try {
-                    const off = document.createElement('canvas');
-                    off.width = this.w;
-                    off.height = this.h;
-                    const octx = off.getContext('2d');
-                    if (octx && typeof octx.fillRect === 'function') {
-                        octx.imageSmoothingEnabled = false;
-                        this.renderBackdropBands(octx, this.w, this.h, this.getPalette());
-                        this.backdropCache = off;
-                        return;
-                    }
-                } catch (e) {}
-                this.backdropCache = null;
+            getPal(si) {
+                if (this.palCache[si]) return this.palCache[si];
+                const st = JOURNEY_STOPS[si];
+                const sea = SEASON_DEFS[st.season];
+                const sp = SKY_PRESETS[st.sky];
+                const haze = sp.sky[6];
+                const pal = {
+                    st, sea, sky: sp.sky, cloud: sp.cloud, sun: sp.sun, haze,
+                    farMtn: kwMix(kwMix(sea.hill, '#6f86c4', 0.5), haze, 0.55),
+                    farMtn2: kwMix(kwMix(sea.hill, '#5a7bb0', 0.35), haze, 0.42),
+                    midHill: kwMix(sea.hill, haze, 0.30),
+                    midHill2: kwMix(sea.hill, '#16322b', 0.10),
+                    nearHill: kwMix(sea.hill, '#12281f', 0.22),
+                    snowLit: '#ffffff',
+                    snowShd: kwMix('#9fb8e0', haze, 0.25),
+                    ink: st.lit ? '#120d24' : '#1f2638',
+                    bld: [kwMix('#9a94b4', haze, 0.45), kwMix('#b0a4a8', haze, 0.45), kwMix('#86a0b8', haze, 0.45), kwMix('#a8b3b0', haze, 0.45)],
+                    torii: '#e8412f', toriiShd: '#a82a24', gold: '#f7c948', wood: '#6b4a36', woodDk: '#4a3126', roof: '#3d4352', roofHi: '#5c6579',
+                    glow: '#ffe08a',
+                    lit: st.lit
+                };
+                this.palCache[si] = pal;
+                return pal;
+            },
+
+            buildBg(si) {
+                const key = si + '_' + this.w + 'x' + this.h;
+                if (this.bgCache[key]) return this.bgCache[key];
+                const off = document.createElement('canvas');
+                off.width = this.w; off.height = this.h;
+                const c = off.getContext('2d');
+                const pal = this.getPal(si), st = pal.st, L = this.lay;
+                this.bands(c, 0, L.horizon + 2, pal.sky, 9);
+                if (st.ground === 'water') {
+                    this.bands(c, L.horizon, L.nearBase + 6, st.water, 6);
+                    this.bands(c, L.nearBase + 6, this.h, [pal.sea.grass[0], pal.sea.grass[1]], 4);
+                } else {
+                    this.bands(c, L.horizon, this.h, st.field, 8);
+                }
+                this.bgCache[key] = off;
+                return off;
             },
 
             seedEntities() {
-                this.clouds = Array.from({ length: 8 }, (_, i) => ({
-                    rx: (i / 8) * 1.18 - 0.08 + Math.random() * 0.05,
-                    ry: 0.09 + (i % 3) * 0.085 + Math.random() * 0.025,
-                    cw: 54 + (i % 3) * 28,
-                    ch: 15 + (i % 3) * 6,
-                    spd: 0.00009 + (i % 2) * 0.00005,
-                    layer: i % 2
+                this.clouds = Array.from({ length: 7 }, (_, i) => ({
+                    rx: i / 7 + Math.random() * 0.06,
+                    ry: 0.07 + (i % 3) * 0.075 + Math.random() * 0.02,
+                    cw: 64 + (i % 3) * 30,
+                    ch: 16 + (i % 3) * 6,
+                    spd: 0.0035 + (i % 2) * 0.002
                 }));
-                this.cirrus = Array.from({ length: 5 }, (_, i) => ({
-                    rx: i * 0.22 + Math.random() * 0.08,
-                    ry: 0.06 + (i % 3) * 0.05,
-                    len: 52 + (i % 2) * 26,
-                    spd: 0.000055
+                this.stars = Array.from({ length: 90 }, () => ({ rx: Math.random(), ry: Math.random() * 0.44, phase: Math.random() * 6.28, sz: Math.random() < 0.15 ? 2 : 1 }));
+                this.particles = Array.from({ length: 56 }, (_, i) => ({
+                    rx: Math.random(), ry: Math.random(), near: i % 3 === 0,
+                    vx: -0.015 - Math.random() * 0.03, vy: 0.03 + Math.random() * 0.045, phase: Math.random() * 6.28
                 }));
-                this.stars = Array.from({ length: 120 }, () => ({
-                    rx: Math.random(),
-                    ry: Math.random() * 0.56,
-                    phase: Math.random() * Math.PI * 2,
-                    sz: Math.random() < 0.14 ? 3 : (Math.random() < 0.44 ? 2 : 1)
-                }));
-                // Diagonal Milky Way dust cluster for Matsuri festival night
-                this.milkyWay = Array.from({ length: 90 }, () => {
-                    const t = Math.random();
-                    return {
-                        rx: 0.08 + t * 0.84 + (Math.random() - 0.5) * 0.12,
-                        ry: 0.02 + (1 - t) * 0.46 + (Math.random() - 0.5) * 0.1,
-                        phase: Math.random() * 6.28
-                    };
-                });
-                // 2-depth falling sakura petals / snow crystals
-                this.particles = Array.from({ length: 44 }, (_, i) => ({
-                    rx: Math.random(),
-                    ry: Math.random(),
-                    near: i % 3 === 0,
-                    vx: i % 3 === 0 ? (-0.00048 - Math.random() * 0.0003) : (-0.00022 - Math.random() * 0.00018),
-                    vy: i % 3 === 0 ? (0.00072 + Math.random() * 0.00042) : (0.00038 + Math.random() * 0.00025),
-                    phase: Math.random() * Math.PI * 2
-                }));
-                // V-formation birds/cranes across distant sky
-                this.birds = Array.from({ length: 6 }, (_, i) => ({
-                    rx: 0.14 + i * 0.028,
-                    ry: 0.18 + Math.abs(i - 2.5) * 0.018,
-                    spd: 0.00042 + (i % 2) * 0.00004,
-                    phase: i * 0.55
-                }));
-                this.fireflies = Array.from({ length: 24 }, () => ({
-                    rx: 0.04 + Math.random() * 0.92,
-                    ry: 0.58 + Math.random() * 0.34,
-                    phase: Math.random() * Math.PI * 2
-                }));
+                this.birds = Array.from({ length: 5 }, (_, i) => ({ rx: 0.15 + i * 0.035, ry: 0.16 + Math.abs(i - 2) * 0.02, spd: 0.012 + (i % 2) * 0.002, phase: i * 0.6 }));
+                this.fireflies = Array.from({ length: 22 }, () => ({ rx: Math.random(), ry: 0.5 + Math.random() * 0.3, phase: Math.random() * 6.28 }));
+            },
 
-                // Restrained calm lake: exactly 4 harmonious jewel-toned Koi fish
-                const koiPalettes = [
-                    { base: '#fff5f0', spot: '#ef4444', fin: '#ffe4e6' }, // Kohaku
-                    { base: '#fde047', spot: '#f59e0b', fin: '#fef9c3' }, // Yamabuki Ogon
-                    { base: '#f8fafc', spot: '#fb923c', fin: '#e2e8f0' }, // Sanke
-                    { base: '#bae6fd', spot: '#0284c7', fin: '#e0f2fe' }  // Asagi
-                ];
-                this.koiFish = Array.from({ length: 4 }, (_, i) => ({
-                    rx: 0.24 + i * 0.17,
-                    ry: 0.77 + (i % 2) * 0.085,
-                    dir: i % 2 === 0 ? 1 : -1,
-                    spd: 0.00022 + Math.random() * 0.00014,
-                    phase: i * 1.55,
-                    dartBoost: 0,
-                    pal: koiPalettes[i % koiPalettes.length]
-                }));
-
-                // Floating river tōrō lanterns drifting gently on mid-lake
-                this.floatingLanterns = [
-                    { rx: 0.36, ry: 0.73, phase: 0.4, spd: 0.00006 },
-                    { rx: 0.62, ry: 0.76, phase: 2.3, spd: 0.00005 }
-                ];
-
-                // Foreground corner lotus lily pads (keep center lake crystal open!)
-                this.lilyPads = [
-                    { rx: 0.09, ry: 0.90, rxLen: 10, ryLen: 4, bud: true,  col: '#ff85a1' },
-                    { rx: 0.15, ry: 0.94, rxLen: 8,  ryLen: 3, bud: false, col: '#ffe4ee' },
-                    { rx: 0.19, ry: 0.87, rxLen: 7,  ryLen: 3, bud: true,  col: '#fff5f7' },
-                    { rx: 0.85, ry: 0.93, rxLen: 10, ryLen: 4, bud: true,  col: '#fb7185' },
-                    { rx: 0.91, ry: 0.89, rxLen: 8,  ryLen: 3, bud: false, col: '#fda4af' },
-                    { rx: 0.81, ry: 0.86, rxLen: 7,  ryLen: 3, bud: true,  col: '#fff1f2' }
-                ];
-
-                this.boat = { rx: 0.46, ry: 0.735, dir: 1, spd: 0.000095 };
-                this.jumpingFish = [];
-                this.waterRipples = [];
-                this.waterSplashes = [];
-                this.steamPuffs = [];
-                this.pantSparks = [];
+            stopIndexOf(key) {
+                const i = JOURNEY_STOPS.findIndex(s => s.key === key);
+                return i < 0 ? 0 : i;
             },
 
             setScene(key) {
-                this.sceneKey = WORLD_SCENES.some(s => s.key === key) ? key : 'sakura';
-                localStorage.setItem('kanapop_world_scene', this.sceneKey);
-                const cfg = WORLD_SCENES.find(s => s.key === this.sceneKey) || WORLD_SCENES[0];
+                const idx = this.stopIndexOf(key);
+                const total = JOURNEY_STOPS.length * JOURNEY_STOP_SEC;
+                // Soft jump: freeze the current frame and dissolve it away over the new stop
+                if (this.hasDrawn && this.sctx && this.canvas) {
+                    this.sctx.drawImage(this.canvas, 0, 0);
+                    this.snapAlpha = 1;
+                }
+                this.journeyT = (idx * JOURNEY_STOP_SEC + 1) % total;
+                this.stopIndex = idx;
+                this.sceneKey = JOURNEY_STOPS[idx].key;
+                try { localStorage.setItem('kanapop_world_scene', this.sceneKey); } catch (e) {}
+                this.refreshLabel();
+            },
+
+            refreshLabel() {
+                const st = JOURNEY_STOPS[this.stopIndex];
                 const btn = document.getElementById('btn-world-scene');
-                if (btn) btn.textContent = `Cảnh: ${cfg.label}`;
-                this.rebuildBackdropCache();
+                if (btn && st) btn.textContent = `Chặng ${this.stopIndex + 1}/7: ${st.name} · ${st.seasonVi}`;
             },
 
             onKeyHit() {
                 this.trainBoost = Math.min(4.2, this.trainBoost + 0.65);
                 this.windBoost = Math.min(2.0, this.windBoost + 0.36);
-                if (this.pantSparks.length < 18) {
-                    const bridgeY = Math.floor(this.h * 0.65);
-                    const px = this.trainX + 68;
-                    const py = bridgeY - 15;
+                if (this.pantSparks.length < 18 && this.lay) {
+                    const g = this.trainGeom();
                     for (let i = 0; i < 3; i++) {
-                        this.pantSparks.push({
-                            x: px, y: py,
-                            vx: (Math.random() - 0.6) * 1.5,
-                            vy: -0.7 - Math.random() * 0.8,
-                            life: 1.0
-                        });
+                        this.pantSparks.push({ x: g.x0 + 2 * (g.carW + g.gap) + 30, y: g.y - 12, vx: (Math.random() - 0.6) * 1.4, vy: -0.7 - Math.random() * 0.8, life: 1 });
                     }
                 }
-                if (this.koiFish.length) {
-                    const idx = Math.floor(Math.random() * this.koiFish.length);
-                    this.koiFish[idx].dartBoost = Math.min(2.0, this.koiFish[idx].dartBoost + 0.75);
-                }
             },
-
             onWordComplete(wordText, streak = 1) {
-                this.trainBoost = Math.min(4.8, this.trainBoost + 1.45);
+                this.trainBoost = Math.min(5.0, this.trainBoost + 1.4);
                 this.spawnFirework(null, null, streak >= 5 ? 24 : 18);
                 this.spawnSpiritLantern(wordText || '花');
-                this.spawnJumpingFish(1);
             },
-
             onCombo(streak = 5) {
-                this.trainBoost = 5.4;
+                this.trainBoost = 5.6;
                 this.windBoost = 2.2;
                 const w = this.w, h = this.h;
                 this.spawnFirework(w * 0.28, h * 0.22, 24);
-                setTimeout(() => this.spawnFirework(w * 0.50, h * 0.16, 28), 150);
+                setTimeout(() => this.spawnFirework(w * 0.5, h * 0.16, 28), 150);
                 setTimeout(() => this.spawnFirework(w * 0.74, h * 0.23, 24), 300);
-                this.shootingStars.push({ x: w * 0.12, y: 18, vx: 4.5, vy: 1.9, life: 1.0 });
-                this.spawnJumpingFish(2);
+                this.shootingStars.push({ x: w * 0.12, y: 18, vx: 4.5, vy: 1.9, life: 1 });
             },
-
-            spawnWaterSplash(x, y, strength = 1) {
-                if (this.waterRipples.length < 14) {
-                    this.waterRipples.push({ x, y, r: 3, maxR: 26 * strength, alpha: 0.78 });
-                    this.waterRipples.push({ x, y, r: 1, maxR: 15 * strength, alpha: 0.58 });
-                }
-                const count = Math.round(6 * strength);
-                for (let i = 0; i < count; i++) {
-                    if (this.waterSplashes.length >= 34) break;
-                    const ang = -Math.PI * (0.18 + Math.random() * 0.64);
-                    const spd = (1.0 + Math.random() * 1.55) * strength;
-                    this.waterSplashes.push({
-                        x: x + (Math.random() - 0.5) * 5,
-                        y: y - 1,
-                        vx: Math.cos(ang) * spd,
-                        vy: Math.sin(ang) * spd - 0.4,
-                        life: 1.0
-                    });
-                }
-            },
-
-            spawnJumpingFish(count = 1) {
-                const waterTopY = Math.floor(this.h * 0.66);
-                const waterH = this.h - waterTopY;
-                for (let i = 0; i < count; i++) {
-                    if (this.jumpingFish.length >= 2) break;
-                    const startX = this.w * (0.30 + Math.random() * 0.40);
-                    const waterY = waterTopY + waterH * (0.38 + Math.random() * 0.34);
-                    const dir = Math.random() < 0.5 ? 1 : -1;
-                    this.jumpingFish.push({
-                        x: startX, y: waterY, waterY,
-                        vx: dir * (1.05 + Math.random() * 0.5),
-                        vy: -(2.6 + Math.random() * 0.75),
-                        color: i % 2 === 0 ? '#fff5f0' : '#fde047',
-                        spot: i % 2 === 0 ? '#ef4444' : '#f97316'
-                    });
-                    this.spawnWaterSplash(startX, waterY, 0.9);
-                }
-            },
-
             spawnFirework(tx = null, ty = null, count = 20) {
                 if (this.fireworks.length > 130) return;
                 const pal = window.__currentThemeParticleColors || ['#ff5c8a', '#fbbf24', '#38bdf8', '#fde047'];
-                const cx = tx !== null ? tx : (this.w * (0.20 + Math.random() * 0.60));
-                const cy = ty !== null ? ty : (this.h * (0.12 + Math.random() * 0.24));
+                const cx = tx !== null ? tx : (this.w * (0.2 + Math.random() * 0.6));
+                const cy = ty !== null ? ty : (this.h * (0.1 + Math.random() * 0.22));
                 const c1 = pal[Math.floor(Math.random() * pal.length)];
                 for (let i = 0; i < count; i++) {
-                    const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
-                    const spd = 1.0 + Math.random() * 0.9;
-                    this.fireworks.push({
-                        x: cx, y: cy, px: cx, py: cy,
-                        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-                        life: 1.0, color: i % 4 === 0 ? '#fff9d6' : c1
-                    });
+                    const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
+                    const s = 1.0 + Math.random() * 0.9;
+                    this.fireworks.push({ x: cx, y: cy, px: cx, py: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, color: i % 4 === 0 ? '#fff9d6' : c1 });
                 }
                 const inner = Math.max(8, Math.floor(count * 0.45));
                 for (let i = 0; i < inner; i++) {
-                    const ang = (Math.PI * 2 * i) / inner + 0.18;
-                    const spd = 0.52 + Math.random() * 0.28;
-                    this.fireworks.push({
-                        x: cx, y: cy, px: cx, py: cy,
-                        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-                        life: 0.9, color: '#fef08a'
-                    });
+                    const a = (Math.PI * 2 * i) / inner + 0.18;
+                    const s = 0.5 + Math.random() * 0.3;
+                    this.fireworks.push({ x: cx, y: cy, px: cx, py: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.9, color: '#fef08a' });
                 }
             },
-
             spawnSpiritLantern(text) {
                 if (this.spiritLanterns.length >= 7) this.spiritLanterns.shift();
-                this.spiritLanterns.push({
-                    x: this.w * (0.22 + Math.random() * 0.56),
-                    y: this.h * 0.68,
-                    vy: -0.46 - Math.random() * 0.2,
-                    phase: Math.random() * 6.28,
-                    life: 1.0,
-                    text: String(text || '').slice(0, 6)
-                });
+                this.spiritLanterns.push({ x: this.w * (0.2 + Math.random() * 0.6), y: this.h * 0.66, vy: -0.5 - Math.random() * 0.2, phase: Math.random() * 6.28, life: 1, text: String(text || '').slice(0, 6) });
             },
 
             update() {
-                this.t += 0.038;
-                this.smoothMX += (this.mouseNX - this.smoothMX) * 0.055;
-                this.smoothMY += (this.mouseNY - this.smoothMY) * 0.055;
-                this.trainBoost *= 0.96;
-                this.windBoost *= 0.95;
+                const now = Date.now();
+                let dt = (now - (this.lastNow || now)) / 1000;
+                this.lastNow = now;
+                if (!(dt > 0) || dt > 0.25) dt = 1 / 60;
+                const k = dt * 60;
+                this.t += dt * 2.28;
+                this.journeyT += dt * this.journeySpeed;
+                const total = JOURNEY_STOPS.length * JOURNEY_STOP_SEC;
+                if (this.journeyT >= total) this.journeyT -= total;
+                this.smoothMX += (this.mouseNX - this.smoothMX) * Math.min(1, 0.055 * k);
+                this.smoothMY += (this.mouseNY - this.smoothMY) * Math.min(1, 0.055 * k);
+                this.trainBoost *= Math.pow(0.96, k);
+                this.windBoost *= Math.pow(0.95, k);
+                this.camX += (44 + this.trainBoost * 15) * dt;
 
-                const rightBaseY = Math.floor(this.h * 0.72);
+                const idx = Math.floor(this.journeyT / JOURNEY_STOP_SEC);
+                if (idx !== this.stopIndex) {
+                    this.stopIndex = idx;
+                    this.sceneKey = JOURNEY_STOPS[idx].key;
+                    try { localStorage.setItem('kanapop_world_scene', this.sceneKey); } catch (e) {}
+                    this.refreshLabel();
+                }
 
-                this.clouds.forEach(c => {
-                    c.rx += c.spd + this.windBoost * 0.00012;
-                    if (c.rx > 1.24) c.rx = -0.22;
+                this.clouds.forEach(c => { c.rx += (c.spd + this.windBoost * 0.002) * dt; if (c.rx > 1.25) c.rx = -0.25; });
+                this.particles.forEach(p => {
+                    p.rx += (p.vx - this.windBoost * 0.01 + Math.sin(this.t + p.phase) * 0.006) * dt * (p.near ? 1.7 : 1);
+                    p.ry += p.vy * dt * (p.near ? 1.6 : 1);
+                    if (p.rx < -0.04) p.rx = 1.03;
+                    if (p.ry > 1.02) { p.ry = -0.03; p.rx = Math.random(); }
                 });
-                this.cirrus.forEach(c => {
-                    c.rx += c.spd + this.windBoost * 0.00005;
-                    if (c.rx > 1.18) c.rx = -0.16;
-                });
-
-                const baseTrainSpd = this.sceneKey === 'retro' ? 1.3 : (this.sceneKey === 'sakura' ? 1.08 : 0.88);
-                this.trainX += baseTrainSpd + this.trainBoost;
-                if (this.trainX > this.w + 220) this.trainX = -220;
-
-                this.particles.forEach(pt => {
-                    pt.rx += pt.vx - this.windBoost * (pt.near ? 0.00055 : 0.00025);
-                    pt.ry += pt.vy * (this.sceneKey === 'snow' ? 1.08 : 0.88);
-                    if (pt.rx < -0.04) pt.rx = 1.03;
-                    if (pt.ry > 1.02) { pt.ry = -0.03; pt.rx = Math.random(); }
-                });
-
-                this.birds.forEach(b => {
-                    b.rx += b.spd;
-                    if (b.rx > 1.12) b.rx = -0.08;
-                });
-
-                this.koiFish.forEach(k => {
-                    k.dartBoost *= 0.96;
-                    k.rx += k.dir * (k.spd + k.dartBoost * 0.0005);
-                    k.ry += Math.sin(this.t * 1.15 + k.phase) * 0.00008;
-                    if (k.dir > 0 && k.rx > 0.86) k.dir = -1;
-                    if (k.dir < 0 && k.rx < 0.14) k.dir = 1;
-                    k.ry = Math.max(0.72, Math.min(0.92, k.ry));
-                });
-
-                this.floatingLanterns.forEach(fl => {
-                    fl.rx += fl.spd;
-                    if (fl.rx > 0.72) fl.rx = 0.28;
-                });
-
-                this.fishJumpCooldown -= 1;
-                if (this.fishJumpCooldown <= 0) {
-                    this.spawnJumpingFish(1);
-                    this.fishJumpCooldown = 360 + Math.floor(Math.random() * 240);
-                }
-
-                for (let i = this.jumpingFish.length - 1; i >= 0; i--) {
-                    const f = this.jumpingFish[i];
-                    f.x += f.vx; f.y += f.vy; f.vy += 0.1;
-                    if (f.vy > 0 && f.y >= f.waterY) {
-                        this.spawnWaterSplash(f.x, f.waterY, 1.1);
-                        this.jumpingFish.splice(i, 1);
-                    }
-                }
-
-                for (let i = this.waterRipples.length - 1; i >= 0; i--) {
-                    const rp = this.waterRipples[i];
-                    rp.r += 0.3 + (rp.maxR - rp.r) * 0.036;
-                    rp.alpha *= 0.958;
-                    if (rp.alpha < 0.05 || rp.r >= rp.maxR) this.waterRipples.splice(i, 1);
-                }
-                for (let i = this.waterSplashes.length - 1; i >= 0; i--) {
-                    const sp = this.waterSplashes[i];
-                    sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.12;
-                    sp.life -= 0.035;
-                    if (sp.life <= 0) this.waterSplashes.splice(i, 1);
-                }
-
-                if (this.boat) {
-                    this.boat.rx += this.boat.dir * this.boat.spd;
-                    if (this.boat.rx > 0.68) this.boat.dir = -1;
-                    if (this.boat.rx < 0.30) this.boat.dir = 1;
-                }
-
-                // Onsen bath steam puffs on right headland in Snow scene
-                if (this.sceneKey === 'snow' && Math.random() < 0.22 && this.steamPuffs.length < 28) {
-                    this.steamPuffs.push({
-                        x: this.w * 0.78 + (Math.random() - 0.5) * 26,
-                        y: rightBaseY - 4,
-                        vy: -0.32 - Math.random() * 0.2,
-                        r: 4 + Math.random() * 3,
-                        life: 1.0
-                    });
-                }
-                for (let i = this.steamPuffs.length - 1; i >= 0; i--) {
-                    const s = this.steamPuffs[i];
-                    s.y += s.vy; s.x += Math.sin(this.t + i) * 0.22; s.r += 0.09; s.life -= 0.011;
-                    if (s.life <= 0) this.steamPuffs.splice(i, 1);
-                }
-
+                this.birds.forEach(b => { b.rx += b.spd * dt; if (b.rx > 1.12) b.rx = -0.1; });
                 for (let i = this.pantSparks.length - 1; i >= 0; i--) {
-                    const sp = this.pantSparks[i];
-                    sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.05; sp.life -= 0.075;
-                    if (sp.life <= 0) this.pantSparks.splice(i, 1);
+                    const s = this.pantSparks[i];
+                    s.x += s.vx; s.y += s.vy; s.vy += 0.05; s.life -= 0.075 * k;
+                    if (s.life <= 0) this.pantSparks.splice(i, 1);
                 }
-
-                if (this.sceneKey === 'matsuri' && Math.random() < 0.012) {
-                    this.spawnFirework(null, null, 20);
-                }
-                if ((this.sceneKey === 'matsuri' || this.sceneKey === 'ghibli' || this.sceneKey === 'snow') && this.shootingStars.length < 2 && Math.random() < 0.005) {
-                    this.shootingStars.push({ x: Math.random() * this.w * 0.58, y: 10 + Math.random() * 38, vx: 4.2, vy: 1.8, life: 1.0 });
+                if ((this.stopIndex === 5 || this.stopIndex === 1) && Math.random() < 0.004 * k && this.shootingStars.length < 1) {
+                    this.shootingStars.push({ x: Math.random() * this.w * 0.55, y: 8 + Math.random() * 30, vx: 4.2, vy: 1.8, life: 1 });
                 }
                 for (let i = this.shootingStars.length - 1; i >= 0; i--) {
-                    const st = this.shootingStars[i];
-                    st.x += st.vx; st.y += st.vy; st.life -= 0.022;
-                    if (st.life <= 0 || st.x > this.w + 48) this.shootingStars.splice(i, 1);
+                    const s = this.shootingStars[i];
+                    s.x += s.vx; s.y += s.vy; s.life -= 0.022 * k;
+                    if (s.life <= 0 || s.x > this.w + 40) this.shootingStars.splice(i, 1);
                 }
                 for (let i = this.fireworks.length - 1; i >= 0; i--) {
                     const f = this.fireworks[i];
-                    f.px = f.x; f.py = f.y; f.x += f.vx; f.y += f.vy; f.vy += 0.024; f.vx *= 0.968; f.life -= 0.019;
+                    f.px = f.x; f.py = f.y; f.x += f.vx; f.y += f.vy; f.vy += 0.024; f.vx *= 0.968; f.life -= 0.019 * k;
                     if (f.life <= 0) this.fireworks.splice(i, 1);
                 }
                 for (let i = this.spiritLanterns.length - 1; i >= 0; i--) {
                     const l = this.spiritLanterns[i];
-                    l.y += l.vy; l.x += Math.sin(this.t * 0.8 + l.phase) * 0.24; l.life -= 0.0055;
+                    l.y += l.vy * k; l.x += Math.sin(this.t * 0.8 + l.phase) * 0.24; l.life -= 0.0055 * k;
                     if (l.life <= 0 || l.y < -30) this.spiritLanterns.splice(i, 1);
                 }
+                if (this.snapAlpha > 0) this.snapAlpha = Math.max(0, this.snapAlpha - dt / 1.4);
             },
 
-            // ---- LUMINOUS, JOYFUL, HUE-SHIFTED 32-BIT GHIBLI/SHINKAI PALETTES ----
-            getPalette() {
-                const s = this.sceneKey;
-                if (s === 'ghibli') {
-                    return {
-                        sky: ['#2e1f6e', '#5d2d8c', '#9c3682', '#d64b67', '#f0714d', '#fa9c42', '#fdc654', '#ffe58f', '#fff6cc'],
-                        sunCore: '#fffce0', sunMid: '#ffe169', sunRim: '#ff9e44',
-                        cloudHi: '#fff4cf', cloudMid: '#ffd08f', cloudLow: '#f08670', cloudShd: '#9e4770',
-                        alpsFar: '#8c4c8c', fujiLit: '#8d4887', fujiMid: '#643273', fujiShd: '#402157',
-                        snowLit: '#ffe7b3', snowShd: '#e0899f', mist: '#ffbe82',
-                        ridge1: '#4d2b63', ridge2: '#331d4a', pineLit: '#5e3c6b', pineDk: '#241436',
-                        viaduct: '#47284f', viaductHi: '#8a4a6e', viaductShd: '#281533',
-                        train: '#6ee7b7', trainStripe: '#fde047',
-                        water: ['#f2995c', '#d16466', '#9e3e75', '#682c70', '#3d1d54', '#221038'],
-                        shimmer: '#ffe58f',
-                        cliffLit: '#613c54', cliffMid: '#40243d', cliffDk: '#241326', grass: '#9a5b32', grassHi: '#d48d44',
-                        torii: '#ff4d4d', toriiShd: '#b81d38', gold: '#fbbf24', wood: '#5c2d2e', roof: '#2c193b',
-                        leaf0: '#4c1438', leaf1: '#8f1d4a', leaf2: '#d9486b', leaf3: '#fb8278', leaf4: '#ffe0a3',
-                        fgDark: '#1b0d29', fgMid: '#361a42', azalea: '#ff5c8a', azaleaHi: '#ffd166',
-                        waterfall: '#ffdcb8', wfFoam: '#ffffff',
-                        night: true
-                    };
+            // ---- timeline: returns the main stop + (during blend) the next stop ----
+            getState() {
+                const n = JOURNEY_STOPS.length;
+                const i = Math.min(n - 1, Math.floor(this.journeyT / JOURNEY_STOP_SEC));
+                const u = this.journeyT - i * JOURNEY_STOP_SEC;
+                const bs = JOURNEY_STOP_SEC - JOURNEY_BLEND_SEC;
+                let blend = 0;
+                if (u > bs) {
+                    const x = (u - bs) / JOURNEY_BLEND_SEC;
+                    blend = x * x * (3 - 2 * x);
                 }
-                if (s === 'matsuri') {
-                    return {
-                        sky: ['#050b24', '#0b1640', '#13245c', '#1e3278', '#2e3e94', '#4b409c', '#734599', '#9c4e8a', '#c96584'],
-                        sunCore: '#fffce0', sunMid: '#fef08a', sunRim: '#6366f1',
-                        cloudHi: '#7482d6', cloudMid: '#4a55a6', cloudLow: '#2d3575', cloudShd: '#1b204d',
-                        alpsFar: '#313d82', fujiLit: '#3a4a94', fujiMid: '#24306e', fujiShd: '#141c47',
-                        snowLit: '#e0f2fe', snowShd: '#7dd3fc', mist: '#6366b0',
-                        ridge1: '#1d275c', ridge2: '#131b42', pineLit: '#2b3e70', pineDk: '#0d1430',
-                        viaduct: '#1f2b59', viaductHi: '#4a5e9c', viaductShd: '#101836',
-                        train: '#f8fafc', trainStripe: '#ff5c8a',
-                        water: ['#3c4287', '#26306e', '#1a2459', '#121942', '#0c1230', '#070b21'],
-                        shimmer: '#fef08a',
-                        cliffLit: '#2e3559', cliffMid: '#1d2340', cliffDk: '#101429', grass: '#225954', grassHi: '#34d399',
-                        torii: '#ff3d47', toriiShd: '#a61425', gold: '#fcd34d', wood: '#2d2445', roof: '#151a38',
-                        leaf0: '#2d1247', leaf1: '#682173', leaf2: '#b83c91', leaf3: '#f472b6', leaf4: '#ffe0f0',
-                        fgDark: '#070b1d', fgMid: '#171f42', azalea: '#ff4d8d', azaleaHi: '#fde047',
-                        waterfall: '#7dd3fc', wfFoam: '#ffffff',
-                        night: true
-                    };
-                }
-                if (s === 'snow') {
-                    return {
-                        sky: ['#2e78c7', '#4e9be0', '#78bbf0', '#a6d6fa', '#d1ebff', '#eef6ff', '#fff0ec', '#ffe0cc', '#fff6dc'],
-                        sunCore: '#ffffff', sunMid: '#fff4bd', sunRim: '#ffd4a3',
-                        cloudHi: '#ffffff', cloudMid: '#f0f8ff', cloudLow: '#cde5fa', cloudShd: '#9dc2e6',
-                        alpsFar: '#94bbe3', fujiLit: '#6aa1db', fujiMid: '#487ec2', fujiShd: '#2f5c99',
-                        snowLit: '#ffffff', snowShd: '#a8cef0', mist: '#f0f7ff',
-                        ridge1: '#437994', ridge2: '#2d5c73', pineLit: '#4b9e96', pineDk: '#1e424d',
-                        viaduct: '#476585', viaductHi: '#8fb0d4', viaductShd: '#2b4059',
-                        train: '#ffffff', trainStripe: '#f43f5e',
-                        water: ['#99d0f5', '#68aee3', '#4189c9', '#2b67a8', '#1d4c85', '#133663'],
-                        shimmer: '#fff8db',
-                        cliffLit: '#6f8ea6', cliffMid: '#4d6a82', cliffDk: '#30475c', grass: '#e6f2fa', grassHi: '#ffffff',
-                        torii: '#ef4444', toriiShd: '#a61428', gold: '#fbbf24', wood: '#4a5568', roof: '#f1f5f9',
-                        leaf0: '#1f4e5f', leaf1: '#35788a', leaf2: '#63a3b5', leaf3: '#cfe6f2', leaf4: '#ffffff',
-                        fgDark: '#1b3147', fgMid: '#31506e', azalea: '#fb7185', azaleaHi: '#fff1f2',
-                        waterfall: '#e0f2fe', wfFoam: '#ffffff',
-                        night: false
-                    };
-                }
-                if (s === 'retro') {
-                    return {
-                        sky: ['#1cb5e0', '#3ecff5', '#7be3ff', '#b8f2ff', '#ffd6f2', '#ffb3de', '#ffc4c4', '#ffe0b3', '#fff5cc'],
-                        sunCore: '#fffad1', sunMid: '#ffe052', sunRim: '#ff85b3',
-                        cloudHi: '#ffffff', cloudMid: '#fff0f8', cloudLow: '#ffcce8', cloudShd: '#e699cc',
-                        alpsFar: '#8a94e6', fujiLit: '#869be8', fujiMid: '#6476cc', fujiShd: '#46529c',
-                        snowLit: '#fff0f8', snowShd: '#f9a8d4', mist: '#ffd6ee',
-                        ridge1: '#5963bf', ridge2: '#3f4799', pineLit: '#6875d4', pineDk: '#2d3373',
-                        viaduct: '#453d7d', viaductHi: '#8577cc', viaductShd: '#282254',
-                        train: '#38bdf8', trainStripe: '#fef08a',
-                        water: ['#9ed4ff', '#6cb2f5', '#4c8ce3', '#3b66c4', '#2e449c', '#1e2c70'],
-                        shimmer: '#fff4a3',
-                        cliffLit: '#544e8c', cliffMid: '#383363', cliffDk: '#201c40', grass: '#3b82f6', grassHi: '#7dd3fc',
-                        torii: '#ff4d6d', toriiShd: '#b91c45', gold: '#fde047', wood: '#3b3263', roof: '#26204f',
-                        leaf0: '#4a1b66', leaf1: '#862b9c', leaf2: '#cf51ba', leaf3: '#ff8ad4', leaf4: '#ffe8f7',
-                        fgDark: '#1b163b', fgMid: '#342c66', azalea: '#ff5ca8', azaleaHi: '#7dd3fc',
-                        waterfall: '#bae6fd', wfFoam: '#ffffff',
-                        night: false
-                    };
-                }
-                // Default: Sakura Bình minh (Luminous Azure → Aqua → Apricot-Sakura Joyful Dawn!)
-                return {
-                    sky: ['#268fd9', '#49ade8', '#78caf5', '#a8e1fc', '#d4f2ff', '#fff0f5', '#ffd6e2', '#ffe3c9', '#fff6d6'],
-                    sunCore: '#fffef2', sunMid: '#ffe994', sunRim: '#ffc2d4',
-                    cloudHi: '#ffffff', cloudMid: '#f2f9ff', cloudLow: '#c9e3fa', cloudShd: '#9bbde0',
-                    alpsFar: '#86a9d9', fujiLit: '#6d94db', fujiMid: '#4c71ba', fujiShd: '#335291',
-                    snowLit: '#ffffff', snowShd: '#b8d4f5', mist: '#ffe8f0',
-                    ridge1: '#2e8a7e', ridge2: '#1f6b64', pineLit: '#38a883', pineDk: '#144d4a',
-                    viaduct: '#4b6587', viaductHi: '#88a4c4', viaductShd: '#2f435c',
-                    train: '#ffffff', trainStripe: '#0ea5e9',
-                    water: ['#72ccf2', '#44aedf', '#268cc9', '#1c6ea8', '#155285', '#0e3a63'],
-                    shimmer: '#fff8cf',
-                    cliffLit: '#5b7a78', cliffMid: '#3c575c', cliffDk: '#243740', grass: '#34a853', grassHi: '#86efac',
-                    torii: '#ef4444', toriiShd: '#b91c1c', gold: '#fbbf24', wood: '#5c3a31', roof: '#25334f',
-                    leaf0: '#9f1239', leaf1: '#e11d48', leaf2: '#fb7185', leaf3: '#fda4af', leaf4: '#fff1f2',
-                    fgDark: '#1c243b', fgMid: '#313d5c', azalea: '#f43f5e', azaleaHi: '#fecdd3',
-                    waterfall: '#bae6fd', wfFoam: '#ffffff',
-                    night: false
-                };
+                return { i, u, next: (i + 1) % n, uNext: u - JOURNEY_STOP_SEC, blend };
             },
 
-            drawCloud32(ctx, cx, cy, cw, ch, p) {
-                const x = Math.round(cx), y = Math.round(cy);
-                const puffs = [
-                    { dx: -0.36, dy:  0.16, rx: 0.22, ry: 0.54 },
-                    { dx: -0.14, dy: -0.24, rx: 0.26, ry: 0.80 },
-                    { dx:  0.12, dy: -0.14, rx: 0.28, ry: 0.76 },
-                    { dx:  0.34, dy:  0.12, rx: 0.22, ry: 0.58 },
-                    { dx:  0.02, dy:  0.22, rx: 0.42, ry: 0.40 }
-                ];
-                puffs.forEach(f => this.pxEllipse(ctx, x + f.dx * cw, y + f.dy * ch + 4, f.rx * cw, f.ry * ch, p.cloudShd));
-                puffs.forEach(f => this.pxEllipse(ctx, x + f.dx * cw, y + f.dy * ch + 2, f.rx * cw * 0.96, f.ry * ch * 0.94, p.cloudLow));
-                puffs.forEach(f => this.pxEllipse(ctx, x + f.dx * cw - 1, y + f.dy * ch, f.rx * cw * 0.92, f.ry * ch * 0.85, p.cloudMid));
-                puffs.forEach(f => this.pxEllipse(ctx, x + f.dx * cw - 2, y + f.dy * ch - 3, f.rx * cw * 0.65, f.ry * ch * 0.48, p.cloudHi));
+            cells(camOff, cellW, fn) {
+                const first = Math.floor(camOff / cellW) - 1;
+                const last = Math.floor((camOff + this.w) / cellW) + 1;
+                for (let i = first; i <= last; i++) fn(i, Math.round(i * cellW - camOff));
             },
 
-            // Distant snow-peaked Japanese Alps flanking Fuji at Z1
-            drawDistantAlps32(ctx, w, baseY, pxFar, p) {
-                const peaks = [
-                    { x: 0.08, pw: 110, ph: 68 },
-                    { x: 0.22, pw: 95,  ph: 52 },
-                    { x: 0.78, pw: 105, ph: 58 },
-                    { x: 0.92, pw: 120, ph: 72 }
-                ];
-                peaks.forEach(pk => {
-                    const cx = Math.round(pk.x * w + pxFar * 0.7);
-                    const steps = 26;
-                    for (let i = 0; i < steps; i++) {
-                        const r = i / (steps - 1);
-                        const y = Math.round(baseY - pk.ph * (1 - r));
-                        const hRow = Math.ceil(pk.ph / steps) + 1;
-                        const hw = Math.round(pk.pw * 0.5 * r);
-                        ctx.fillStyle = p.alpsFar;
-                        ctx.fillRect(cx - hw, y, hw, hRow);
-                        ctx.fillStyle = p.fujiShd;
-                        ctx.fillRect(cx, y, Math.max(1, hw), hRow);
-                        if (r < 0.36) {
-                            ctx.fillStyle = p.snowLit;
-                            ctx.fillRect(cx - Math.round(hw * 0.9), y, Math.round(hw * 0.9), hRow);
-                            ctx.fillStyle = p.snowShd;
-                            ctx.fillRect(cx, y, Math.max(1, Math.round(hw * 0.85)), hRow);
+            // ======================= NATURE & BUILDING SPRITES =======================
+            tree(ctx, x, base, s, pal, sway = 0, forceLeaf = null) {
+                const sea = pal.sea, lf = forceLeaf || sea.leaf;
+                const rx = Math.round(x), by = Math.round(base), sx = Math.round(sway);
+                if (sea.snow && !forceLeaf) {
+                    // bare winter tree with snow-dusted branches
+                    ctx.fillStyle = sea.trunk;
+                    ctx.fillRect(rx - 1, by - Math.round(18 * s), 3, Math.round(18 * s));
+                    this.pxLine(ctx, rx, by - 12 * s, rx - 8 * s, by - 24 * s, sea.trunk, 1);
+                    this.pxLine(ctx, rx, by - 14 * s, rx + 8 * s, by - 26 * s, sea.trunk, 1);
+                    this.pxLine(ctx, rx, by - 18 * s, rx, by - 30 * s, sea.trunk, 1);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(rx - 9 * s, by - 25 * s, 4, 1);
+                    ctx.fillRect(rx + 6 * s, by - 27 * s, 4, 1);
+                    ctx.fillRect(rx - 2, by - 31 * s, 4, 1);
+                    return;
+                }
+                ctx.fillStyle = sea.trunk;
+                ctx.fillRect(rx - 1, by - Math.round(14 * s), Math.max(2, Math.round(3 * s)), Math.round(14 * s));
+                const cs = [[-8, -20, 11, 8], [8, -19, 10, 8], [0, -26, 13, 9], [-3, -31, 8, 6]];
+                cs.forEach(c => this.pxEllipse(ctx, rx + c[0] * s + sx, by + c[1] * s + 3, c[2] * s, c[3] * s, lf[0]));
+                cs.forEach(c => this.pxEllipse(ctx, rx + c[0] * s + sx, by + c[1] * s + 1, c[2] * s * 0.94, c[3] * s * 0.9, lf[1]));
+                cs.forEach(c => this.pxEllipse(ctx, rx + c[0] * s + sx, by + c[1] * s, c[2] * s * 0.84, c[3] * s * 0.8, lf[2]));
+                cs.forEach(c => this.pxEllipse(ctx, rx + c[0] * s + sx - 1, by + c[1] * s - 2, c[2] * s * 0.62, c[3] * s * 0.55, lf[3]));
+                cs.forEach(c => this.pxEllipse(ctx, rx + c[0] * s + sx - 2, by + c[1] * s - 4, c[2] * s * 0.32, c[3] * s * 0.28, lf[4]));
+            },
+
+            pine(ctx, x, base, s, pal) {
+                const sea = pal.sea, rx = Math.round(x), by = Math.round(base);
+                const PN = ['#0f4d2e', '#1a6b3f', '#2f8f55'];
+                ctx.fillStyle = sea.trunk;
+                ctx.fillRect(rx - 1, by - Math.round(6 * s), 3, Math.round(6 * s));
+                const tiers = 4;
+                for (let t = 0; t < tiers; t++) {
+                    const tw = (18 - t * 3.6) * s, th = 9 * s;
+                    const ty = by - 4 * s - t * 7 * s;
+                    for (let r = 0; r < th; r++) {
+                        const half = Math.round((tw / 2) * (r / th));
+                        ctx.fillStyle = (r % 3 === 0) ? PN[0] : PN[1];
+                        ctx.fillRect(rx - half, Math.round(ty - th + r), half * 2 + 1, 1);
+                        if (sea.snow && r < th * 0.55) {
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(rx - Math.max(0, half - 1), Math.round(ty - th + r), Math.max(1, half * 2 - 1), 1);
+                        } else {
+                            ctx.fillStyle = PN[2];
+                            ctx.fillRect(rx - half, Math.round(ty - th + r), Math.max(1, Math.round(half * 0.5)), 1);
                         }
                     }
-                });
+                }
             },
 
-            drawFuji32(ctx, cx, baseY, mw, mh, p) {
-                const steps = Math.max(46, Math.round(mh * 0.82));
+            roof(ctx, x, y, w, h, over, color, hi, snow) {
+                // hip roof: wide eave at bottom, narrowing to ridge
+                for (let r = 0; r < h; r++) {
+                    const inset = Math.round((r / h) * (w / 2 - 2));
+                    ctx.fillStyle = r === h - 1 ? hi : color;
+                    ctx.fillRect(x - over + inset, y - r, w + over * 2 - inset * 2, 1);
+                    if (snow && r > h * 0.4) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x - over + inset + 1, y - r, Math.max(1, w + over * 2 - inset * 2 - 2), 1); }
+                }
+                ctx.fillStyle = hi;
+                ctx.fillRect(x - over, y, w + over * 2, 1);
+            },
+
+            // Gassho-zukuri: steep thatched A-frame farmhouse
+            gassho(ctx, x, base, s, pal, glow = true) {
+                const rx = Math.round(x), by = Math.round(base);
+                const w = Math.round(46 * s), rh = Math.round(34 * s), wallH = Math.round(12 * s);
+                ctx.fillStyle = pal.woodDk;
+                ctx.fillRect(rx - Math.round(w * 0.38), by - wallH, Math.round(w * 0.76), wallH);
+                ctx.fillStyle = pal.wood;
+                ctx.fillRect(rx - Math.round(w * 0.38), by - wallH, Math.round(w * 0.76), 2);
+                for (let r = 0; r < rh; r++) {
+                    const half = Math.round((w / 2) * (1 - r / rh));
+                    const y = by - wallH - r;
+                    ctx.fillStyle = (r % 4 < 2) ? '#a9843f' : '#8c6a2e';
+                    ctx.fillRect(rx - half, y, half * 2 + 1, 1);
+                    if (pal.sea.snow && r < rh * 0.9 && (r + Math.round(half * 0.25)) % 6 > 0) {
+                        ctx.fillStyle = r % 5 === 0 ? '#e1ecf7' : '#ffffff';
+                        ctx.fillRect(rx - half + 1, y, Math.max(1, half * 2 - 1), 1);
+                    }
+                }
+                if (glow) {
+                    this.pxDitherCircle(ctx, rx, by - wallH - 4, Math.round(14 * s), '#ffd36b', 0.4);
+                    ctx.fillStyle = '#ffe9a6';
+                    ctx.fillRect(rx - Math.round(8 * s), by - wallH + 3, Math.round(5 * s), Math.round(5 * s));
+                    ctx.fillRect(rx + Math.round(3 * s), by - wallH + 3, Math.round(5 * s), Math.round(5 * s));
+                    ctx.fillRect(rx - 2, by - wallH - Math.round(10 * s), 4, Math.round(6 * s));
+                }
+            },
+
+            // Kyoto machiya: wooden townhouse, lattice, tiled eaves, lantern
+            machiya(ctx, x, base, s, pal) {
+                const rx = Math.round(x), by = Math.round(base);
+                const w = Math.round(34 * s), h = Math.round(26 * s);
+                ctx.fillStyle = pal.woodDk;
+                ctx.fillRect(rx, by - h, w, h);
+                ctx.fillStyle = pal.wood;
+                ctx.fillRect(rx + 2, by - h + 2, w - 4, Math.round(h * 0.4));
+                for (let sx = rx + 3; sx < rx + w - 3; sx += 4) { ctx.fillStyle = '#2b1c14'; ctx.fillRect(sx, by - Math.round(h * 0.5), 1, Math.round(h * 0.5)); }
+                ctx.fillStyle = '#d8c7a4';
+                ctx.fillRect(rx + 4, by - Math.round(h * 0.82), 8, 6);
+                ctx.fillRect(rx + w - 12, by - Math.round(h * 0.82), 8, 6);
+                if (pal.lit) {
+                    ctx.fillStyle = '#ffd36b';
+                    ctx.fillRect(rx + 5, by - Math.round(h * 0.82) + 1, 6, 4);
+                    ctx.fillRect(rx + w - 11, by - Math.round(h * 0.82) + 1, 6, 4);
+                }
+                // lower eave + upper roof
+                ctx.fillStyle = pal.roof; ctx.fillRect(rx - 3, by - Math.round(h * 0.55), w + 6, 3);
+                ctx.fillStyle = pal.roofHi; ctx.fillRect(rx - 3, by - Math.round(h * 0.55), w + 6, 1);
+                this.roof(ctx, rx + Math.round(w / 2), by - h + 2, w - 2, Math.round(10 * s), 4, pal.roof, pal.roofHi, pal.sea.snow);
+                // hanging lantern
+                this.pxDitherCircle(ctx, rx + w - 3, by - Math.round(h * 0.4), 7, '#ffcf6b', pal.lit ? 0.55 : 0.2);
+                ctx.fillStyle = '#ff9a3d'; ctx.fillRect(rx + w - 5, by - Math.round(h * 0.45), 4, 6);
+                ctx.fillStyle = '#fff2b0'; ctx.fillRect(rx + w - 4, by - Math.round(h * 0.45) + 2, 2, 2);
+            },
+
+            apartment(ctx, x, base, bw, bh, wall, pal, seed) {
+                const rx = Math.round(x), by = Math.round(base);
+                ctx.fillStyle = wall; ctx.fillRect(rx, by - bh, bw, bh);
+                ctx.fillStyle = kwMix(wall, '#ffffff', 0.25); ctx.fillRect(rx, by - bh, 2, bh);
+                ctx.fillStyle = kwMix(wall, '#000000', 0.22); ctx.fillRect(rx + bw - 2, by - bh, 2, bh);
+                ctx.fillStyle = kwMix(wall, '#000000', 0.3); ctx.fillRect(rx - 1, by - bh - 2, bw + 2, 2);
+                for (let wy = by - bh + 5, row = 0; wy < by - 8; wy += 9, row++) {
+                    for (let wx = rx + 4, col = 0; wx < rx + bw - 6; wx += 8, col++) {
+                        const on = kwHash(seed + row * 7 + col * 3) > 0.45;
+                        ctx.fillStyle = on ? (pal.lit ? '#ffe39a' : '#bfe0f0') : (pal.lit ? '#3b3350' : '#8fb0c8');
+                        ctx.fillRect(wx, wy, 5, 5);
+                        ctx.fillStyle = kwMix(wall, '#000000', 0.35); ctx.fillRect(wx - 1, wy + 6, 7, 1);
+                    }
+                }
+                if (kwHash(seed + 9) > 0.5) { ctx.fillStyle = '#6f7b86'; ctx.fillRect(rx + 4, by - bh - 5, 6, 3); }
+            },
+
+            house(ctx, x, base, s, wall, roofC, pal, seed) {
+                const rx = Math.round(x), by = Math.round(base);
+                const w = Math.round(26 * s), h = Math.round(16 * s);
+                ctx.fillStyle = wall; ctx.fillRect(rx, by - h, w, h);
+                ctx.fillStyle = kwMix(wall, '#000000', 0.2); ctx.fillRect(rx + w - 2, by - h, 2, h);
+                this.roof(ctx, rx + Math.round(w / 2), by - h, w, Math.round(11 * s), 4, roofC, kwMix(roofC, '#ffffff', 0.25), pal.sea.snow);
+                ctx.fillStyle = pal.lit ? '#ffe39a' : '#bcd9ea';
+                ctx.fillRect(rx + 4, by - h + 4, 5, 5);
+                ctx.fillRect(rx + w - 10, by - h + 4, 5, 5);
+                ctx.fillStyle = '#5a4636'; ctx.fillRect(rx + Math.round(w / 2) - 2, by - 8, 4, 8);
+            },
+
+            pole(ctx, x, base, topY, pal) {
+                const rx = Math.round(x);
+                ctx.fillStyle = pal.ink;
+                ctx.fillRect(rx, topY, 2, base - topY);
+                ctx.fillRect(rx - 7, topY + 3, 16, 1);
+                ctx.fillRect(rx - 5, topY + 8, 12, 1);
+                ctx.fillStyle = kwMix(pal.ink, '#ffffff', 0.35);
+                ctx.fillRect(rx - 7, topY + 2, 2, 1); ctx.fillRect(rx + 7, topY + 2, 2, 1);
+            },
+
+            cloud(ctx, cx, cy, cw, ch, pal) {
+                const x = Math.round(cx), y = Math.round(cy), c = pal.cloud;
+                const puffs = [[-0.36, 0.16, 0.22, 0.54], [-0.14, -0.24, 0.26, 0.8], [0.12, -0.14, 0.28, 0.76], [0.34, 0.12, 0.22, 0.58], [0.02, 0.22, 0.42, 0.4]];
+                puffs.forEach(f => this.pxEllipse(ctx, x + f[0] * cw, y + f[1] * ch + 4, f[2] * cw, f[3] * ch, c[3]));
+                puffs.forEach(f => this.pxEllipse(ctx, x + f[0] * cw, y + f[1] * ch + 2, f[2] * cw * 0.96, f[3] * ch * 0.94, c[2]));
+                puffs.forEach(f => this.pxEllipse(ctx, x + f[0] * cw - 1, y + f[1] * ch, f[2] * cw * 0.92, f[3] * ch * 0.85, c[1]));
+                puffs.forEach(f => this.pxEllipse(ctx, x + f[0] * cw - 2, y + f[1] * ch - 3, f[2] * cw * 0.65, f[3] * ch * 0.48, c[0]));
+            },
+
+            toriiBig(ctx, cx, base, sc, pal) {
+                const x = Math.round(cx), by = Math.round(base);
+                const pw = Math.max(3, Math.round(5 * sc)), ph = Math.round(58 * sc), span = Math.round(46 * sc);
+                [x - span, x + span - pw].forEach(px => {
+                    ctx.fillStyle = pal.torii; ctx.fillRect(px, by - ph, pw, ph);
+                    ctx.fillStyle = pal.toriiShd; ctx.fillRect(px + pw - Math.max(1, Math.round(pw * 0.4)), by - ph, Math.max(1, Math.round(pw * 0.4)), ph);
+                    ctx.fillStyle = '#2a2a33'; ctx.fillRect(px - 1, by - 3, pw + 2, 3);
+                });
+                ctx.fillStyle = pal.torii;
+                ctx.fillRect(x - span - Math.round(5 * sc), by - Math.round(40 * sc), span * 2 + Math.round(10 * sc), Math.max(2, Math.round(4 * sc)));
+                ctx.fillStyle = pal.toriiShd;
+                ctx.fillRect(x - span - Math.round(5 * sc), by - Math.round(36 * sc), span * 2 + Math.round(10 * sc), 1);
+                ctx.fillStyle = pal.gold; ctx.fillRect(x - Math.round(5 * sc), by - Math.round(55 * sc), Math.round(10 * sc), Math.round(14 * sc));
+                ctx.fillStyle = '#2a2a33'; ctx.fillRect(x - Math.round(3 * sc), by - Math.round(53 * sc), Math.round(6 * sc), Math.round(10 * sc));
+                // curved kasagi
+                ctx.fillStyle = pal.torii;
+                ctx.fillRect(x - span - Math.round(10 * sc), by - ph - 1, span * 2 + Math.round(20 * sc), Math.max(2, Math.round(4 * sc)));
+                ctx.fillRect(x - span - Math.round(14 * sc), by - ph - Math.round(5 * sc), Math.round(8 * sc), Math.max(2, Math.round(3 * sc)));
+                ctx.fillRect(x + span + Math.round(6 * sc), by - ph - Math.round(5 * sc), Math.round(8 * sc), Math.max(2, Math.round(3 * sc)));
+                ctx.fillStyle = '#2a2a33';
+                ctx.fillRect(x - span - Math.round(12 * sc), by - ph - Math.round(8 * sc), span * 2 + Math.round(24 * sc), Math.max(2, Math.round(3 * sc)));
+            },
+
+            pagoda(ctx, x, base, s, pal, snow = false) {
+                const cx = Math.round(x), by = Math.round(base);
+                ctx.fillStyle = pal.gold; ctx.fillRect(cx, by - Math.round(104 * s), 2, Math.round(26 * s));
+                for (let r = 0; r < 4; r++) ctx.fillRect(cx - 3, by - Math.round((100 - r * 5) * s), 8, 1);
+                for (let f = 0; f < 5; f++) {
+                    const fw = Math.round((44 - f * 5.5) * s), fx = cx - Math.floor(fw / 2), fy = by - Math.round((f + 1) * 15 * s);
+                    ctx.fillStyle = pal.wood; ctx.fillRect(fx + 3, fy + 3, fw - 6, Math.round(12 * s));
+                    ctx.fillStyle = pal.torii; ctx.fillRect(fx + 2, fy + Math.round(10 * s), fw - 4, 2);
+                    if (pal.lit) { ctx.fillStyle = '#ffe39a'; ctx.fillRect(fx + Math.round(fw * 0.3), fy + 5, 3, 4); ctx.fillRect(fx + Math.round(fw * 0.62), fy + 5, 3, 4); }
+                    ctx.fillStyle = pal.roof; ctx.fillRect(fx - 7, fy + 1, fw + 14, 4);
+                    ctx.fillRect(fx - 10, fy - 1, 5, 3); ctx.fillRect(fx + fw + 5, fy - 1, 5, 3);
+                    ctx.fillStyle = pal.roofHi; ctx.fillRect(fx - 7, fy + 1, fw + 14, 1);
+                    if (snow) { ctx.fillStyle = '#ffffff'; ctx.fillRect(fx - 8, fy - 2, fw + 16, 2); }
+                }
+            },
+
+            // ======================= LANDMARKS (stop-specific hero pieces) =======================
+            hillBand(ctx, camOff, baseY, amp, freq, phase, color, topColor, foliage, step = 2) {
+                const w = this.w;
+                for (let x = 0; x < w; x += step) {
+                    const wx = x + camOff;
+                    const y = Math.round(baseY - (amp * (0.55 + 0.3 * Math.sin(wx * freq + phase) + 0.15 * Math.sin(wx * freq * 2.7 + phase * 1.7))));
+                    ctx.fillStyle = color;
+                    ctx.fillRect(x, y, step, baseY - y + 3);
+                    if (foliage && ((x >> 2) & 1) === 0) {
+                        ctx.fillStyle = foliage[(x >> 3) % foliage.length];
+                        ctx.fillRect(x, y - 2, 3, 3);
+                    } else if (topColor) {
+                        ctx.fillStyle = topColor; ctx.fillRect(x, y, step, 1);
+                    }
+                }
+            },
+
+            lmTokyo(ctx, cx, base, pal) {
+                // Distant skyscraper cluster
+                const cols = [kwMix('#8c93b8', pal.haze, 0.45), kwMix('#a79fb4', pal.haze, 0.45), kwMix('#7f9ab8', pal.haze, 0.45)];
+                [[-92, 28, 78], [-66, 22, 104], [-40, 30, 70], [50, 26, 96], [76, 32, 74], [104, 24, 90]].forEach((b, i) => {
+                    ctx.fillStyle = cols[i % 3]; ctx.fillRect(cx + b[0], base - b[2], b[1], b[2]);
+                    ctx.fillStyle = kwMix(cols[i % 3], '#ffffff', 0.25); ctx.fillRect(cx + b[0], base - b[2], 2, b[2]);
+                    ctx.fillStyle = '#e8f4ff';
+                    for (let wy = base - b[2] + 6; wy < base - 8; wy += 8) for (let wx = cx + b[0] + 4; wx < cx + b[0] + b[1] - 4; wx += 6) if (kwHash(i * 31 + wx + wy) > 0.5) ctx.fillRect(wx, wy, 2, 3);
+                });
+                // Tokyo Tower (red & white lattice)
+                const tx = cx - 8, th = 92;
+                for (let b = 0; b < 8; b++) {
+                    const r0 = b / 8, r1 = (b + 1) / 8;
+                    const y0 = base - r0 * th, y1 = base - r1 * th;
+                    const w0 = 18 * Math.pow(1 - r0 * 0.9, 1.4), w1 = 18 * Math.pow(1 - r1 * 0.9, 1.4);
+                    const col = b % 2 === 0 ? '#e8412f' : '#f4f1ef';
+                    this.pxLine(ctx, tx - w0, y0, tx - w1, y1, col, 2);
+                    this.pxLine(ctx, tx + w0, y0, tx + w1, y1, col, 2);
+                    this.pxLine(ctx, tx - w0, y0, tx + w1, y1, col, 1);
+                    this.pxLine(ctx, tx + w0, y0, tx - w1, y1, col, 1);
+                }
+                ctx.fillStyle = '#f4f1ef'; ctx.fillRect(tx - 11, base - 40, 22, 6);
+                ctx.fillStyle = '#e8412f'; ctx.fillRect(tx - 12, base - 42, 24, 2);
+                ctx.fillStyle = '#ffe39a'; for (let i = 0; i < 5; i++) ctx.fillRect(tx - 9 + i * 4, base - 38, 2, 3);
+                ctx.fillStyle = '#f4f1ef'; ctx.fillRect(tx - 1, base - th - 16, 2, 18);
+                if (Math.sin(this.t * 4) > -0.2) { this.pxDitherCircle(ctx, tx, base - th - 17, 5, '#ff4d6d', 0.6); ctx.fillStyle = '#ffe0e8'; ctx.fillRect(tx - 1, base - th - 18, 2, 2); }
+                // Tokyo Skytree (tallest, slender)
+                const sx = cx + 26, sh = 136, sc = kwMix('#dfe9f5', pal.haze, 0.2), ss = kwMix('#9db4d0', pal.haze, 0.2);
+                for (let y = 0; y < sh; y++) {
+                    const r = y / sh;
+                    const hw = r < 0.62 ? Math.round(13 - r / 0.62 * 9) : (r < 0.8 ? 3 : 2);
+                    const by = base - y;
+                    ctx.fillStyle = sc; ctx.fillRect(sx - hw, by, 2, 1); ctx.fillRect(sx + hw - 2, by, 2, 1);
+                    if (r < 0.62 && y % 9 === 0) { ctx.fillStyle = ss; ctx.fillRect(sx - hw, by, hw * 2, 1); }
+                    if (r >= 0.62 && r < 0.8) { ctx.fillStyle = sc; ctx.fillRect(sx - 3, by, 6, 1); }
+                }
+                ctx.fillStyle = sc; ctx.fillRect(sx - 10, base - 82, 20, 6); ctx.fillRect(sx - 7, base - 99, 14, 5);
+                ctx.fillStyle = '#7fd0ff'; for (let i = 0; i < 5; i++) ctx.fillRect(sx - 8 + i * 4, base - 80, 2, 3);
+                ctx.fillStyle = sc; ctx.fillRect(sx - 1, base - sh - 20, 2, 22);
+                this.pxDitherCircle(ctx, sx, base - sh - 20, 5, '#aee8ff', 0.5);
+            },
+
+            lmOsaka(ctx, cx, base, pal) {
+                // moat tree line + stone base
+                const stone = kwMix('#9aa3ad', pal.haze, 0.18), stoneLn = kwMix('#6f7885', pal.haze, 0.18);
+                for (let r = 0; r < 24; r++) {
+                    const hw = 84 - Math.round(r * 0.55);
+                    ctx.fillStyle = stone; ctx.fillRect(cx - hw, base - r, hw * 2, 1);
+                    if (r % 4 === 0) { ctx.fillStyle = stoneLn; ctx.fillRect(cx - hw, base - r, hw * 2, 1); }
+                }
+                for (let x = cx - 80; x < cx + 80; x += 9) { ctx.fillStyle = stoneLn; ctx.fillRect(x, base - 22, 1, 22); }
+                // main keep: 5 tiers
+                const green = '#2f9a74', greenHi = '#58c79a', gold = '#f7c948';
+                for (let k = 0; k < 5; k++) {
+                    const tw = 70 - k * 11, th = 15;
+                    const ty = base - 24 - k * (th + 5);
+                    ctx.fillStyle = '#f5f1e8'; ctx.fillRect(cx - Math.floor(tw / 2), ty - th, tw, th);
+                    ctx.fillStyle = '#d6cfc0'; ctx.fillRect(cx + Math.floor(tw / 2) - 3, ty - th, 3, th);
+                    ctx.fillStyle = '#4a4a55';
+                    for (let wx = cx - Math.floor(tw / 2) + 5; wx < cx + Math.floor(tw / 2) - 6; wx += 9) ctx.fillRect(wx, ty - th + 5, 4, 5);
+                    // curved green copper roof with upturned corners
+                    ctx.fillStyle = green; ctx.fillRect(cx - Math.floor(tw / 2) - 8, ty, tw + 16, 4);
+                    ctx.fillRect(cx - Math.floor(tw / 2) - 11, ty - 2, 6, 3); ctx.fillRect(cx + Math.floor(tw / 2) + 5, ty - 2, 6, 3);
+                    ctx.fillStyle = greenHi; ctx.fillRect(cx - Math.floor(tw / 2) - 8, ty, tw + 16, 1);
+                    ctx.fillStyle = gold; ctx.fillRect(cx - Math.floor(tw / 2) - 8, ty + 4, tw + 16, 1);
+                }
+                const topY = base - 24 - 4 * 20 - 15;
+                for (let r = 0; r < 12; r++) { ctx.fillStyle = r % 2 ? green : greenHi; const hw = 18 - r * 1.4; ctx.fillRect(cx - Math.round(hw), topY - r, Math.round(hw * 2), 1); }
+                ctx.fillStyle = gold; ctx.fillRect(cx - 7, topY - 15, 3, 5); ctx.fillRect(cx + 4, topY - 15, 3, 5); ctx.fillRect(cx - 1, topY - 19, 2, 6);
+                // smaller gate turret
+                ctx.fillStyle = '#f5f1e8'; ctx.fillRect(cx - 118, base - 34, 28, 14);
+                ctx.fillStyle = green; ctx.fillRect(cx - 122, base - 36, 36, 4);
+            },
+
+            lmKyoto(ctx, cx, base, pal, u) {
+                // wooded hill with a torii tunnel climbing the slope + a tall 5-story pagoda
+                this.hillBand(ctx, 0, base + 2, 78, 0.02, 1.2, kwMix(pal.sea.hill, pal.haze, 0.2), null, pal.sea.leaf.slice(1, 4), 2);
+                this.pagoda(ctx, cx + 88, base - 18, 0.95, pal, false);
+                for (let i = 9; i >= 0; i--) {
+                    const sc = 0.46 + i * 0.075;
+                    const px = cx - 56 + (9 - i) * 11, py = base - 4 - (9 - i) * 5.5;
+                    const pw = Math.max(2, Math.round(3 * sc)), ph = Math.round(34 * sc), span = Math.round(21 * sc);
+                    ctx.fillStyle = pal.toriiShd; ctx.fillRect(px - span, py - ph, pw, ph); ctx.fillRect(px + span - pw, py - ph, pw, ph);
+                    ctx.fillStyle = pal.torii; ctx.fillRect(px - span + 1, py - ph, Math.max(1, pw - 1), ph); ctx.fillRect(px + span - pw + 1, py - ph, Math.max(1, pw - 1), ph);
+                    ctx.fillRect(px - span - 3, py - ph - 1, span * 2 + 6, Math.max(2, Math.round(3 * sc)));
+                    ctx.fillRect(px - span, py - Math.round(ph * 0.72), span * 2, Math.max(1, Math.round(2.5 * sc)));
+                    ctx.fillStyle = '#26202c'; ctx.fillRect(px - span - 4, py - ph - 3, span * 2 + 8, 2);
+                }
+                this.pxDitherCircle(ctx, cx + 18, base - 54, 26, '#ffcf8a', 0.35);
+            },
+
+            lmItsukushima(ctx, cx, base, pal, u) {
+                // Mount Misen forested backdrop
+                for (let r = 0; r < 100; r++) {
+                    const hw = Math.round(34 + Math.pow((100 - r) / 100, 1.35) * 150);
+                    const y = base - 6 - r;
+                    const sh = r > 20 && ((r + (hw >> 3)) % 7 < 2);
+                    ctx.fillStyle = kwMix(r < 62 ? '#3f9a62' : '#1f6b45', pal.haze, 0.34);
+                    ctx.fillRect(cx - 40 - hw, y, hw * 2, 1);
+                    ctx.fillStyle = kwMix('#1f6b45', pal.haze, 0.4);
+                    ctx.fillRect(cx - 40 + Math.round(hw * 0.25), y, Math.round(hw * 0.75), 1);
+                    if (sh) { ctx.fillStyle = kwMix('#14502f', pal.haze, 0.35); ctx.fillRect(cx - 40 - Math.round(hw * 0.5), y, Math.round(hw * 0.4), 1); }
+                }
+                this.hillBand(ctx, 0, base + 2, 36, 0.03, 0.4, kwMix('#2f8a62', pal.haze, 0.3), null, ['#1f6b45', '#3f9a62'], 2);
+                // shrine corridor on stilts (left) + pagoda (right)
+                const sx = cx - 150;
+                ctx.fillStyle = pal.torii; ctx.fillRect(sx, base - 14, 96, 4);
+                ctx.fillStyle = pal.toriiShd; ctx.fillRect(sx, base - 10, 96, 1);
+                for (let p = sx + 2; p < sx + 96; p += 8) { ctx.fillStyle = pal.torii; ctx.fillRect(p, base - 10, 2, 12); }
+                ctx.fillStyle = '#f4efe6'; ctx.fillRect(sx + 6, base - 26, 80, 12);
+                ctx.fillStyle = pal.roof; ctx.fillRect(sx, base - 29, 96, 4);
+                for (let p = sx + 8; p < sx + 84; p += 10) { ctx.fillStyle = pal.torii; ctx.fillRect(p, base - 25, 2, 11); }
+                this.pagoda(ctx, cx + 150, base - 6, 0.8, pal, false);
+                // The great floating torii gate standing in the sea
+                this.toriiBig(ctx, cx, base + 16, 1.28, pal);
+                // reflection ripples in the water below the gate
+                for (let ry = 0; ry < 38; ry += 2) {
+                    const d = Math.round(Math.sin(this.t * 1.8 + ry * 0.5) * 3);
+                    ctx.fillStyle = ry % 4 === 0 ? 'rgba(232,65,47,0.34)' : 'rgba(168,42,36,0.22)';
+                    ctx.fillRect(cx - 62 + d, base + 18 + ry, 8, 1); ctx.fillRect(cx + 54 + d, base + 18 + ry, 8, 1);
+                }
+            },
+
+            lmFuji(ctx, cx, base, pal) {
+                const mw = 430, mh = 190;
+                const steps = Math.round(mh * 0.9);
+                const lowCol = kwMix('#c2680f', pal.haze, 0.35), lowCol2 = kwMix('#8f4a14', pal.haze, 0.35);
                 for (let i = 0; i < steps; i++) {
                     const ratio = i / (steps - 1);
-                    const rowY = Math.round(baseY - mh * (1 - ratio));
-                    const nextY = Math.round(baseY - mh * (1 - (i + 1) / (steps - 1)));
-                    const rowH = Math.max(1, nextY - rowY + 1);
-                    const halfW = Math.round((mw * 0.5) * (0.095 + Math.pow(ratio, 1.48) * 0.905));
-                    const xL = Math.round(cx - halfW);
-                    const xR = Math.round(cx + halfW);
-
-                    // Luminous sunlit left, mid cobalt ridge, cool right shadow slope
-                    ctx.fillStyle = p.fujiLit;
-                    ctx.fillRect(xL, rowY, Math.max(1, Math.round(halfW * 0.94)), rowH);
-                    ctx.fillStyle = p.fujiMid;
-                    ctx.fillRect(Math.round(cx - halfW * 0.06), rowY, Math.max(1, Math.round(halfW * 0.46)), rowH);
-                    ctx.fillStyle = p.fujiShd;
-                    ctx.fillRect(Math.round(cx + halfW * 0.38), rowY, Math.max(1, xR - Math.round(cx + halfW * 0.38)), rowH);
-
-                    // Subtle diagonal ridge striations for sculptural depth
-                    if (ratio > 0.32 && ratio < 0.85 && (i & 3) === 0) {
-                        ctx.fillStyle = p.snowShd;
-                        ctx.fillRect(Math.round(cx - halfW * 0.48), rowY, 2, rowH);
-                        ctx.fillStyle = p.fujiShd;
-                        ctx.fillRect(Math.round(cx + halfW * 0.16), rowY, 2, rowH);
+                    const rowY = Math.round(base - mh * (1 - ratio));
+                    const rowH = Math.max(1, Math.round(mh / steps) + 1);
+                    const halfW = Math.round((mw * 0.5) * (0.03 + Math.pow(ratio, 1.8) * 0.97));
+                    const xL = cx - halfW;
+                    const lit = kwMix('#6d8bd0', pal.haze, 0.2), mid = kwMix('#4f6bb4', pal.haze, 0.2), shd = kwMix('#34498f', pal.haze, 0.2);
+                    ctx.fillStyle = lit; ctx.fillRect(xL, rowY, Math.round(halfW * 0.95), rowH);
+                    ctx.fillStyle = mid; ctx.fillRect(Math.round(cx - halfW * 0.05), rowY, Math.round(halfW * 0.45), rowH);
+                    ctx.fillStyle = shd; ctx.fillRect(Math.round(cx + halfW * 0.4), rowY, halfW - Math.round(halfW * 0.4), rowH);
+                    if (ratio > 0.7) {
+                        // autumn forest skirt at the foot of the mountain
+                        const k2 = Math.min(1, (ratio - 0.7) / 0.3);
+                        ctx.fillStyle = kwMix(kwMix('#4f6bb4', pal.haze, 0.3), (i & 1) ? lowCol : lowCol2, 0.55 + k2 * 0.4);
+                        ctx.fillRect(xL, rowY, halfW * 2, rowH);
+                        ctx.fillStyle = kwMix('#f59e0b', pal.haze, 0.3);
+                        for (let fx = xL + 3 + (i % 5); fx < xL + halfW * 2 - 3; fx += 7) ctx.fillRect(fx, rowY, 3, 1);
                     }
-
-                    // Crisp jagged snow cap with sunlit & cool shadow ridges
-                    if (ratio < 0.36) {
-                        const jag = Math.sin(i * 1.45) * 3.5;
-                        if (ratio < 0.25 || (ratio < 0.36 && jag > 0.15)) {
-                            const snowW = Math.round(halfW * (ratio < 0.22 ? 1.0 : Math.max(0.16, 1.0 - (ratio - 0.22) * 6.0)));
-                            ctx.fillStyle = p.snowLit;
-                            ctx.fillRect(Math.round(cx - snowW), rowY, Math.max(1, Math.round(snowW * 1.2)), rowH);
-                            const shdX = Math.round(cx + snowW * 0.18);
-                            if (shdX < Math.round(cx + snowW)) {
-                                ctx.fillStyle = p.snowShd;
-                                ctx.fillRect(shdX, rowY, Math.max(1, Math.round(cx + snowW) - shdX), rowH);
-                            }
+                    if (ratio < 0.4) {
+                        const jag = Math.sin(i * 1.4) * 3.5;
+                        if (ratio < 0.3 || jag > 0.2) {
+                            const snowW = Math.round(halfW * (ratio < 0.26 ? 1.0 : Math.max(0.2, 1.0 - (ratio - 0.26) * 5.0)));
+                            ctx.fillStyle = '#ffffff'; ctx.fillRect(cx - snowW, rowY, Math.round(snowW * 1.2), rowH);
+                            ctx.fillStyle = kwMix('#9ec2f0', pal.haze, 0.1); ctx.fillRect(cx + Math.round(snowW * 0.2), rowY, Math.max(1, snowW - Math.round(snowW * 0.2)), rowH);
                         }
                     }
                 }
-                // Drifting pixel cap cloud (kasagumo) above summit
-                const drift = Math.round(Math.sin(this.t * 0.42) * 4);
-                this.pxEllipse(ctx, cx + drift, baseY - mh - 5, mw * 0.14, 4, p.cloudHi);
-                this.pxEllipse(ctx, cx + drift + 2, baseY - mh - 3, mw * 0.12, 2, p.cloudLow);
-                // Bayer-dithered glowing valley mist ribbon wrapping Fuji's base
-                this.pxDitherBand(ctx, 0, baseY - 26, this.w, 14, p.mist, 0.3);
-                this.pxDitherBand(ctx, 0, baseY - 13, this.w, 13, p.mist, 0.58);
+                const drift = Math.round(Math.sin(this.t * 0.4) * 4);
+                this.pxEllipse(ctx, cx + drift, base - mh - 3, 54, 4, '#ffffff');
+                this.pxEllipse(ctx, cx + drift + 4, base - mh - 1, 40, 2, pal.cloud[2]);
+                this.pxDitherBand(ctx, 0, base - 26, this.w, 14, pal.haze, 0.34);
+                this.pxDitherBand(ctx, 0, base - 13, this.w, 13, pal.haze, 0.6);
+                // inverted reflection in the lake
+                for (let ry = 2; ry < 58; ry += 2) {
+                    const rw = Math.max(10, Math.round(230 - ry * 3.1));
+                    const d = Math.round(Math.sin(this.t * 2 + ry * 0.5) * 4);
+                    ctx.fillStyle = ry < 14 ? 'rgba(80,110,190,0.28)' : 'rgba(50,70,140,0.2)';
+                    ctx.fillRect(cx - Math.floor(rw / 2) + d, base + ry, rw, 1);
+                }
             },
 
-            drawForestedMountains32(ctx, w, baseY, pxMid, p) {
-                // Ridge 1 (far forested mountains)
-                for (let x = 0; x < w; x += 2) {
-                    const sx = x - pxMid * 0.55;
-                    const hh = 46 + Math.round(Math.sin(sx * 0.015 + 0.5) * 18 + Math.cos(sx * 0.032) * 10);
-                    ctx.fillStyle = p.ridge1;
-                    ctx.fillRect(x, baseY - hh, 2, hh + 4);
-                    // Sunlit pine rim highlights on upper slope
-                    if ((x & 3) === 0) {
-                        ctx.fillStyle = p.pineLit;
-                        ctx.fillRect(x, baseY - hh, 2, 3);
+            lmShirakawa(ctx, cx, base, pal) {
+                const cols = [[-120, 70, 74], [-60, 54, 52], [58, 62, 58], [120, 74, 68]];
+                // glowing village on a snowy plateau
+                ctx.fillStyle = '#e8f1fa'; ctx.fillRect(cx - 170, base - 5, 340, 8);
+                ctx.fillStyle = '#c4d6ea'; ctx.fillRect(cx - 170, base, 340, 3);
+                [-110, -52, 6, 62, 118].forEach((dx, i) => {
+                    this.gassho(ctx, cx + dx, base - 2, 1.05 - (i % 2) * 0.12, pal, true);
+                });
+                for (let i = 0; i < 4; i++) {
+                    const sx = cx - 100 + i * 64 + (i % 2) * 12;
+                    const rise = (this.t * 6 + i * 20) % 36;
+                    ctx.fillStyle = `rgba(230,236,250,${(0.5 - rise / 80).toFixed(2)})`;
+                    ctx.fillRect(sx, base - 60 - rise, 3, 3);
+                    ctx.fillRect(sx + 2, base - 66 - rise, 4, 3);
+                }
+            },
+
+            lmFurano(ctx, cx, base, pal) {
+                // snowy Tokachi mountain range
+                const ridge = kwMix('#7f93c9', pal.haze, 0.5), snow = '#ffffff';
+                for (let x = 0; x < this.w; x += 2) {
+                    const hh = 40 + Math.round(Math.abs(Math.sin((x - cx) * 0.014) * 26 + Math.sin((x - cx) * 0.047) * 8));
+                    ctx.fillStyle = ridge; ctx.fillRect(x, base - hh, 2, hh);
+                    ctx.fillStyle = kwMix('#5c70b8', pal.haze, 0.45); if (Math.sin((x - cx) * 0.11 + hh * 0.2) > 0.25) ctx.fillRect(x, base - hh + Math.round(hh * 0.3), 2, Math.round(hh * 0.7));
+                    ctx.fillStyle = snow; ctx.fillRect(x, base - hh, 2, Math.round(hh * 0.3));
+                    ctx.fillStyle = kwMix('#b3c6ee', pal.haze, 0.2); if (((x >> 2) & 1) === 0) ctx.fillRect(x, base - hh + Math.round(hh * 0.3), 2, 3);
+                }
+                // big rolling lavender-striped hill
+                const hillTop = base - 2;
+                for (let r = 0; r < 90; r++) {
+                    const y = hillTop + r - 12;
+                    const hw = Math.round(380 * Math.sin(Math.min(1, (r + 14) / 70) * 1.4));
+                    for (let x = cx - hw; x < cx + hw; x += 6) {
+                        const band = Math.floor((x + r * 2.4) / 9) % 3;
+                        ctx.fillStyle = band === 0 ? '#9a6fd0' : (band === 1 ? '#b78ae6' : '#7ec26a');
+                        ctx.fillRect(x, y, 6, 1);
                     }
                 }
-                // Ridge 2 (closer lush valley hills with dense pixel conifer silhouettes)
-                for (let x = 0; x < w; x += 3) {
-                    const sx = x - pxMid * 0.85;
-                    const hh = 22 + Math.round(Math.sin(sx * 0.022 + 2.0) * 11 + Math.cos(sx * 0.05) * 6);
-                    ctx.fillStyle = p.ridge2;
-                    ctx.fillRect(x, baseY - hh, 3, hh + 6);
-                    // Pointed cedar/pine crowns
-                    ctx.fillStyle = (x % 6 === 0) ? p.pineLit : p.pineDk;
-                    ctx.fillRect(x, baseY - hh - 4, 2, 4);
-                    ctx.fillRect(x - 1, baseY - hh - 2, 4, 2);
-                }
-                // Tiny distant hillside shrine roof peeking out of the pines (adds huge scale!)
-                const tx = Math.round(w * 0.67 + pxMid * 0.8);
-                const ty = baseY - 26;
-                ctx.fillStyle = p.torii;
-                ctx.fillRect(tx, ty, 12, 6);
-                ctx.fillStyle = p.roof;
-                ctx.fillRect(tx - 3, ty - 2, 18, 3);
-                ctx.fillRect(tx - 1, ty - 4, 14, 2);
-                if (p.night) {
-                    ctx.fillStyle = p.gold;
-                    ctx.fillRect(tx + 4, ty + 2, 4, 2);
+                // lone tree on the crest
+                ctx.fillStyle = '#4a3a2a'; ctx.fillRect(cx + 70, base - 36, 3, 14);
+                this.pxEllipse(ctx, cx + 72, base - 44, 13, 9, '#15803d'); this.pxEllipse(ctx, cx + 70, base - 46, 10, 6, '#22c55e'); this.pxEllipse(ctx, cx + 68, base - 48, 5, 3, '#86efac');
+            },
+
+            landmark(ctx, pal, si, u) {
+                const st = pal.st, w = this.w, L = this.lay;
+                const x = Math.round(w * (1.0 - (u + JOURNEY_BLEND_SEC) / (JOURNEY_STOP_SEC + JOURNEY_BLEND_SEC * 2)) + (-this.smoothMX * 5));
+                const base = si === 3 ? L.horizon + 10 : (si === 4 ? L.horizon + 6 : L.midBase - 2);
+                switch (st.landmark) {
+                    case 'tokyo': this.lmTokyo(ctx, x, base, pal); break;
+                    case 'osaka': this.lmOsaka(ctx, x, base, pal); break;
+                    case 'kyoto': this.lmKyoto(ctx, x, base, pal, u); break;
+                    case 'itsukushima': this.lmItsukushima(ctx, x, base, pal, u); break;
+                    case 'fuji': this.lmFuji(ctx, x, base, pal); break;
+                    case 'shirakawa': this.lmShirakawa(ctx, x, base, pal); break;
+                    case 'furano': this.lmFurano(ctx, x, base, pal); break;
                 }
             },
 
-            // Animated cliffside pixel waterfall cascading into valley mist
-            drawWaterfall32(ctx, x, topY, botY, p) {
-                const wx = Math.round(x);
-                const hFall = Math.max(8, Math.round(botY - topY));
-                ctx.fillStyle = p.cliffDk;
-                ctx.fillRect(wx - 6, topY - 2, 20, hFall + 4);
-                ctx.fillStyle = p.waterfall;
-                ctx.fillRect(wx, topY, 8, hFall);
-                // Scrolling white foam streaks
-                const off = Math.floor(this.t * 14) % 6;
-                ctx.fillStyle = p.wfFoam;
-                for (let y = off; y < hFall; y += 6) {
-                    ctx.fillRect(wx + 1, topY + y, 2, 3);
-                    ctx.fillRect(wx + 5, topY + ((y + 3) % hFall), 2, 3);
-                }
-                // Bubbling mist cloud at waterfall plunge pool
-                const pulse = Math.round(Math.sin(this.t * 4) * 1.5);
-                this.pxEllipse(ctx, wx + 4, botY, 10 + pulse, 4, p.wfFoam);
-                this.pxDitherBand(ctx, wx - 10, botY - 4, 28, 6, p.mist, 0.45);
-            },
-
-            drawTokyoTower32(ctx, cx, baseY, p) {
-                const x = Math.round(cx), by = Math.round(baseY);
-                const towerH = 128;
-                for (let b = 0; b < 10; b++) {
-                    const r0 = b / 10, r1 = (b + 1) / 10;
-                    const y0 = by - r0 * towerH, y1 = by - r1 * towerH;
-                    const w0 = 28 * Math.pow(1 - r0 * 0.9, 1.45);
-                    const w1 = 28 * Math.pow(1 - r1 * 0.9, 1.45);
-                    const col = b % 2 === 0 ? '#ef4444' : '#ffffff';
-                    this.pxLine(ctx, x - w0, y0, x - w1, y1, col, 2);
-                    this.pxLine(ctx, x + w0, y0, x + w1, y1, col, 2);
-                    this.pxLine(ctx, x - w0, y0, x + w1, y1, col, 1);
-                    this.pxLine(ctx, x + w0, y0, x - w1, y1, col, 1);
-                    ctx.fillStyle = col;
-                    ctx.fillRect(Math.round(x - w1), Math.round(y1), Math.max(2, Math.round(w1 * 2)), 1);
-                }
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(x - 14, by - 50, 28, 8);
-                ctx.fillStyle = '#ef4444';
-                ctx.fillRect(x - 15, by - 52, 30, 2);
-                ctx.fillStyle = '#fde047';
-                for (let wx = x - 11; wx <= x + 9; wx += 4) ctx.fillRect(wx, by - 47, 2, 3);
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(x - 7, by - 98, 14, 5);
-                ctx.fillStyle = '#fde047';
-                ctx.fillRect(x - 5, by - 96, 10, 2);
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(x, by - 146, 2, 18);
-                if (Math.sin(this.t * 4) > -0.1) {
-                    this.pxDitherCircle(ctx, x + 1, by - 147, 6, '#ff4d6d', 0.55);
-                    this.pxCircle(ctx, x + 1, by - 147, 2, '#fff1f2');
-                }
-            },
-
-            drawFerrisWheel32(ctx, cx, cy, r) {
-                const x = Math.round(cx), y = Math.round(cy);
-                this.pxLine(ctx, x, y, x - r * 0.72, y + r + 12, '#453d7d', 2);
-                this.pxLine(ctx, x, y, x + r * 0.72, y + r + 12, '#453d7d', 2);
-                this.pxRing(ctx, x, y, r, r, '#ffffff', 0.9);
-                this.pxRing(ctx, x, y, Math.round(r * 0.64), Math.round(r * 0.64), '#e0f2fe', 0.55);
-                const cabins = 16;
-                for (let i = 0; i < cabins; i++) {
-                    const a = this.t * 0.2 + (i * Math.PI * 2) / cabins;
-                    const gx = Math.round(x + Math.cos(a) * r);
-                    const gy = Math.round(y + Math.sin(a) * r);
-                    this.pxLine(ctx, x, y, gx, gy, 'rgba(255,255,255,0.45)', 1);
-                    ctx.fillStyle = i % 3 === 0 ? '#ff5ca8' : (i % 3 === 1 ? '#38bdf8' : '#fde047');
-                    ctx.fillRect(gx - 2, gy - 2, 5, 4);
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(gx - 1, gy - 1, 3, 1);
-                }
-                this.pxCircle(ctx, x, y, 4, '#fde047');
-                this.pxCircle(ctx, x, y, 2, '#ff4d6d');
-            },
-
-            drawRainbowBridge32(ctx, w, baseY, p) {
-                // Far Odaiba suspension bridge silhouette
-                const p1 = Math.round(w * 0.28), p2 = Math.round(w * 0.72);
-                ctx.fillStyle = '#e0e7ff';
-                ctx.fillRect(p1, baseY - 30, 4, 30);
-                ctx.fillRect(p2, baseY - 30, 4, 30);
-                ctx.fillRect(p1 - 1, baseY - 24, 6, 2);
-                ctx.fillRect(p2 - 1, baseY - 24, 6, 2);
-                ctx.fillRect(p1 - 24, baseY - 8, p2 - p1 + 48, 2);
-                // Main parabolic suspension cable pixels
-                for (let x = p1; x <= p2; x += 3) {
-                    const t = (x - p1) / (p2 - p1) * 2 - 1;
-                    const cy = Math.round(baseY - 9 - (1 - t * t) * -19 - 19);
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(x, baseY - 30 + Math.round((1 - t * t) * 20), 2, 1);
-                    if (x % 9 === 0) ctx.fillRect(x, baseY - 30 + Math.round((1 - t * t) * 20), 1, Math.max(1, 22 - Math.round((1 - t * t) * 20)));
-                }
-            },
-
-            drawViaduct32(ctx, w, bridgeY, waterTopY, p) {
-                // Tall slender catenary masts & sagging pixel cables
-                const span = 104;
-                for (let px = 28; px < w + span; px += span) {
-                    ctx.fillStyle = p.viaductHi;
-                    ctx.fillRect(px, bridgeY - 24, 2, 24);
-                    ctx.fillRect(px - 6, bridgeY - 22, 14, 1);
-                    ctx.fillStyle = p.viaductShd;
-                    for (let dx = 0; dx < span; dx += 4) {
-                        const sag = Math.round(Math.sin((dx / span) * Math.PI) * 3);
-                        ctx.fillRect(px + dx, bridgeY - 21 + sag, 4, 1);
+            // ======================= MID LAYER (parallax 0.12) =======================
+            midLayer(ctx, pal, si) {
+                const st = pal.st, L = this.lay, camOff = this.camX * 0.12 + 1000 * si;
+                const base = L.midBase;
+                if (st.mid === 'city' || st.mid === 'cityMid') {
+                    const tall = st.mid === 'city';
+                    this.cells(camOff, 26, (i, x) => {
+                        const r = kwHash(i * 3.17 + si * 57);
+                        const bh = Math.round((tall ? 30 : 18) + r * (tall ? 62 : 36));
+                        const bw = 22 + Math.floor(kwHash(i * 7.1) * 6);
+                        const c = pal.bld[Math.floor(kwHash(i * 1.9) * 4)];
+                        ctx.fillStyle = c; ctx.fillRect(x, base - bh, bw, bh + 4);
+                        ctx.fillStyle = kwMix(c, '#ffffff', 0.22); ctx.fillRect(x, base - bh, 2, bh + 4);
+                        ctx.fillStyle = kwMix(c, '#000000', 0.18); ctx.fillRect(x + bw - 2, base - bh, 2, bh + 4);
+                        for (let wy = base - bh + 4; wy < base - 4; wy += 7) for (let wx = x + 4; wx < x + bw - 4; wx += 5) {
+                            if (kwHash(i * 13 + wx * 0.7 + wy) > 0.42) { ctx.fillStyle = pal.lit ? '#ffe39a' : kwMix(c, '#ffffff', 0.45); ctx.fillRect(wx, wy, 2, 3); }
+                        }
+                        if (r > 0.7) { ctx.fillStyle = c; ctx.fillRect(x + Math.floor(bw / 2), base - bh - 8, 1, 8); }
+                    });
+                } else if (st.mid === 'sea') {
+                    this.hillBand(ctx, camOff, L.horizon + 2, 20, 0.022, 0.5, kwMix(pal.sea.hill, pal.haze, 0.45), null, [kwMix(pal.sea.leaf[1], pal.haze, 0.4)], 2);
+                    this.hillBand(ctx, camOff * 1.4, L.horizon + 4, 11, 0.04, 2.1, kwMix(pal.sea.hill, pal.haze, 0.28), null, null, 2);
+                    // sailing boats gliding across the strait
+                    for (let b = 0; b < 3; b++) {
+                        const bx = Math.round(((this.t * (4 + b * 1.4) + b * 190) % (this.w + 60)) - 30);
+                        const by = L.horizon + 18 + b * 12;
+                        ctx.fillStyle = '#4a3a2a'; ctx.fillRect(bx - 7, by, 15, 2);
+                        ctx.fillStyle = '#ffffff'; for (let r = 0; r < 9; r++) ctx.fillRect(bx - 1 - Math.floor(r / 4), by - 2 - r, 2 + Math.floor(r / 3), 1);
                     }
-                }
-                const deckH = Math.max(12, waterTopY - bridgeY + 12);
-                ctx.fillStyle = p.viaduct;
-                ctx.fillRect(0, bridgeY, w, deckH);
-                ctx.fillStyle = p.viaductHi;
-                ctx.fillRect(0, bridgeY, w, 2);
-                ctx.fillStyle = p.viaductShd;
-                ctx.fillRect(0, bridgeY + 5, w, 1);
-                // Arched masonry cutouts revealing jewel water behind
-                for (let ax = 8; ax < w; ax += 52) {
-                    this.pxEllipse(ctx, ax + 20, waterTopY + 11, 16, Math.max(8, deckH - 7), p.water[0]);
-                    ctx.fillStyle = p.viaductShd;
-                    ctx.fillRect(ax + 3, bridgeY + 6, 1, deckH - 6);
+                } else if (st.mid === 'lakeHills') {
+                    this.hillBand(ctx, camOff, base - 2, 30, 0.016, 0.9, pal.farMtn2, null, [kwMix(pal.sea.leaf[2], pal.haze, 0.4), kwMix(pal.sea.leaf[3], pal.haze, 0.4)], 2);
+                    this.hillBand(ctx, camOff * 1.5, base, 16, 0.03, 2.4, pal.midHill, null, [pal.sea.leaf[1], pal.sea.leaf[2], pal.sea.leaf[3]], 2);
+                } else if (st.mid === 'snowMountains') {
+                    for (let x = 0; x < this.w; x += 2) {
+                        const wx = x + camOff * 0.6;
+                        const hh = 52 + Math.round(Math.abs(Math.sin(wx * 0.018) * 34 + Math.sin(wx * 0.045 + 1) * 10));
+                        ctx.fillStyle = kwMix('#7e93c8', pal.haze, 0.35); ctx.fillRect(x, base - hh, 2, hh);
+                        ctx.fillStyle = '#ffffff'; ctx.fillRect(x, base - hh, 2, Math.round(hh * 0.42));
+                        ctx.fillStyle = pal.snowShd; if (((x >> 1) & 1) === 0) ctx.fillRect(x, base - hh + Math.round(hh * 0.42), 2, 4);
+                    }
+                    this.hillBand(ctx, camOff, base + 2, 20, 0.03, 1.0, '#e4eef8', '#ffffff', null, 2);
+                    for (let x = 0; x < this.w; x += 5) { const wx = x + camOff; if (kwHash(wx * 0.31) > 0.5) { ctx.fillStyle = '#17483c'; ctx.fillRect(x, base - 6, 3, 6); ctx.fillStyle = '#ffffff'; ctx.fillRect(x, base - 6, 3, 2); } }
+                } else if (st.mid === 'farmland') {
+                    this.hillBand(ctx, camOff, base - 4, 22, 0.014, 0.3, pal.farMtn2, null, null, 2);
+                    this.hillBand(ctx, camOff * 1.4, base + 2, 14, 0.026, 1.8, kwMix('#7ec26a', pal.haze, 0.22), null, null, 2);
+                    for (let x = 0; x < this.w; x += 6) {
+                        const wx = x + camOff * 1.4;
+                        const y = Math.round(base + 2 - 14 * (0.55 + 0.3 * Math.sin(wx * 0.026 + 1.8) + 0.15 * Math.sin(wx * 0.07 + 3)));
+                        const band = Math.floor(wx / 10) % 3;
+                        ctx.fillStyle = band === 0 ? '#a77bde' : (band === 1 ? '#c19df0' : '#8ccc78');
+                        ctx.fillRect(x, y + 1, 6, 6);
+                    }
+                } else {
+                    // templeHills (Kyoto): layered maple-covered hills + distant pagoda silhouette
+                    this.hillBand(ctx, camOff, base - 2, 34, 0.017, 0.2, pal.farMtn2, null, [kwMix('#ea580c', pal.haze, 0.4), kwMix('#b91c1c', pal.haze, 0.4)], 2);
+                    this.hillBand(ctx, camOff * 1.5, base + 1, 18, 0.03, 2.0, pal.midHill, null, [pal.sea.leaf[2], pal.sea.leaf[3], pal.sea.leaf[1]], 2);
                 }
             },
 
-            drawShinkansen32(ctx, bridgeY, p) {
-                const tx = Math.round(this.trainX);
-                const ty = bridgeY - 10;
-                const carW = 36, gap = 2;
+            // ======================= NEAR LAYER (parallax 0.45) =======================
+            nearLayer(ctx, pal, si) {
+                const st = pal.st, L = this.lay, camOff = this.camX * 0.45 + 777 * si;
+                const base = L.nearBase;
+                const sway = Math.sin(this.t * 0.9) * (1.2 + this.windBoost);
+                const wallCols = ['#cdc4b0', '#bfc0c8', '#d8cdb9', '#aebab8'];
+                const roofCols = ['#4d5466', '#5b4f58', '#3f5a60', '#6a5b52'];
+                this.cells(camOff, 64, (i, x) => {
+                    const r = kwHash(i * 5.31 + si * 91);
+                    const r2 = kwHash(i * 2.77 + si * 13);
+                    const ci = Math.floor(r2 * 4);
+                    switch (st.near) {
+                        case 'cityLow':
+                            if (r < 0.34) this.apartment(ctx, x, base, 34 + Math.floor(r2 * 10), 40 + Math.floor(r * 46), wallCols[ci], pal, i * 3);
+                            else if (r < 0.58) this.house(ctx, x + 6, base, 1.35, wallCols[ci], roofCols[ci], pal, i);
+                            else if (r < 0.84) this.tree(ctx, x + 28, base, 1.5, pal, sway);
+                            else { this.apartment(ctx, x, base, 28, 30, wallCols[ci], pal, i * 5); ctx.fillStyle = '#d6b84a'; ctx.fillRect(x + 4, base - 32, 20, 4); }
+                            break;
+                        case 'shops':
+                            if (r < 0.62) {
+                                const bh = 34 + Math.floor(r * 34);
+                                this.apartment(ctx, x, base, 40, bh, wallCols[ci], pal, i * 3);
+                                ctx.fillStyle = ['#d9a441', '#4c9a8a', '#b9784f'][ci % 3]; ctx.fillRect(x + 3, base - 18, 34, 6);
+                                for (let l = 0; l < 4; l++) { ctx.fillStyle = '#d8412f'; ctx.fillRect(x + 5 + l * 9, base - 11, 5, 7); ctx.fillStyle = '#ffe9a6'; ctx.fillRect(x + 6 + l * 9, base - 9, 3, 3); }
+                            } else this.tree(ctx, x + 26, base, 1.55, pal, sway);
+                            break;
+                        case 'machiya':
+                            if (r < 0.62) this.machiya(ctx, x + 4, base, 1.5, pal);
+                            else this.tree(ctx, x + 24, base, 1.7, pal, sway, SEASON_DEFS.autumn.leaf);
+                            break;
+                        case 'seaside':
+                            if (r < 0.5) { this.pxEllipse(ctx, x + 28, base + 2, 26, 6, '#5d6a63'); this.pxEllipse(ctx, x + 24, base - 1, 18, 5, '#7b8a80'); this.pine(ctx, x + 26, base - 4, 1.5, pal); }
+                            else if (r < 0.76) { this.house(ctx, x + 8, base, 1.25, '#d9c9a6', '#5d5a66', pal, i); }
+                            else { ctx.fillStyle = '#8b9187'; ctx.fillRect(x + 28, base - 18, 5, 18); ctx.fillRect(x + 25, base - 22, 11, 4); ctx.fillStyle = '#ffd36b'; ctx.fillRect(x + 29, base - 17, 3, 4); }
+                            break;
+                        case 'pampas':
+                            if (r < 0.55) {
+                                for (let g = 0; g < 7; g++) { const gh = 14 + Math.floor(kwHash(i * 7 + g) * 12); const gs = Math.round(Math.sin(this.t * 1.5 + g + i) * 1.5); this.pxLine(ctx, x + g * 8, base, x + g * 8 + gs, base - gh, '#b78a2c', 1); ctx.fillStyle = '#f4e3a1'; ctx.fillRect(x + g * 8 + gs - 1, base - gh - 3, 3, 5); }
+                            } else this.tree(ctx, x + 26, base, 1.7, pal, sway, SEASON_DEFS.autumn.leaf);
+                            break;
+                        case 'gassho':
+                            if (r < 0.58) this.gassho(ctx, x + 28, base, 1.25 + (r2 > 0.6 ? 0.2 : 0), pal, true);
+                            else this.pine(ctx, x + 26, base, 1.7, pal);
+                            if (r > 0.3 && r < 0.58) { ctx.fillStyle = pal.woodDk; ctx.fillRect(x + 4, base - 6, 3, 6); ctx.fillRect(x + 4, base - 6, 20, 1); }
+                            break;
+                        case 'lavender': {
+                            for (let row = 0; row < 11; row++) {
+                                const y = base - 22 + row * 2;
+                                for (let sx = 0; sx < 64; sx += 8) { ctx.fillStyle = ((sx / 8 + row) % 2) ? '#9a6fd0' : '#b78ae6'; ctx.fillRect(x + sx, y, 8, 2); }
+                            }
+                            if (r < 0.18) { ctx.fillStyle = '#f1e7cf'; ctx.fillRect(x + 6, base - 24, 28, 18); ctx.fillStyle = '#3f8a5a'; this.roof(ctx, x + 20, base - 24, 28, 10, 3, '#3f8a5a', '#6bbf86', false); }
+                            else if (r < 0.42) this.tree(ctx, x + 30, base - 10, 1.4, pal, sway);
+                            break;
+                        }
+                    }
+                });
+            },
 
+            // ======================= TRACK, POLES & GROUND =======================
+            trainGeom() {
+                const L = this.lay || { rail: Math.round(this.h * 0.8) };
+                const carW = 60, gap = 2, carH = 24;
+                const cars = Math.max(3, Math.min(6, Math.floor((this.w * 0.78) / (carW + gap))));
+                const total = cars * (carW + gap) + 36;
+                return { carW, gap, carH, cars, total, x0: Math.round(this.w * 0.5 - total / 2 + 14), y: L.rail - carH - 2 };
+            },
+
+            trackLayer(ctx, pal) {
+                const L = this.lay, w = this.w, h = this.h, sea = pal.sea;
+                // catenary poles + sagging wire behind the train
+                const span = 150, off = this.camX;
+                ctx.fillStyle = pal.ink;
+                this.cells(off, span, (i, x) => {
+                    ctx.fillStyle = pal.ink; ctx.fillRect(x, L.rail - 46, 2, 46); ctx.fillRect(x - 9, L.rail - 44, 20, 2);
+                    for (let d = 0; d < span; d += 3) { const sag = Math.round(Math.sin((d / span) * Math.PI) * 4); ctx.fillStyle = kwMix(pal.ink, pal.haze, 0.35); ctx.fillRect(x + d, L.rail - 40 + sag, 3, 1); }
+                });
+                // shoreline / field strip between the near scenery and the rails (parallax 0.8)
+                const st = pal.st;
+                const strip = st.ground === 'water' ? ['#d8c9a0', '#c2b185'] : (sea.snow ? ['#e6eef8', '#d3e0ee'] : (st.near === 'machiya' ? ['#9a8466', '#85704f'] : [kwMix(sea.grass[1], '#000000', 0.12), kwMix(sea.grass[0], '#000000', 0.05)]));
+                ctx.fillStyle = strip[0]; ctx.fillRect(0, L.nearBase, w, L.rail - L.nearBase);
+                ctx.fillStyle = strip[1]; ctx.fillRect(0, L.nearBase + Math.round((L.rail - L.nearBase) * 0.5), w, L.rail - L.nearBase);
+                ctx.fillStyle = kwMix(strip[0], '#ffffff', 0.25); ctx.fillRect(0, L.nearBase, w, 1);
+                this.cells(this.camX * 0.8, 22, (i, x) => {
+                    const r = kwHash(i * 6.1 + 40);
+                    const gy = L.nearBase + 3 + Math.floor(r * (L.rail - L.nearBase - 8));
+                    if (r > 0.55) { ctx.fillStyle = sea.snow ? '#ffffff' : (st.ground === 'water' ? '#a89a76' : sea.grass[2]); ctx.fillRect(x + 4, gy, 2, 3); ctx.fillRect(x + 7, gy + 1, 2, 2); }
+                    if (r < 0.12 && !sea.snow && st.ground !== 'water') { ctx.fillStyle = ['#ffe066', '#ff8fab', '#ffffff'][i & 1 ? 0 : (i & 2 ? 1 : 2)]; ctx.fillRect(x + 6, gy - 1, 2, 2); }
+                    if (r > 0.9) { ctx.fillStyle = kwMix(strip[0], '#000000', 0.25); ctx.fillRect(x + 3, gy + 1, 5, 3); ctx.fillStyle = kwMix(strip[0], '#ffffff', 0.3); ctx.fillRect(x + 3, gy + 1, 5, 1); }
+                });
+                // wooden fence posts along the line
+                this.cells(this.camX * 0.8, 34, (i, x) => { ctx.fillStyle = pal.woodDk; ctx.fillRect(x, L.nearBase - 3, 2, 9); if (sea.snow) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 1, L.nearBase - 4, 4, 2); } });
+                ctx.fillStyle = pal.wood; ctx.fillRect(0, L.nearBase + 1, w, 1);
+                // railway embankment slope + textured turf
+                const eb = sea.snow ? ['#dfe9f4', '#ffffff'] : [sea.grass[0], sea.grass[1]];
+                ctx.fillStyle = eb[0]; ctx.fillRect(0, L.rail + 2, w, h - L.rail);
+                ctx.fillStyle = kwMix(eb[0], '#000000', 0.18); ctx.fillRect(0, L.rail + Math.round((h - L.rail) * 0.55), w, h);
+                ctx.fillStyle = eb[1]; ctx.fillRect(0, L.rail + 2, w, 2);
+                for (let x = -((this.camX * 1.0) % 12); x < w; x += 12) {
+                    const gh = 2 + Math.floor(kwHash(Math.floor((x + this.camX) / 12)) * 4);
+                    ctx.fillStyle = sea.snow ? '#c4d6ea' : sea.grass[2]; ctx.fillRect(Math.round(x), L.rail + 6 + (Math.floor(x) % 5), 2, gh);
+                    ctx.fillStyle = sea.snow ? '#ffffff' : sea.grass[1]; ctx.fillRect(Math.round(x) + 5, L.rail + 12 + (Math.floor(x) % 7), 3, 1);
+                }
+                // ballast + sleepers + rails
+                ctx.fillStyle = '#6e7480'; ctx.fillRect(0, L.rail - 1, w, 5);
+                ctx.fillStyle = '#8a909b'; ctx.fillRect(0, L.rail - 1, w, 1);
+                const so = this.camX % 9;
+                for (let x = -so; x < w; x += 9) { ctx.fillStyle = '#4a3f3a'; ctx.fillRect(Math.round(x), L.rail + 1, 5, 3); }
+                ctx.fillStyle = '#d4d8e0'; ctx.fillRect(0, L.rail - 2, w, 1);
+                ctx.fillStyle = '#9aa1ad'; ctx.fillRect(0, L.rail - 1, w, 1);
+            },
+
+            drawTrain(ctx, lit) {
+                const g = this.trainGeom();
+                const bob = Math.round(Math.sin(this.t * 6.5) * 0.5);
+                const y = g.y + bob, x0 = g.x0;
+                const accent = '#1f78e0', gold = '#f7c948';
                 if (this.trainBoost > 0.7) {
-                    ctx.fillStyle = 'rgba(255,255,255,0.52)';
-                    for (let k = 1; k <= 5; k++) {
-                        ctx.fillRect(tx - k * 14, ty + 2 + (k % 2) * 3, 12, 1);
-                    }
+                    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+                    for (let k = 1; k <= 6; k++) ctx.fillRect(x0 - k * 16 - 20, y + 3 + (k % 3) * 5, 14, 1);
                 }
-                // Glowing headlight cone ahead of nose
-                const noseTip = tx + 5 * (carW + gap) + 13;
-                ctx.fillStyle = p.night ? 'rgba(254, 240, 138, 0.34)' : 'rgba(255, 255, 224, 0.28)';
-                for (let hx = 0; hx < 46; hx += 2) {
-                    const spread = Math.floor(hx * 0.18);
-                    ctx.fillRect(noseTip + hx, ty + 4 - spread, 2, 2 + spread * 2);
+                for (let car = 0; car < g.cars; car++) {
+                    const cx = x0 + car * (g.carW + g.gap);
+                    ctx.fillStyle = '#f6f8fb'; ctx.fillRect(cx, y, g.carW, 16);
+                    ctx.fillStyle = '#dfe5ee'; ctx.fillRect(cx, y + 16, g.carW, 7);
+                    ctx.fillStyle = '#ffffff'; ctx.fillRect(cx + 1, y, g.carW - 2, 1);
+                    ctx.fillStyle = accent; ctx.fillRect(cx, y + 13, g.carW, 2);
+                    ctx.fillStyle = gold; ctx.fillRect(cx, y + 15, g.carW, 1);
+                    ctx.fillStyle = '#9aa6b6'; ctx.fillRect(cx, y + 22, g.carW, 2);
+                    for (let wx = cx + 5; wx < cx + g.carW - 6; wx += 8) {
+                        ctx.fillStyle = lit ? '#ffe9a6' : '#6fbdf0'; ctx.fillRect(wx, y + 4, 5, 6);
+                        ctx.fillStyle = lit ? '#fff7d6' : '#b8e3fb'; ctx.fillRect(wx, y + 4, 5, 1);
+                    }
+                    ctx.fillStyle = '#c3ccd9'; ctx.fillRect(cx + g.carW - 1, y + 2, 1, 20);
+                    ctx.fillStyle = '#2b2f3a'; ctx.fillRect(cx + 7, y + 23, 12, 3); ctx.fillRect(cx + g.carW - 19, y + 23, 12, 3);
+                    ctx.fillStyle = '#12151c'; ctx.fillRect(cx + 9, y + 25, 3, 2); ctx.fillRect(cx + 14, y + 25, 3, 2); ctx.fillRect(cx + g.carW - 17, y + 25, 3, 2); ctx.fillRect(cx + g.carW - 12, y + 25, 3, 2);
+                    if (car === 2 || (g.cars > 4 && car === 4)) {
+                        this.pxLine(ctx, cx + 22, y, cx + 29, y - 9, '#2b2f3a', 1); this.pxLine(ctx, cx + 36, y, cx + 29, y - 9, '#2b2f3a', 1);
+                        ctx.fillStyle = '#12151c'; ctx.fillRect(cx + 23, y - 10, 12, 2);
+                    }
+                    if (car < g.cars - 1) { ctx.fillStyle = '#2b2f3a'; ctx.fillRect(cx + g.carW, y + 4, g.gap, 16); }
                 }
-                for (let car = 0; car < 5; car++) {
-                    const cx = tx + car * (carW + gap);
-                    ctx.fillStyle = p.train;
-                    ctx.fillRect(cx, ty, carW, 9);
-                    ctx.fillStyle = 'rgba(255,255,255,0.7)';
-                    ctx.fillRect(cx + 1, ty, carW - 2, 1);
-                    ctx.fillStyle = p.trainStripe;
-                    ctx.fillRect(cx, ty + 6, carW, 2);
-                    ctx.fillStyle = p.viaductShd;
-                    ctx.fillRect(cx, ty + 9, carW, 1);
-                    ctx.fillStyle = p.night ? '#fef08a' : '#38bdf8';
-                    for (let wx = cx + 3; wx < cx + carW - 5; wx += 6) {
-                        ctx.fillRect(wx, ty + 2, 4, 3);
-                    }
-                    if (car < 4) {
-                        ctx.fillStyle = p.viaductShd;
-                        ctx.fillRect(cx + carW, ty + 2, gap, 7);
-                    }
-                    if (car === 2) {
-                        this.pxLine(ctx, cx + 14, ty, cx + 18, ty - 6, p.viaductShd, 1);
-                        this.pxLine(ctx, cx + 22, ty, cx + 18, ty - 6, p.viaductShd, 1);
-                        ctx.fillStyle = p.viaductShd;
-                        ctx.fillRect(cx + 15, ty - 7, 6, 1);
-                    }
+                const nx = x0 + g.cars * (g.carW + g.gap) - 1;
+                for (let r = 0; r < 24; r++) {
+                    const nl = Math.round(36 * Math.pow(Math.min(1, (r + 2) / 17), 0.55) * (r > 18 ? 1 - (r - 18) * 0.17 : 1));
+                    ctx.fillStyle = r < 14 ? '#f6f8fb' : '#dfe5ee'; ctx.fillRect(nx, y + r, nl, 1);
+                    if (r === 13 || r === 14) { ctx.fillStyle = accent; ctx.fillRect(nx, y + r, nl, 1); }
+                    if (r === 15) { ctx.fillStyle = gold; ctx.fillRect(nx, y + r, nl, 1); }
                 }
-                // Sleek tapered nose cone
-                const nx = tx + 5 * (carW + gap) - 2;
-                ctx.fillStyle = p.train;
-                ctx.fillRect(nx, ty + 1, 7, 8);
-                ctx.fillRect(nx + 7, ty + 3, 5, 6);
-                ctx.fillRect(nx + 12, ty + 5, 3, 4);
-                ctx.fillStyle = '#0f172a';
-                ctx.fillRect(nx + 1, ty + 2, 5, 2);
-                ctx.fillStyle = p.trainStripe;
-                ctx.fillRect(nx, ty + 6, 12, 2);
-                ctx.fillStyle = '#fffce0';
-                ctx.fillRect(nx + 13, ty + 6, 2, 2);
-
-                this.pantSparks.forEach(sp => {
-                    ctx.fillStyle = sp.life > 0.5 ? '#ffffff' : '#38bdf8';
-                    ctx.fillRect(Math.round(sp.x), Math.round(sp.y), 2, 2);
-                });
+                ctx.fillStyle = '#10151f';
+                for (let r = 3; r < 10; r++) ctx.fillRect(nx + 2, y + r, Math.round(6 + r * 1.6), 1);
+                ctx.fillStyle = '#fffbe0'; ctx.fillRect(nx + 31, y + 17, 4, 2);
+                if (lit) {
+                    const bx = nx + 36;
+                    ctx.fillStyle = 'rgba(255,244,190,0.3)';
+                    for (let hx = 0; hx < 54; hx += 2) { const sp = Math.floor(hx * 0.2); ctx.fillRect(bx + hx, y + 16 - sp, 2, 4 + sp * 2); }
+                }
+                this.pantSparks.forEach(s => { ctx.fillStyle = s.life > 0.5 ? '#ffffff' : '#38bdf8'; ctx.fillRect(Math.round(s.x), Math.round(s.y), 2, 2); });
             },
 
-            // Detailed 5-tone blooming Sakura tree
-            drawSakuraTree32(ctx, x, baseY, p, scale = 1, sway = 0) {
-                const rx = Math.round(x), by = Math.round(baseY), s = scale, sx = Math.round(sway);
-                this.pxLine(ctx, rx, by, rx - 3 * s, by - 22 * s, p.roof, Math.max(3, Math.round(5 * s)));
-                this.pxLine(ctx, rx - 2 * s, by - 14 * s, rx - 15 * s, by - 25 * s, p.roof, Math.max(2, Math.round(3 * s)));
-                this.pxLine(ctx, rx - 2 * s, by - 16 * s, rx + 13 * s, by - 26 * s, p.roof, Math.max(2, Math.round(3 * s)));
-                const cs = [
-                    { dx: -15 * s, dy: -26 * s, rx: 14 * s, ry: 9 * s },
-                    { dx:  13 * s, dy: -25 * s, rx: 13 * s, ry: 9 * s },
-                    { dx:   0,     dy: -33 * s, rx: 19 * s, ry: 12 * s },
-                    { dx:  -6 * s, dy: -39 * s, rx: 11 * s, ry: 7 * s }
-                ];
-                cs.forEach(c => this.pxEllipse(ctx, rx + c.dx + sx, by + c.dy + 3, c.rx, c.ry, p.leaf0));
-                cs.forEach(c => this.pxEllipse(ctx, rx + c.dx + sx, by + c.dy + 1, c.rx * 0.94, c.ry * 0.9, p.leaf1));
-                cs.forEach(c => this.pxEllipse(ctx, rx + c.dx + sx, by + c.dy, c.rx * 0.86, c.ry * 0.82, p.leaf2));
-                cs.forEach(c => this.pxEllipse(ctx, rx + c.dx + sx - 1, by + c.dy - 2, c.rx * 0.72, c.ry * 0.65, p.leaf3));
-                cs.forEach(c => this.pxEllipse(ctx, rx + c.dx + sx - 2, by + c.dy - 4, c.rx * 0.4, c.ry * 0.34, p.leaf4));
-            },
-
-            // Curved-roof wooden lakeside shrine gazebo (azumaya)
-            drawShrinePavilion32(ctx, x, baseY, p, snowCap = false) {
-                const rx = Math.round(x), by = Math.round(baseY);
-                // Wooden deck & stilts
-                ctx.fillStyle = p.cliffDk;
-                ctx.fillRect(rx - 14, by - 4, 28, 4);
-                ctx.fillStyle = p.wood;
-                ctx.fillRect(rx - 16, by - 6, 32, 3);
-                // Pillars & glowing hanging lantern
-                ctx.fillStyle = p.torii;
-                ctx.fillRect(rx - 12, by - 21, 2, 15);
-                ctx.fillRect(rx + 10, by - 21, 2, 15);
-                ctx.fillStyle = p.toriiShd;
-                ctx.fillRect(rx - 4, by - 19, 1, 13);
-                ctx.fillRect(rx + 3, by - 19, 1, 13);
-                // Railing
-                ctx.fillStyle = p.torii;
-                ctx.fillRect(rx - 14, by - 11, 28, 2);
-                // Warm Bayer-dithered interior lantern glow
-                this.pxDitherCircle(ctx, rx, by - 15, 7, p.gold, 0.48);
-                ctx.fillStyle = '#fff9d6';
-                ctx.fillRect(rx - 2, by - 17, 4, 4);
-                // Upturned curved roof
-                ctx.fillStyle = p.roof;
-                ctx.fillRect(rx - 20, by - 23, 40, 3);
-                ctx.fillRect(rx - 22, by - 25, 4, 3);
-                ctx.fillRect(rx + 18, by - 25, 4, 3);
-                ctx.fillRect(rx - 15, by - 27, 30, 4);
-                ctx.fillRect(rx - 9, by - 30, 18, 3);
-                ctx.fillStyle = p.gold;
-                ctx.fillRect(rx - 1, by - 33, 2, 3);
-                if (snowCap) {
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(rx - 21, by - 26, 42, 2);
-                    ctx.fillRect(rx - 14, by - 29, 28, 2);
-                }
-            },
-
-            drawTorii32(ctx, x, baseY, p, snowCap = false) {
-                const rx = Math.round(x), by = Math.round(baseY);
-                ctx.fillStyle = p.cliffMid;
-                ctx.fillRect(rx - 1, by - 5, 7, 5);
-                ctx.fillRect(rx + 31, by - 5, 7, 5);
-                ctx.fillStyle = p.torii;
-                ctx.fillRect(rx, by - 40, 5, 36);
-                ctx.fillRect(rx + 32, by - 40, 5, 36);
-                ctx.fillStyle = p.toriiShd;
-                ctx.fillRect(rx + 3, by - 40, 2, 36);
-                ctx.fillRect(rx + 35, by - 40, 2, 36);
-                ctx.fillStyle = p.torii;
-                ctx.fillRect(rx - 7, by - 29, 51, 4);
-                ctx.fillStyle = p.gold;
-                ctx.fillRect(rx + 15, by - 39, 7, 10);
-                ctx.fillStyle = p.fgDark;
-                ctx.fillRect(rx + 16, by - 38, 5, 8);
-                ctx.fillStyle = p.gold;
-                ctx.fillRect(rx + 18, by - 37, 1, 6);
-                const sw = Math.round(Math.sin(this.t * 1.9));
-                ctx.fillStyle = '#ffffff';
-                [rx + 9, rx + 27].forEach(sx => {
-                    ctx.fillRect(sx, by - 25, 2, 2);
-                    ctx.fillRect(sx + sw, by - 23, 2, 2);
-                    ctx.fillRect(sx, by - 21, 1, 2);
-                });
-                ctx.fillStyle = p.torii;
-                ctx.fillRect(rx - 10, by - 42, 57, 3);
-                ctx.fillRect(rx - 13, by - 44, 5, 3);
-                ctx.fillRect(rx + 45, by - 44, 5, 3);
-                ctx.fillStyle = p.roof;
-                ctx.fillRect(rx - 14, by - 46, 65, 3);
-                ctx.fillRect(rx - 16, by - 48, 5, 3);
-                ctx.fillRect(rx + 48, by - 48, 5, 3);
-                if (snowCap) {
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(rx - 15, by - 49, 67, 2);
-                    ctx.fillRect(rx - 6, by - 30, 49, 1);
-                }
-                // Flanking stone tōrō lanterns with dithered warm glow
-                [rx - 16, rx + 49].forEach(tx => {
-                    ctx.fillStyle = p.cliffLit;
-                    ctx.fillRect(tx, by - 12, 5, 12);
-                    ctx.fillRect(tx - 2, by - 14, 9, 2);
-                    this.pxDitherCircle(ctx, tx + 2, by - 10, 7, p.gold, 0.55);
-                    ctx.fillStyle = '#fff9d6';
-                    ctx.fillRect(tx + 1, by - 11, 3, 3);
-                });
-            },
-
-            drawPagoda32(ctx, x, baseY, p, lit = false, snowCap = false) {
-                const cx = Math.round(x), by = Math.round(baseY);
-                ctx.fillStyle = p.gold;
-                ctx.fillRect(cx, by - 106, 2, 24);
-                for (let r = 0; r < 5; r++) ctx.fillRect(cx - 3, by - 100 + r * 4, 8, 1);
-                for (let f = 0; f < 5; f++) {
-                    const fw = 42 - f * 5;
-                    const fx = cx - Math.floor(fw / 2);
-                    const fy = by - (f + 1) * 15;
-                    ctx.fillStyle = p.wood;
-                    ctx.fillRect(fx + 4, fy + 4, fw - 8, 12);
-                    ctx.fillStyle = p.torii;
-                    ctx.fillRect(fx + 2, fy + 11, fw - 4, 2);
-                    ctx.fillStyle = p.toriiShd;
-                    ctx.fillRect(fx + 4, fy + 4, 2, 11);
-                    ctx.fillRect(fx + fw - 6, fy + 4, 2, 11);
-                    if (lit) {
-                        this.pxDitherCircle(ctx, fx + 10, fy + 8, 5, p.gold, 0.4);
-                        this.pxDitherCircle(ctx, fx + fw - 10, fy + 8, 5, p.gold, 0.4);
-                        ctx.fillStyle = '#fef08a';
-                        ctx.fillRect(fx + 8, fy + 6, 4, 4);
-                        ctx.fillRect(fx + fw - 12, fy + 6, 4, 4);
-                    }
-                    ctx.fillStyle = p.roof;
-                    ctx.fillRect(fx - 7, fy + 1, fw + 14, 4);
-                    ctx.fillRect(fx - 10, fy - 1, 5, 3);
-                    ctx.fillRect(fx + fw + 5, fy - 1, 5, 3);
-                    ctx.fillStyle = p.gold;
-                    ctx.fillRect(fx - 5, fy + 4, fw + 10, 1);
-                    if (snowCap) {
-                        ctx.fillStyle = '#ffffff';
-                        ctx.fillRect(fx - 9, fy - 2, fw + 18, 2);
-                    }
-                }
-            },
-
-            drawKoiPixel32(ctx, k) {
-                const x = Math.round(k.rx * this.w), y = Math.round(k.ry * this.h);
-                const d = k.dir;
-                const wag = Math.round(Math.sin(this.t * 4.5 + k.phase));
-                ctx.fillStyle = 'rgba(10, 20, 48, 0.24)';
-                ctx.fillRect(x - 7, y + 3, 15, 2);
-                ctx.fillStyle = k.pal.fin;
-                ctx.fillRect(x + d, y - 4, 3, 2);
-                ctx.fillRect(x + d, y + 2, 3, 2);
-                ctx.fillStyle = k.pal.base;
-                ctx.fillRect(x - 6, y - 1, 13, 3);
-                ctx.fillRect(x - 4, y - 2, 8, 5);
-                ctx.fillStyle = k.pal.spot;
-                ctx.fillRect(x + d * 2, y - 1, 3, 2);
-                ctx.fillRect(x - d * 2, y, 2, 2);
-                ctx.fillStyle = k.pal.fin;
-                ctx.fillRect(x - d * 8, y + wag, 2, 2);
-                ctx.fillRect(x - d * 10, y - 1 + wag, 2, 1);
-                ctx.fillRect(x - d * 10, y + 1 + wag, 2, 1);
-            },
-
-            drawJumpingFish32(ctx, f) {
-                const x = Math.round(f.x), y = Math.round(f.y);
-                const d = f.vx >= 0 ? 1 : -1;
-                const pitch = f.vy < -1.1 ? -1 : (f.vy > 1.1 ? 1 : 0);
-                ctx.fillStyle = f.color;
-                ctx.fillRect(x - 4, y - 1, 9, 3);
-                ctx.fillRect(x + d * 5, y + pitch, 2, 2);
-                ctx.fillStyle = f.spot;
-                ctx.fillRect(x + d, y - 1, 3, 2);
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(x - d * 6, y - pitch - 1, 2, 1);
-                ctx.fillRect(x - d * 6, y - pitch + 1, 2, 1);
-            },
-
-            drawWater32(ctx, w, h, waterTopY, sunX, sunR, pxFar, pxNear, p) {
-                const waterH = h - waterTopY;
-                // Inverted Mount Fuji reflection
-                if (this.sceneKey !== 'retro') {
-                    ctx.fillStyle = p.night ? 'rgba(18, 20, 52, 0.24)' : 'rgba(40, 75, 130, 0.16)';
-                    const fcx = Math.round(w * 0.5 + pxFar);
-                    for (let ry = 2; ry < Math.min(waterH, 52); ry += 2) {
-                        const rw = Math.max(10, Math.round(145 - ry * 2.7));
-                        const disp = Math.round(Math.sin(this.t * 2.1 + ry * 0.45) * 3);
-                        ctx.fillRect(fcx - Math.floor(rw / 2) + disp, waterTopY + ry, rw, 1);
-                    }
-                }
-                // Torii red shimmering reflection on left water edge
-                if (this.sceneKey !== 'retro') {
-                    const torX = Math.round(w * 0.14 + pxNear * 0.7);
-                    ctx.fillStyle = p.night ? 'rgba(255, 68, 78, 0.34)' : 'rgba(239, 68, 68, 0.26)';
-                    for (let ry = 2; ry < Math.min(waterH, 36); ry += 2) {
-                        const d = Math.round(Math.sin(this.t * 2.5 + ry * 0.4) * 2);
-                        ctx.fillRect(torX + d, waterTopY + 18 + ry, 5, 1);
-                        ctx.fillRect(torX + 32 + d, waterTopY + 18 + ry, 5, 1);
-                    }
-                }
-                // Passing Shinkansen glowing reflection streak
-                ctx.fillStyle = p.night ? 'rgba(254, 240, 138, 0.38)' : 'rgba(255, 255, 255, 0.34)';
-                for (let ry = 2; ry < 14; ry += 3) {
-                    ctx.fillRect(Math.round(this.trainX + Math.sin(this.t * 3 + ry) * 3), waterTopY + ry, 185, 1);
-                }
-                // Perspective-widening Sun / Moon golden glitter path
-                ctx.fillStyle = p.shimmer;
-                for (let y = waterTopY + 2; y < h; y += 3) {
-                    const frac = (y - waterTopY) / Math.max(1, waterH);
-                    const rw = Math.max(10, Math.round(sunR * (0.9 + frac * 1.45) + Math.sin(this.t * 2.1 + y * 0.35) * 6));
-                    const rx = Math.round(sunX - rw / 2 + Math.sin(this.t * 1.6 + y * 0.28) * 4);
-                    ctx.fillRect(rx, y, rw, 1);
-                }
-                // Sparkling horizontal wave glints widening near foreground
-                ctx.fillStyle = 'rgba(255,255,255,0.44)';
-                for (let gx = 0; gx < 18; gx++) {
-                    const sy = waterTopY + 4 + ((gx * 19) % Math.max(10, waterH - 10));
-                    const frac = (sy - waterTopY) / Math.max(1, waterH);
-                    const sx = Math.round(((gx * 91 + this.t * (8 + frac * 10)) % w));
-                    if (Math.sin(this.t * 2.4 + gx) > 0.25) ctx.fillRect(sx, sy, 2 + Math.round(frac * 5), 1);
-                }
-
-                // Floating river tōrō lanterns
-                this.floatingLanterns.forEach(fl => {
-                    const lx = Math.round(fl.rx * w), ly = Math.round(fl.ry * h + Math.sin(this.t * 1.5 + fl.phase));
-                    this.pxDitherCircle(ctx, lx, ly + 1, 7, p.gold, 0.45);
-                    ctx.fillStyle = p.wood;
-                    ctx.fillRect(lx - 3, ly + 1, 6, 2);
-                    ctx.fillStyle = '#fde68a';
-                    ctx.fillRect(lx - 2, ly - 3, 4, 4);
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(lx - 1, ly - 2, 2, 2);
-                });
-
-                // Wooden wasen lake boat with bow lantern
-                if (this.boat) {
-                    const bx = Math.round(this.boat.rx * w);
-                    const by = Math.round(this.boat.ry * h + Math.sin(this.t * 1.4));
-                    const d = this.boat.dir;
-                    this.pxDitherCircle(ctx, bx + d * 11, by + 3, 6, p.gold, 0.35);
-                    ctx.fillStyle = p.fgDark;
-                    ctx.fillRect(bx - 12, by, 25, 3);
-                    ctx.fillRect(bx - 9, by + 3, 19, 1);
-                    ctx.fillStyle = p.wood;
-                    ctx.fillRect(bx - 10, by - 1, 21, 2);
-                    // Boat canopy & bow lantern
-                    ctx.fillStyle = p.cliffMid;
-                    ctx.fillRect(bx - 4, by - 5, 8, 4);
-                    ctx.fillStyle = p.fgDark;
-                    ctx.fillRect(bx + d * 11, by - 6, 1, 6);
-                    ctx.fillStyle = '#fff9d6';
-                    ctx.fillRect(bx + d * 11, by - 5, 2, 3);
-                }
-
-                // 4 calm jewel-toned swimming Koi fish
-                this.koiFish.forEach(k => this.drawKoiPixel32(ctx, k));
-
-                // Corner lotus lily pads
-                this.lilyPads.forEach(lp => {
-                    const lx = Math.round(lp.rx * w + Math.sin(this.t * 0.75 + lp.rx * 10));
-                    const ly = Math.round(lp.ry * h);
-                    this.pxEllipse(ctx, lx, ly + 1, lp.rxLen, lp.ryLen, '#0b3b38');
-                    this.pxEllipse(ctx, lx, ly, lp.rxLen, lp.ryLen, '#10b981');
-                    this.pxEllipse(ctx, lx - 1, ly - 1, Math.max(2, lp.rxLen - 3), Math.max(1, lp.ryLen - 1), '#6ee7b7');
-                    if (lp.bud) {
-                        ctx.fillStyle = lp.col;
-                        ctx.fillRect(lx - 2, ly - 4, 5, 3);
-                        ctx.fillRect(lx - 1, ly - 5, 3, 1);
-                        ctx.fillStyle = '#fef08a';
-                        ctx.fillRect(lx, ly - 3, 1, 1);
-                    }
-                });
-
-                // Crisp 1-px elliptical pixel ripple rings & splash droplets
-                this.waterRipples.forEach(rp => this.pxRing(ctx, rp.x, rp.y, rp.r, rp.r * 0.28, '#ffffff', rp.alpha));
-                this.waterSplashes.forEach(sp => {
-                    ctx.save();
-                    ctx.globalAlpha = Math.max(0, sp.life);
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(Math.round(sp.x), Math.round(sp.y), 1, 1);
-                    ctx.restore();
-                });
-            },
-
-            // ---- Overlapping Left & Right Mid-Near Peninsulas (Rich Architectural Craft!) ----
-            drawPeninsulas32(ctx, w, h, pxNear, p) {
-                const isSnow = this.sceneKey === 'snow';
+            // ======================= FOREGROUND OCCLUDERS (parallax 1.7) — may hide the train =======================
+            fgLayer(ctx, pal, si) {
+                const st = pal.st, L = this.lay, h = this.h, camOff = this.camX * 1.7 + 313 * si;
                 const sway = Math.sin(this.t * 0.9) * (1.5 + this.windBoost);
-                // LEFT PENINSULA: Mossy bank, stone steps, Torii, Azumaya pavilion, 2 Sakura trees
-                const lBaseY = Math.floor(h * 0.74);
-                this.pxEllipse(ctx, w * 0.08 + pxNear * 0.7, lBaseY + 4, w * 0.16, 15, p.cliffDk);
-                this.pxEllipse(ctx, w * 0.07 + pxNear * 0.7, lBaseY, w * 0.15, 11, p.cliffMid);
-                this.pxEllipse(ctx, w * 0.06 + pxNear * 0.7, lBaseY - 2, w * 0.14, 7, p.grass);
-                ctx.fillStyle = p.grassHi;
-                ctx.fillRect(0, lBaseY - 6, Math.round(w * 0.15 + pxNear * 0.7), 2);
-                // Stone steps leading into the lake
-                for (let st = 0; st < 4; st++) {
-                    ctx.fillStyle = st % 2 === 0 ? p.cliffLit : p.cliffMid;
-                    ctx.fillRect(Math.round(w * 0.16 + pxNear * 0.7) + st * 4, lBaseY - 1 + st * 3, 12, 2);
-                }
-                this.drawSakuraTree32(ctx, w * 0.04 + pxNear * 0.7, lBaseY - 3, p, 1.05, sway);
-                this.drawShrinePavilion32(ctx, w * 0.095 + pxNear * 0.7, lBaseY - 4, p, isSnow);
-                this.drawTorii32(ctx, w * 0.14 + pxNear * 0.7, lBaseY + 12, p, isSnow);
-                this.drawSakuraTree32(ctx, w * 0.22 + pxNear * 0.7, lBaseY - 2, p, 0.78, sway * 0.8);
+                this.cells(camOff, 460, (i, x) => {
+                    const r = kwHash(i * 4.13 + si * 31), r2 = kwHash(i * 8.7 + si * 5);
+                    // slim utility pole in the very front
+                    if (r2 > 0.45) this.pole(ctx, x + 40 + Math.floor(r * 220), h + 4, L.rail - 150, pal);
+                    switch (st.fg) {
+                        case 'city':
+                            if (r > 0.5) {
+                                const bw = 64 + Math.floor(r2 * 50), bh = Math.round(h * (0.52 + r2 * 0.2)), bx = x + 200 + Math.floor(r * 90);
+                                const c = kwMix('#2c3347', pal.haze, 0.06);
+                                ctx.fillStyle = c; ctx.fillRect(bx, h - bh, bw, bh + 4);
+                                ctx.fillStyle = kwMix(c, '#ffffff', 0.12); ctx.fillRect(bx, h - bh, 3, bh + 4);
+                                ctx.fillStyle = kwMix(c, '#000000', 0.3); ctx.fillRect(bx - 2, h - bh - 3, bw + 4, 3);
+                                for (let wy = h - bh + 8; wy < h - 10; wy += 12) for (let wx = bx + 7; wx < bx + bw - 8; wx += 10) {
+                                    ctx.fillStyle = kwHash(i * 17 + wx + wy) > 0.5 ? '#ffd98a' : '#4a5470'; ctx.fillRect(wx, wy, 5, 7);
+                                }
+                            }
+                            break;
+                        case 'maple':
+                            if (r > 0.25) {
+                                const bx = x + 70 + Math.floor(r * 180);
+                                this.pxLine(ctx, bx, -4, bx + 36, 22, pal.sea.trunk, 4);
+                                this.pxLine(ctx, bx + 18, 10, bx - 14, 24, pal.sea.trunk, 2);
+                                [[0, 22, 26, 14], [32, 26, 22, 12], [-14, 26, 16, 10], [56, 18, 14, 8]].forEach(c => {
+                                    this.pxEllipse(ctx, bx + c[0] + sway, c[1] + 3, c[2], c[3], pal.sea.leaf[0]);
+                                    this.pxEllipse(ctx, bx + c[0] + sway, c[1], c[2] * 0.88, c[3] * 0.85, pal.sea.leaf[2]);
+                                    this.pxEllipse(ctx, bx + c[0] + sway - 3, c[1] - 3, c[2] * 0.55, c[3] * 0.5, pal.sea.leaf[3]);
+                                    this.pxEllipse(ctx, bx + c[0] + sway - 5, c[1] - 5, c[2] * 0.25, c[3] * 0.22, pal.sea.leaf[4]);
+                                });
+                            }
+                            break;
+                        case 'pine':
+                            if (r > 0.3) this.pine(ctx, x + 120 + Math.floor(r * 200), h + 8, 2.6, pal);
+                            break;
+                        case 'grass':
+                            for (let g = 0; g < 26; g++) { const gx = x + g * 18 + Math.floor(kwHash(i * 11 + g) * 10); const gh = 10 + Math.floor(kwHash(i * 3 + g) * 16); const gs = Math.round(Math.sin(this.t * 1.7 + g) * 2); this.pxLine(ctx, gx, h + 2, gx + gs, h - gh, g % 3 ? '#2f8a4a' : '#7ccf5c', 1); if (g % 4 === 0) { ctx.fillStyle = '#a77bde'; ctx.fillRect(gx + gs - 1, h - gh - 3, 3, 4); } }
+                            break;
+                    }
+                    if (st.fg === 'maple' || st.fg === 'city') {
+                        for (let g = 0; g < 10; g++) { const gx = x + g * 46 + Math.floor(kwHash(i * 5 + g) * 20); this.pxLine(ctx, gx, h + 2, gx + Math.round(Math.sin(this.t * 1.5 + g) * 2), h - 12 - Math.floor(kwHash(i + g) * 8), pal.sea.snow ? '#ffffff' : pal.sea.grass[1], 1); }
+                    }
+                });
+            },
 
-                // RIGHT PENINSULA: Terraced headland, 5-story Pagoda, tamagaki fence, pier (or Onsen in snow!)
-                const rBaseY = Math.floor(h * 0.72);
-                this.pxEllipse(ctx, w * 0.92 + pxNear * 0.7, rBaseY + 5, w * 0.18, 17, p.cliffDk);
-                this.pxEllipse(ctx, w * 0.91 + pxNear * 0.7, rBaseY, w * 0.17, 12, p.cliffMid);
-                this.pxEllipse(ctx, w * 0.90 + pxNear * 0.7, rBaseY - 2, w * 0.15, 7, p.grass);
-                ctx.fillStyle = p.grassHi;
-                ctx.fillRect(Math.round(w * 0.78 + pxNear * 0.7), rBaseY - 6, Math.round(w * 0.24), 2);
-                // Vermilion tamagaki shrine fence
-                const fx0 = Math.round(w * 0.76 + pxNear * 0.7);
-                ctx.fillStyle = p.torii;
-                ctx.fillRect(fx0, rBaseY - 9, 44, 2);
-                ctx.fillRect(fx0, rBaseY - 5, 44, 1);
-                for (let fx = fx0; fx < fx0 + 45; fx += 6) ctx.fillRect(fx, rBaseY - 11, 2, 8);
-                // Wooden lakeside pier jutting left into bay
-                ctx.fillStyle = p.wood;
-                ctx.fillRect(fx0 - 28, rBaseY + 5, 34, 3);
-                for (let px = fx0 - 26; px < fx0 + 4; px += 10) ctx.fillRect(px, rBaseY + 8, 2, 6);
-
-                if (isSnow) {
-                    // Glowing turquoise rock Onsen hot-spring bath
-                    this.pxEllipse(ctx, w * 0.78 + pxNear * 0.7, rBaseY + 1, 18, 6, p.cliffDk);
-                    this.pxEllipse(ctx, w * 0.78 + pxNear * 0.7, rBaseY + 1, 14, 4, '#67e8f9');
-                    this.steamPuffs.forEach(s => {
-                        this.pxEllipse(ctx, s.x, s.y, s.r, s.r * 0.7, `rgba(255,255,255,${Math.max(0, s.life * 0.56).toFixed(2)})`);
+            particlesLayer(ctx, pal) {
+                const sea = pal.sea, w = this.w, h = this.h;
+                this.particles.forEach((p, idx) => {
+                    const x = Math.round(p.rx * w), y = Math.round(p.ry * h);
+                    const c = sea.fall[idx % sea.fall.length];
+                    if (sea.snow) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, p.near ? 2 : 1, p.near ? 2 : 1); return; }
+                    if (sea === SEASON_DEFS.summer) { if (idx % 2 === 0) { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); } return; }
+                    ctx.fillStyle = c;
+                    ctx.fillRect(x, y, p.near ? 3 : 2, 2);
+                    if (p.near) ctx.fillRect(x + 1, y + 2, 2, 1);
+                });
+                if (pal.lit && !sea.snow) {
+                    this.fireflies.forEach(f => {
+                        const g = 0.35 + 0.65 * Math.sin(this.t * 2.2 + f.phase); if (g < 0.4) return;
+                        const fx = Math.round(f.rx * w + Math.sin(this.t + f.phase) * 8), fy = Math.round(f.ry * h + Math.cos(this.t * 0.8 + f.phase) * 5);
+                        this.pxDitherCircle(ctx, fx, fy, 4, '#fef08a', 0.5); ctx.fillStyle = '#ffffff'; ctx.fillRect(fx, fy, 1, 1);
                     });
                 }
-
-                this.drawSakuraTree32(ctx, w * 0.77 + pxNear * 0.7, rBaseY - 4, p, 0.85, -sway * 0.7);
-                this.drawPagoda32(ctx, w * 0.87 + pxNear * 0.7, rBaseY - 3, p, p.night, isSnow);
-                this.drawSakuraTree32(ctx, w * 0.96 + pxNear * 0.7, rBaseY - 2, p, 1.08, -sway);
             },
 
-            // ---- Rich Close Foreground Garden Frame (Extreme Depth Anchor!) ----
-            drawForegroundFrame32(ctx, w, h, pxFg, p, sway) {
-                const s = Math.round(sway);
-                // Thick gnarled Sakura tree trunks rooted at bottom corners curving up across top corners
-                this.pxLine(ctx, -6 + pxFg, h + 4, 14 + pxFg, h * 0.45, p.fgDark, 10);
-                this.pxLine(ctx, 14 + pxFg, h * 0.45, 2 + pxFg, h * 0.08, p.fgDark, 8);
-                this.pxLine(ctx, 10 + pxFg, h * 0.14, 82 + pxFg + s, h * 0.06, p.fgDark, 4);
-                this.pxLine(ctx, 4 + pxFg, h * 0.22, 62 + pxFg + s, h * 0.21, p.fgDark, 3);
+            // ======================= SCENE COMPOSITION =======================
+            renderBack(ctx, si, u) {
+                const pal = this.getPal(si), st = pal.st, L = this.lay, w = this.w;
+                ctx.drawImage(this.buildBg(si), 0, 0);
+                const pxSky = Math.round(-this.smoothMX * 2), pySky = Math.round(-this.smoothMY * 2);
+                if (st.stars) {
+                    this.stars.forEach(s => {
+                        const tw = 0.35 + 0.65 * Math.sin(this.t * 1.5 + s.phase); if (tw < 0.3) return;
+                        ctx.fillStyle = s.sz === 2 ? '#fff7c2' : '#e0f2fe';
+                        const sx = Math.round(s.rx * w), sy = Math.round(s.ry * this.h);
+                        if (s.sz === 2) { ctx.fillRect(sx - 1, sy, 3, 1); ctx.fillRect(sx, sy - 1, 1, 3); } else ctx.fillRect(sx, sy, 1, 1);
+                    });
+                    this.shootingStars.forEach(s => { for (let k = 0; k < 9; k++) { ctx.fillStyle = k < 3 ? '#fffde7' : '#fbbf24'; ctx.fillRect(Math.round(s.x - k * 3), Math.round(s.y - k * 1.3), k < 3 ? 2 : 1, 1); } });
+                }
+                // sun / moon with Bayer-dithered halo
+                const sx = Math.round(w * st.sunX + pxSky), sy = Math.round(this.h * st.sunY + pySky);
+                const sr = st.sky === 'dusk' ? 28 : (st.sky === 'night' ? 13 : 19);
+                this.pxDitherCircle(ctx, sx, sy, sr + 22, pal.sun[2], 0.34);
+                this.pxDitherCircle(ctx, sx, sy, sr + 11, pal.sun[2], 0.6);
+                this.pxCircle(ctx, sx, sy, sr, pal.sun[1]);
+                this.pxCircle(ctx, sx, sy, Math.floor(sr * 0.78), pal.sun[0]);
+                if (st.sky === 'night') this.pxCircle(ctx, sx - 5, sy - 3, sr, pal.sky[3]);
+                this.clouds.forEach(c => this.cloud(ctx, c.rx * w + pxSky * 2, c.ry * this.h + pySky, c.cw, c.ch, pal));
+                this.fireworks.forEach(f => { if (f.life <= 0.08) return; this.pxLine(ctx, f.px, f.py, f.x, f.y, f.color, f.life > 0.6 ? 2 : 1); ctx.fillStyle = f.life > 0.55 ? '#ffffff' : f.color; ctx.fillRect(Math.round(f.x), Math.round(f.y), 2, 2); });
+                if (!pal.sea.snow && !st.lit) {
+                    this.birds.forEach(b => { const fl = Math.round(Math.sin(this.t * 4.4 + b.phase) * 2); const bx = Math.round(b.rx * w), by = Math.round(b.ry * this.h); this.pxLine(ctx, bx - 4, by + fl, bx, by, pal.ink, 1); this.pxLine(ctx, bx, by, bx + 4, by + fl, pal.ink, 1); });
+                }
+                const midFirst = st.mid === 'snowMountains' || st.mid === 'farmland' || st.mid === 'sea';
+                if (midFirst) this.midLayer(ctx, pal, si);
+                this.landmark(ctx, pal, si, u);
+                if (!midFirst) this.midLayer(ctx, pal, si);
+                this.nearLayer(ctx, pal, si);
+                // soft atmospheric haze ribbon separating far and near planes for depth
+                this.pxDitherBand(ctx, 0, L.midBase - 8, w, 10, pal.haze, 0.3);
+                this.trackLayer(ctx, pal);
+            },
 
-                this.pxLine(ctx, w + 6 + pxFg, h + 4, w - 14 + pxFg, h * 0.44, p.fgDark, 10);
-                this.pxLine(ctx, w - 14 + pxFg, h * 0.44, w - 2 + pxFg, h * 0.08, p.fgDark, 8);
-                this.pxLine(ctx, w - 10 + pxFg, h * 0.13, w - 82 + pxFg - s, h * 0.06, p.fgDark, 4);
-                this.pxLine(ctx, w - 4 + pxFg, h * 0.22, w - 62 + pxFg - s, h * 0.20, p.fgDark, 3);
-
-                // Lush 5-tone overarching top-left & top-right blossom canopies
-                const topClusters = [
-                    { x: 14, y: 18, rx: 34, ry: 20, d: 1 }, { x: 54, y: 16, rx: 28, ry: 16, d: 1 },
-                    { x: 88, y: 24, rx: 20, ry: 12, d: 1 }, { x: 24, y: 54, rx: 26, ry: 15, d: 1 },
-                    { x: 64, y: 58, rx: 18, ry: 11, d: 1 },
-                    { x: w - 14, y: 18, rx: 34, ry: 20, d: -1 }, { x: w - 54, y: 16, rx: 28, ry: 16, d: -1 },
-                    { x: w - 88, y: 24, rx: 20, ry: 12, d: -1 }, { x: w - 24, y: 52, rx: 26, ry: 15, d: -1 },
-                    { x: w - 62, y: 58, rx: 18, ry: 11, d: -1 }
-                ];
-                topClusters.forEach(c => this.pxEllipse(ctx, c.x + pxFg + s * c.d, c.y + 4, c.rx, c.ry, p.leaf0));
-                topClusters.forEach(c => this.pxEllipse(ctx, c.x + pxFg + s * c.d, c.y + 2, c.rx * 0.94, c.ry * 0.9, p.leaf1));
-                topClusters.forEach(c => this.pxEllipse(ctx, c.x + pxFg + s * c.d, c.y, c.rx * 0.85, c.ry * 0.8, p.leaf2));
-                topClusters.forEach(c => this.pxEllipse(ctx, c.x + pxFg + s * c.d - 2, c.y - 3, c.rx * 0.68, c.ry * 0.6, p.leaf3));
-                topClusters.forEach(c => this.pxEllipse(ctx, c.x + pxFg + s * c.d - 4, c.y - 6, c.rx * 0.36, c.ry * 0.32, p.leaf4));
-
-                // Gently swaying glass Fūrin wind-chime + red paper Tanzaku hanging from left branch!
-                const fx = 66 + pxFg + s, fy = 68;
-                const fw = Math.round(Math.sin(this.t * 2.8) * 3);
-                ctx.fillStyle = p.fgMid;
-                ctx.fillRect(fx, fy - 10, 1, 10);
-                this.pxCircle(ctx, fx, fy + 2, 4, '#7dd3fc');
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(fx - 2, fy, 2, 2);
-                ctx.fillStyle = p.fgMid;
-                ctx.fillRect(fx + fw * 0.4, fy + 6, 1, 6);
-                ctx.fillStyle = '#fb7185';
-                ctx.fillRect(fx + fw - 2, fy + 12, 4, 11);
-                ctx.fillStyle = '#fff9d6';
-                ctx.fillRect(fx + fw - 1, fy + 14, 2, 7);
-
-                // Bottom-left & bottom-right mossy rocks + blooming azalea bushes + detailed ishidōrō stone lanterns
-                this.pxEllipse(ctx, 18 + pxFg, h + 4, 58, 22, p.fgDark);
-                this.pxEllipse(ctx, 56 + pxFg, h + 5, 28, 13, p.fgMid);
-                this.pxEllipse(ctx, w - 18 + pxFg, h + 4, 60, 22, p.fgDark);
-                this.pxEllipse(ctx, w - 58 + pxFg, h + 5, 30, 13, p.fgMid);
-
-                // Blooming azalea flower bushes
-                [[28, h - 10, 14, 8], [46, h - 6, 12, 7], [w - 30, h - 10, 14, 8], [w - 48, h - 6, 12, 7]].forEach(([bx, by, brx, bry]) => {
-                    this.pxEllipse(ctx, bx + pxFg, by, brx, bry, p.pineDk);
-                    this.pxEllipse(ctx, bx + pxFg, by - 2, brx * 0.85, bry * 0.78, p.pineLit);
-                    ctx.fillStyle = p.azalea;
-                    ctx.fillRect(bx + pxFg - 5, by - 4, 3, 2);
-                    ctx.fillRect(bx + pxFg + 2, by - 2, 3, 2);
-                    ctx.fillRect(bx + pxFg - 1, by - 6, 3, 2);
-                    ctx.fillStyle = p.azaleaHi;
-                    ctx.fillRect(bx + pxFg - 4, by - 4, 1, 1);
-                    ctx.fillRect(bx + pxFg + 3, by - 2, 1, 1);
-                });
-
-                // Detailed foreground Ishidōrō stone lanterns with Bayer-dithered warm golden glow
-                [38 + pxFg, w - 44 + pxFg].forEach(lx => {
-                    const ly = h - 14;
-                    ctx.fillStyle = p.cliffMid;
-                    ctx.fillRect(lx, ly - 24, 6, 24);
-                    ctx.fillRect(lx - 2, ly - 2, 10, 3);
-                    ctx.fillRect(lx - 3, ly - 17, 12, 2);
-                    ctx.fillRect(lx - 5, ly - 26, 16, 3);
-                    ctx.fillRect(lx - 2, ly - 29, 10, 3);
-                    ctx.fillRect(lx + 1, ly - 31, 4, 2);
-                    this.pxDitherCircle(ctx, lx + 3, ly - 21, 11, p.gold, 0.52);
-                    ctx.fillStyle = '#fff9d6';
-                    ctx.fillRect(lx + 1, ly - 23, 4, 4);
-                });
-
-                // Swaying golden susuki reed plumes
-                [[14, 24], [21, 30], [60, 22], [68, 28], [w - 16, 26], [w - 24, 32], [w - 64, 22], [w - 72, 28]].forEach(([rx, rh], idx) => {
-                    const rs = Math.round(Math.sin(this.t * 1.45 + idx) * (2.2 + this.windBoost));
-                    this.pxLine(ctx, rx + pxFg, h, rx + pxFg + rs, h - rh, p.fgDark, 1);
-                    ctx.fillStyle = p.gold;
-                    ctx.fillRect(rx + pxFg + rs - 1, h - rh - 3, 2, 4);
-                });
+            renderFront(ctx, si) {
+                const pal = this.getPal(si);
+                this.fgLayer(ctx, pal, si);
+                this.particlesLayer(ctx, pal);
             },
 
             draw() {
                 const ctx = this.ctx;
-                if (!ctx) return;
-                const w = this.w, h = this.h;
-                const p = this.getPalette();
-                const fujiBaseY = Math.floor(h * 0.61);
-                const ridgeBaseY = Math.floor(h * 0.64);
-                const bridgeY = Math.floor(h * 0.65);
-                const waterTopY = Math.floor(h * 0.66);
+                if (!ctx || !this.lay) return;
+                ctx.imageSmoothingEnabled = false;
+                const st = this.getState();
+                const A = JOURNEY_STOPS[st.i], B = JOURNEY_STOPS[st.next];
+                const lit = st.blend < 0.5 ? A.lit : B.lit;
 
-                // 6-tier parallax for rich depth
-                const pxSky = Math.round(-this.smoothMX * 2);
-                const pxFar = Math.round(-this.smoothMX * 5);
-                const pxMid = Math.round(-this.smoothMX * 9);
-                const pxNear = Math.round(-this.smoothMX * 14);
-                const pxFg = Math.round(-this.smoothMX * 24);
-                const pySky = Math.round(-this.smoothMY * 2);
-
-                // Z1: Pre-cached 9-band Sky + 6-band Jewel Lake Base
-                if (this.backdropCache && typeof ctx.drawImage === 'function') {
-                    ctx.drawImage(this.backdropCache, 0, 0);
-                } else {
-                    this.renderBackdropBands(ctx, w, h, p);
+                this.renderBack(ctx, st.i, st.u);
+                if (st.blend > 0) {
+                    this.renderBack(this.lctx, st.next, st.uNext);
+                    ctx.save(); ctx.globalAlpha = st.blend; ctx.drawImage(this.layer, 0, 0); ctx.restore();
                 }
 
-                // Milky Way diagonal star-dust (Matsuri) + twinkling stars + cirrus
-                if (this.sceneKey === 'matsuri') {
-                    this.milkyWay.forEach(m => {
-                        const a = 0.25 + 0.55 * Math.sin(this.t * 1.2 + m.phase);
-                        if (a > 0.35) {
-                            ctx.fillStyle = a > 0.6 ? '#fde68a' : '#bae6fd';
-                            ctx.fillRect(Math.round(m.rx * w), Math.round(m.ry * h), 1, 1);
-                        }
-                    });
-                }
-                if (this.sceneKey === 'matsuri' || this.sceneKey === 'ghibli' || this.sceneKey === 'snow') {
-                    this.stars.forEach(s => {
-                        const tw = 0.35 + 0.65 * Math.sin(this.t * 1.5 + s.phase);
-                        if (tw < 0.28) return;
-                        ctx.fillStyle = s.sz === 3 ? '#fff7c2' : '#e0f2fe';
-                        const sx = Math.round(s.rx * w), sy = Math.round(s.ry * h);
-                        if (s.sz === 3) {
-                            ctx.fillRect(sx - 1, sy, 3, 1);
-                            ctx.fillRect(sx, sy - 1, 1, 3);
-                        } else {
-                            ctx.fillRect(sx, sy, s.sz, s.sz);
-                        }
-                    });
-                }
-                this.shootingStars.forEach(st => {
-                    for (let k = 0; k < 9; k++) {
-                        ctx.fillStyle = k < 3 ? '#fffde7' : '#fbbf24';
-                        ctx.fillRect(Math.round(st.x - k * 3), Math.round(st.y - k * 1.3), k < 3 ? 2 : 1, 1);
-                    }
-                });
-                ctx.fillStyle = p.night ? 'rgba(255,240,255,0.16)' : 'rgba(255,255,255,0.48)';
-                this.cirrus.forEach(c => {
-                    const cx = Math.round(c.rx * w + pxSky), cy = Math.round(c.ry * h + pySky);
-                    ctx.fillRect(cx, cy, c.len, 1);
-                    ctx.fillRect(cx + 10, cy + 1, Math.max(10, c.len - 20), 1);
-                });
+                this.drawTrain(ctx, lit);
 
-                // Sun / Crescent Moon + Bayer-dithered multi-ring glow + volumetric god-rays
-                const sunX = Math.round(w * (this.sceneKey === 'matsuri' ? 0.78 : 0.5) + pxSky);
-                const sunY = Math.round(h * (this.sceneKey === 'ghibli' ? 0.44 : (this.sceneKey === 'matsuri' ? 0.18 : 0.25)) + pySky);
-                const sunR = this.sceneKey === 'ghibli' ? 38 : (this.sceneKey === 'matsuri' ? 18 : 26);
-
-                if (this.sceneKey === 'sakura' || this.sceneKey === 'ghibli') {
-                    ctx.fillStyle = this.sceneKey === 'ghibli' ? 'rgba(255, 224, 140, 0.12)' : 'rgba(255, 255, 255, 0.14)';
-                    for (let r = -2; r <= 2; r++) {
-                        const rx0 = sunX + r * 30;
-                        for (let y = 0; y < waterTopY; y += 3) {
-                            ctx.fillRect(rx0 + Math.floor((y - sunY) * 0.22), y, 13, 2);
-                        }
-                    }
-                }
-                this.pxDitherCircle(ctx, sunX, sunY, sunR + 18, p.sunRim, 0.35);
-                this.pxDitherCircle(ctx, sunX, sunY, sunR + 9, p.sunRim, 0.6);
-                this.pxCircle(ctx, sunX, sunY, sunR, p.sunMid);
-                this.pxCircle(ctx, sunX, sunY, Math.floor(sunR * 0.78), p.sunCore);
-                if (this.sceneKey === 'matsuri') {
-                    this.pxCircle(ctx, sunX - 7, sunY - 4, sunR, p.sky[2]);
-                } else if (this.sceneKey === 'retro') {
-                    ctx.fillStyle = p.sky[4];
-                    for (let sy = 2; sy < sunR; sy += 6) ctx.fillRect(sunX - sunR, sunY + sy, sunR * 2, 2);
+                ctx.save();
+                ctx.globalAlpha = 1 - st.blend * 0.999;
+                this.renderFront(ctx, st.i);
+                ctx.restore();
+                if (st.blend > 0) {
+                    this.lctx.clearRect(0, 0, this.w, this.h);
+                    this.renderFront(this.lctx, st.next);
+                    ctx.save(); ctx.globalAlpha = st.blend; ctx.drawImage(this.layer, 0, 0); ctx.restore();
                 }
 
-                // Towering 5-tone Ghibli cumulus clouds
-                this.clouds.forEach(c => {
-                    this.drawCloud32(ctx, c.rx * w + pxFar * (c.layer + 1) * 0.55, c.ry * h + pySky, c.cw, c.ch, p);
-                });
-
-                // Multi-ring Chrysanthemum Hanabi Fireworks
-                this.fireworks.forEach(f => {
-                    if (f.life <= 0.08) return;
-                    this.pxLine(ctx, f.px, f.py, f.x, f.y, f.color, f.life > 0.6 ? 2 : 1);
-                    ctx.fillStyle = f.life > 0.55 ? '#ffffff' : f.color;
-                    ctx.fillRect(Math.round(f.x), Math.round(f.y), 2, 2);
-                });
-
-                // Z1 & Z2: Alps + Sculpted Fuji + Forested Mountains + Animated Waterfall (OR Tokyo Bay Skyline)
-                if (this.sceneKey === 'retro') {
-                    const blds = [
-                        { x: 0.04, bw: 32, bh: 74, c: '#6e72c9', n: '#ff4d8d' },
-                        { x: 0.11, bw: 28, bh: 108, c: '#8678d9', n: '#38bdf8' },
-                        { x: 0.18, bw: 36, bh: 62, c: '#f08db8', n: '#fef08a' },
-                        { x: 0.27, bw: 30, bh: 88, c: '#5fbdf0', n: '#ff5c8a' },
-                        { x: 0.58, bw: 32, bh: 94, c: '#7482e8', n: '#fef08a' },
-                        { x: 0.65, bw: 28, bh: 112, c: '#8678d9', n: '#38bdf8' },
-                        { x: 0.73, bw: 36, bh: 66, c: '#f08db8', n: '#ffffff' },
-                        { x: 0.88, bw: 34, bh: 92, c: '#6e72c9', n: '#fde047' }
-                    ];
-                    blds.forEach((b, bi) => {
-                        const bx = Math.round(b.x * w + pxMid * 0.5);
-                        ctx.fillStyle = b.c;
-                        ctx.fillRect(bx, waterTopY - b.bh, b.bw, b.bh);
-                        ctx.fillStyle = 'rgba(255,255,255,0.28)';
-                        ctx.fillRect(bx, waterTopY - b.bh, 3, b.bh);
-                        // Glowing vertical pixel neon signs
-                        ctx.fillStyle = b.n;
-                        ctx.fillRect(bx + b.bw - 5, waterTopY - b.bh + 10, 3, 18);
-                        ctx.fillStyle = '#fef9c3';
-                        for (let wy = waterTopY - b.bh + 10; wy < bridgeY - 6; wy += 9) {
-                            for (let wx = bx + 5; wx < bx + b.bw - 9; wx += 7) {
-                                if (((wx + wy + bi) % 3) !== 0) ctx.fillRect(wx, wy, 3, 4);
-                            }
-                        }
-                    });
-                    this.drawRainbowBridge32(ctx, w, bridgeY, p);
-                    this.drawTokyoTower32(ctx, w * 0.48 + pxFar, waterTopY - 4, p);
-                    this.drawFerrisWheel32(ctx, w * 0.82 + pxMid * 0.7, waterTopY - 52, 28);
-                } else {
-                    this.drawDistantAlps32(ctx, w, fujiBaseY, pxFar, p);
-                    this.drawFuji32(ctx, w * 0.5 + pxFar, fujiBaseY, Math.min(350, w * 0.48), Math.min(168, h * 0.41), p);
-                    this.drawForestedMountains32(ctx, w, ridgeBaseY, pxMid, p);
-                    this.drawWaterfall32(ctx, w * 0.30 + pxMid * 0.85, ridgeBaseY - 34, waterTopY - 2, p);
-                }
-
-                // Z3: 100% UNOBSTRUCTED Multi-Arch Stone Viaduct + 5-Car Shinkansen Bullet Train
-                this.drawViaduct32(ctx, w, bridgeY, waterTopY, p);
-                this.drawShinkansen32(ctx, bridgeY, p);
-
-                // Z4: Jewel-Toned Lake (Reflections, Boat, Floating Lanterns, 4 Koi, Lily Pads, Ripples)
-                this.drawWater32(ctx, w, h, waterTopY, sunX, sunR, pxFar, pxNear, p);
-
-                // Overlapping Left & Right Peninsulas (Torii + Azumaya + Pagoda + Onsen + Sakura!)
-                if (this.sceneKey !== 'retro') {
-                    this.drawPeninsulas32(ctx, w, h, pxNear, p);
-                    // Hanging glowing Matsuri chōchin garlands
-                    if (this.sceneKey === 'matsuri') {
-                        for (let x = 0; x < w; x += 4) {
-                            ctx.fillStyle = p.fgDark;
-                            ctx.fillRect(x, 14 + Math.round(Math.sin((x / w) * Math.PI) * 18), 4, 1);
-                        }
-                        for (let lx = 28; lx < w - 24; lx += 52) {
-                            const ly = 15 + Math.round(Math.sin((lx / w) * Math.PI) * 18);
-                            const lsw = Math.round(Math.sin(this.t * 1.6 + lx * 0.04));
-                            this.pxDitherCircle(ctx, lx + lsw, ly + 6, 9, lx % 104 === 28 ? '#ff4d6d' : '#fbbf24', 0.45);
-                            this.pxEllipse(ctx, lx + lsw, ly + 6, 4, 5, lx % 104 === 28 ? '#ff4d6d' : '#fbbf24');
-                            ctx.fillStyle = '#fff9d6';
-                            ctx.fillRect(lx + lsw - 1, ly + 4, 2, 4);
-                        }
-                    }
-                }
-
-                // Occasional jumping pixel fish leaping cleanly above lake surface
-                this.jumpingFish.forEach(f => this.drawJumpingFish32(ctx, f));
-
-                // V-formation distant flapping birds
-                if (this.sceneKey === 'sakura' || this.sceneKey === 'retro' || this.sceneKey === 'ghibli') {
-                    this.birds.forEach(b => {
-                        const flap = Math.round(Math.sin(this.t * 4.4 + b.phase) * 2);
-                        const bx = Math.round(b.rx * w), by = Math.round(b.ry * h);
-                        this.pxLine(ctx, bx - 4, by + flap, bx, by, p.fgDark, 1);
-                        this.pxLine(ctx, bx, by, bx + 4, by + flap, p.fgDark, 1);
-                    });
-                }
-
-                // Warm glowing fireflies (ghibli / matsuri)
-                if (this.sceneKey === 'ghibli' || this.sceneKey === 'matsuri') {
-                    this.fireflies.forEach(f => {
-                        const glow = 0.35 + 0.65 * Math.sin(this.t * 2.4 + f.phase);
-                        if (glow < 0.35) return;
-                        const fx = Math.round(f.rx * w + Math.sin(this.t + f.phase) * 8);
-                        const fy = Math.round(f.ry * h + Math.cos(this.t * 0.8 + f.phase) * 5);
-                        this.pxDitherCircle(ctx, fx, fy, 4, '#fef08a', 0.5);
-                        ctx.fillStyle = '#ffffff';
-                        ctx.fillRect(fx, fy, 1, 1);
-                    });
-                }
-
-                // Z5: Rich Close Foreground Garden Frame (Gnarled Sakura + Fūrin + Azaleas + Ishidōrō + Reeds)
-                const fgSway = Math.sin(this.t * 0.85) * (1.4 + this.windBoost * 1.1);
-                this.drawForegroundFrame32(ctx, w, h, pxFg, p, fgSway);
-
-                // Z6: 2-Depth Falling Petals/Snow & Rising Spirit Lanterns carrying mastered words!
-                const pal = window.__currentThemeParticleColors || ['#ff7da6', '#fbbf24', '#7dd3fc', '#fda4af'];
-                this.particles.forEach((pt, idx) => {
-                    ctx.fillStyle = this.sceneKey === 'snow' ? '#ffffff' : pal[idx % pal.length];
-                    const x = Math.round(pt.rx * w), y = Math.round(pt.ry * h);
-                    if (pt.near) {
-                        ctx.fillRect(x, y, 2, 2);
-                        if (this.sceneKey !== 'snow') ctx.fillRect(x + 1, y + 1, 1, 1);
-                    } else {
-                        ctx.fillRect(x, y, 1, 1);
-                    }
-                });
-
+                // spirit lanterns carrying mastered words
+                const pal = this.getPal(st.blend < 0.5 ? st.i : st.next);
                 this.spiritLanterns.forEach(l => {
                     const lx = Math.round(l.x), ly = Math.round(l.y);
                     ctx.save();
                     ctx.globalAlpha = Math.max(0, Math.min(1, l.life * 1.45));
-                    this.pxDitherCircle(ctx, lx, ly, 12, p.gold, 0.45);
-                    ctx.fillStyle = '#78350f';
-                    ctx.fillRect(lx - 4, ly - 7, 8, 2);
-                    ctx.fillRect(lx - 3, ly + 6, 6, 1);
-                    ctx.fillStyle = '#ff9f43';
-                    ctx.fillRect(lx - 5, ly - 5, 10, 11);
-                    ctx.fillStyle = '#fde68a';
-                    ctx.fillRect(lx - 3, ly - 3, 6, 7);
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(lx - 1, ly - 1, 2, 3);
-                    if (l.text) {
-                        ctx.font = 'bold 12px "Noto Sans JP", sans-serif';
-                        ctx.textAlign = 'center';
-                        ctx.fillStyle = p.night ? '#fff9d6' : p.fgDark;
-                        ctx.fillText(l.text, lx, ly - 11);
-                    }
+                    this.pxDitherCircle(ctx, lx, ly, 12, pal.gold, 0.45);
+                    ctx.fillStyle = '#78350f'; ctx.fillRect(lx - 4, ly - 7, 8, 2); ctx.fillRect(lx - 3, ly + 6, 6, 1);
+                    ctx.fillStyle = '#ff9f43'; ctx.fillRect(lx - 5, ly - 5, 10, 11);
+                    ctx.fillStyle = '#fde68a'; ctx.fillRect(lx - 3, ly - 3, 6, 7);
+                    ctx.fillStyle = '#ffffff'; ctx.fillRect(lx - 1, ly - 1, 2, 3);
+                    if (l.text) { ctx.font = 'bold 12px "Noto Sans JP", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff9d6'; ctx.fillText(l.text, lx, ly - 11); }
                     ctx.restore();
                 });
+
+                // journey caption (fades in at arrival) + progress dots
+                const cap = JOURNEY_STOPS[st.i];
+                const ua = st.u;
+                const a = ua < 1 ? ua : (ua < 8 ? 1 : (ua < 10 ? (10 - ua) / 2 : 0));
+                if (a > 0.02) {
+                    ctx.save();
+                    ctx.globalAlpha = Math.min(1, a) * (1 - st.blend);
+                    ctx.fillStyle = 'rgba(10,14,32,0.55)'; ctx.fillRect(10, 10, 168, 30);
+                    ctx.fillStyle = '#ffffff'; ctx.fillRect(10, 10, 3, 30);
+                    ctx.font = 'bold 12px "DotGothic16", "Noto Sans JP", sans-serif'; ctx.textAlign = 'left';
+                    ctx.fillStyle = '#fff4c2'; ctx.fillText(`${cap.jp}  ${cap.name}`, 18, 24);
+                    ctx.font = '8px "DotGothic16", "Noto Sans JP", sans-serif';
+                    ctx.fillStyle = '#cfe7ff'; ctx.fillText(`${cap.seasonVi} · ${cap.place}`, 18, 35);
+                    ctx.restore();
+                }
+                for (let i = 0; i < JOURNEY_STOPS.length; i++) {
+                    ctx.fillStyle = i === st.i ? '#ffffff' : 'rgba(255,255,255,0.35)';
+                    ctx.fillRect(this.w - 12 - (JOURNEY_STOPS.length - i) * 9, 8, i === st.i ? 6 : 4, i === st.i ? 6 : 4);
+                }
+
+                if (this.snapAlpha > 0 && this.snap) {
+                    ctx.save(); ctx.globalAlpha = this.snapAlpha * this.snapAlpha; ctx.drawImage(this.snap, 0, 0); ctx.restore();
+                }
+                this.hasDrawn = true;
             }
         };
 
@@ -20113,9 +19712,8 @@ CONVERSATION RULES:
         }
 
         function cycleWorldScene() {
-            const cur = KanaWorldEngine.sceneKey || 'sakura';
-            const idx = WORLD_SCENES.findIndex(s => s.key === cur);
-            applyWorldScene(WORLD_SCENES[(idx + 1) % WORLD_SCENES.length].key);
+            const next = (KanaWorldEngine.stopIndex + 1) % JOURNEY_STOPS.length;
+            applyWorldScene(JOURNEY_STOPS[next].key);
         }
 
         // ========== INIT ==========
@@ -20126,7 +19724,7 @@ CONVERSATION RULES:
         applyUiStyle(localStorage.getItem('kanapop_ui_style') || 'comic');
         setSurfaceAlpha(parseFloat(localStorage.getItem('kanapop_surface_alpha') || '0.74'));
         KanaWorldEngine.init();
-        applyWorldScene(localStorage.getItem('kanapop_world_scene') || 'sakura');
+        applyWorldScene(localStorage.getItem('kanapop_world_scene') || 'tokyo');
         initPixelBuddy();
         initStudyDock();
         syncSfxButtonsUI();
