@@ -18533,6 +18533,7 @@ CONVERSATION RULES:
             bgCache: {}, palCache: {},
             clouds: [], stars: [], particles: [], birds: [], fireflies: [],
             fireworks: [], spiritLanterns: [], shootingStars: [], pantSparks: [],
+            passTrain: null, passTimer: 14, ambientFwTimer: 7,
             rafId: null,
 
             init() {
@@ -18552,6 +18553,36 @@ CONVERSATION RULES:
                     const ih = window.innerHeight || 1;
                     this.mouseNX = (e.clientX / iw) * 2 - 1;
                     this.mouseNY = (e.clientY / ih) * 2 - 1;
+                }, { passive: true });
+                window.addEventListener('click', (e) => {
+                    const t = e.target;
+                    if (!t || (t.closest && t.closest('header, button, input, select, textarea, a, label, .word-card, .drill3-arena, .mascot-portrait-card, .stat-card, .panel, .session-setup, .pixel-buddy-bar, .study-dock, .kp-modal-overlay, .arena-restore-pill'))) return;
+                    if (!this.lay) return;
+                    const iw = window.innerWidth || 1;
+                    const ih = window.innerHeight || 1;
+                    const cx = Math.round((e.clientX / iw) * this.w);
+                    const cy = Math.round((e.clientY / ih) * this.h);
+                    if (cy >= this.h - 24) {
+                        for (let i = 0; i < JOURNEY_STOPS.length; i++) {
+                            const dx = this.w - 16 - (JOURNEY_STOPS.length - i) * 11;
+                            if (Math.abs(cx - (dx + 3)) <= 5) {
+                                this.setScene(JOURNEY_STOPS[i].key);
+                                return;
+                            }
+                        }
+                    }
+                    if (cy < this.lay.midBase) {
+                        this.spawnFirework(cx, cy, 24);
+                    } else {
+                        this.trainBoost = Math.min(5.2, this.trainBoost + 2.0);
+                        this.windBoost = Math.min(2.0, this.windBoost + 0.9);
+                        const g = this.trainGeom();
+                        const px = g.x0 + (g.cars > 3 ? 2 : 1) * (g.carW + g.gap) + Math.round(g.carW * 0.5);
+                        for (let i = 0; i < 5; i++) {
+                            this.pantSparks.push({ x: px, y: g.wireY, vx: (Math.random() - 0.6) * 2.0, vy: -0.9 - Math.random() * 1.0, life: 1 });
+                        }
+                        this.triggerPassingTrain();
+                    }
                 }, { passive: true });
 
                 const loop = () => {
@@ -18823,6 +18854,21 @@ CONVERSATION RULES:
                 setTimeout(() => this.spawnFirework(w * 0.74, h * 0.23, 24), 300);
                 this.shootingStars.push({ x: w * 0.12, y: 20, vx: 5.2, vy: 2.1, life: 1 });
             },
+            triggerPassingTrain(forceKind = null) {
+                if (this.passTrain && !forceKind) return;
+                let kind = forceKind;
+                if (!kind) {
+                    const r = Math.random();
+                    if ((this.stopIndex === 5 || this.stopIndex === 2 || this.stopIndex === 6) && r < 0.5) kind = 'steamSL';
+                    else kind = r < 0.36 ? 'doctorYellow' : (r < 0.68 ? 'shonanLocal' : 'steamSL');
+                }
+                this.passTrain = {
+                    x: this.w + 180,
+                    speed: kind === 'doctorYellow' ? 250 : (kind === 'steamSL' ? 125 : 175),
+                    kind,
+                    puffT: 0
+                };
+            },
             spawnFirework(tx = null, ty = null, count = 20) {
                 if (this.fireworks.length > 130) return;
                 const pal = window.__currentThemeParticleColors || ['#ff5c8a', '#fbbf24', '#38bdf8', '#fde047'];
@@ -18886,6 +18932,25 @@ CONVERSATION RULES:
                 }
                 if ((this.stopIndex === 5 || this.stopIndex === 2) && Math.random() < 0.004 * k && this.shootingStars.length < 1) {
                     this.shootingStars.push({ x: Math.random() * this.w * 0.55, y: 14 + Math.random() * 44, vx: 5.0, vy: 2.0, life: 1 });
+                }
+                if (this.stopIndex === 2 || this.stopIndex === 5) {
+                    this.ambientFwTimer -= dt;
+                    if (this.ambientFwTimer <= 0) {
+                        this.ambientFwTimer = 9 + Math.random() * 7;
+                        if (this.fireworks.length < 18) {
+                            this.spawnFirework(this.w * (0.16 + Math.random() * 0.68), this.h * (0.11 + Math.random() * 0.16), 16);
+                        }
+                    }
+                }
+                this.passTimer -= dt;
+                if (this.passTimer <= 0) {
+                    this.passTimer = 34 + Math.random() * 14;
+                    this.triggerPassingTrain();
+                }
+                if (this.passTrain) {
+                    this.passTrain.x -= (this.passTrain.speed + this.trainBoost * 18) * dt;
+                    this.passTrain.puffT = (this.passTrain.puffT || 0) + dt;
+                    if (this.passTrain.x < -320) this.passTrain = null;
                 }
                 for (let i = this.shootingStars.length - 1; i >= 0; i--) {
                     const s = this.shootingStars[i];
@@ -19480,6 +19545,25 @@ CONVERSATION RULES:
                 }
                 ctx.fillStyle = gold;
                 ctx.fillRect(cx - 7, topY - 13, 3, 4); ctx.fillRect(cx + 4, topY - 13, 3, 4);
+                // Osaka rotating Ferris wheel (kanransha)
+                const fx = cx + 156, fy = base - 44, fr = 22;
+                this.pxLine(ctx, fx - 12, base, fx, fy, '#475569', 2);
+                this.pxLine(ctx, fx + 12, base, fx, fy, '#475569', 2);
+                for (let s = 0; s < 16; s++) {
+                    const a0 = (s / 16) * Math.PI * 2, a1 = ((s + 1) / 16) * Math.PI * 2;
+                    this.pxLine(ctx, fx + Math.cos(a0) * fr, fy + Math.sin(a0) * fr, fx + Math.cos(a1) * fr, fy + Math.sin(a1) * fr, '#e11d48', 1);
+                    const ir = fr * 0.55;
+                    this.pxLine(ctx, fx + Math.cos(a0) * ir, fy + Math.sin(a0) * ir, fx + Math.cos(a1) * ir, fy + Math.sin(a1) * ir, '#94a3b8', 1);
+                }
+                const cabCols = ['#ef4444', '#f59e0b', '#38bdf8', '#ec4899'];
+                for (let k = 0; k < 8; k++) {
+                    const ang = (k * Math.PI) / 4 + this.t * 0.25;
+                    const gx = Math.round(fx + Math.cos(ang) * fr), gy = Math.round(fy + Math.sin(ang) * fr);
+                    this.pxLine(ctx, fx, fy, gx, gy, '#cbd5e1', 1);
+                    ctx.fillStyle = cabCols[k % 4]; ctx.fillRect(gx - 2, gy, 4, 4);
+                    ctx.fillStyle = '#f8fafc'; ctx.fillRect(gx - 1, gy + 1, 2, 1);
+                }
+                ctx.fillStyle = '#f7c948'; ctx.fillRect(fx - 2, fy - 2, 4, 4);
             },
 
             lmKyoto(ctx, cx, base, pal) {
@@ -19755,9 +19839,11 @@ CONVERSATION RULES:
                         for (let r = 0; r < 12; r++) ctx.fillRect(bx - 1 - Math.floor(r / 4), by - 2 - r, 2 + Math.floor(r / 2.8), 1);
                         ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fillRect(bx - 10, by + 4, 21, 1);
                     }
+                    this.drawWaterExtras(ctx, L.horizon + 54, si);
                 } else if (st.mid === 'lakeHills') {
                     this.hillBand(ctx, camOff, base - 2, 34, 0.014, 0.9, pal.farMtn2, null, [kwMix(pal.sea.leaf[2], pal.haze, 0.38), kwMix(pal.sea.leaf[3], pal.haze, 0.38)], 2);
                     this.hillBand(ctx, camOff * 1.5, base, 18, 0.028, 2.4, pal.midHill, null, [pal.sea.leaf[1], pal.sea.leaf[2], pal.sea.leaf[3]], 2);
+                    this.drawWaterExtras(ctx, L.midBase + 26, si);
                 } else if (st.mid === 'snowMountains') {
                     for (let x = 0; x < this.w; x += 2) {
                         const wx = x + camOff * 0.55;
@@ -19983,13 +20069,13 @@ CONVERSATION RULES:
                 // Positioned above catenary wire (wireY = 546) & Shinkansen roof (y = 555)
                 const base = L.nearBase + 20;
                 const pools = {
-                    0: ['buffaloKite', 'fumikiri', 'cyclistsDog', 'redBridgeCreek', 'yataiFestival'],
-                    1: ['buffaloKite', 'yataiFestival', 'fumikiri', 'cyclistsDog', 'fisherHeron'],
-                    2: ['buffaloKite', 'miyajimaDeer', 'yataiFestival', 'redBridgeCreek', 'paddyKakashi'],
-                    3: ['miyajimaDeer', 'fisherHeron', 'redBridgeCreek', 'cyclistsDog'],
-                    4: ['buffaloKite', 'paddyKakashi', 'fisherHeron', 'redBridgeCreek', 'cyclistsDog'],
-                    5: ['yukidarumaOnsen', 'yukidarumaOnsen', 'fumikiri', 'cyclistsDog'],
-                    6: ['buffaloKite', 'hokkaidoFarm', 'paddyKakashi', 'cyclistsDog', 'redBridgeCreek']
+                    0: ['buffaloKite', 'fumikiri', 'cyclistsDog', 'redBridgeCreek', 'yataiFestival', 'koinobori', 'hanamiPicnic', 'festivalMikoshi'],
+                    1: ['buffaloKite', 'yataiFestival', 'fumikiri', 'cyclistsDog', 'fisherHeron', 'koinobori', 'festivalMikoshi', 'windmillSunflowers'],
+                    2: ['buffaloKite', 'miyajimaDeer', 'yataiFestival', 'redBridgeCreek', 'paddyKakashi', 'inariShrine', 'festivalMikoshi'],
+                    3: ['miyajimaDeer', 'fisherHeron', 'redBridgeCreek', 'cyclistsDog', 'hanamiPicnic'],
+                    4: ['buffaloKite', 'paddyKakashi', 'fisherHeron', 'redBridgeCreek', 'cyclistsDog', 'koinobori', 'inariShrine'],
+                    5: ['yukidarumaOnsen', 'kamakuraHut', 'yukidarumaOnsen', 'fumikiri', 'cyclistsDog'],
+                    6: ['buffaloKite', 'hokkaidoFarm', 'paddyKakashi', 'cyclistsDog', 'redBridgeCreek', 'koinobori', 'windmillSunflowers']
                 };
                 const pool = pools[si] || pools[0];
                 const cellW = 380;
@@ -19997,9 +20083,11 @@ CONVERSATION RULES:
                 this.cells(camOff, cellW, (vi, x) => {
                     const r = kwHash(vi * 9.17 + si * 37);
                     const vx = x + 190 + Math.round((r - 0.5) * 32);
+                    if (!this.isRailClear(vx, si)) return;
                     let kind = pool[Math.abs(Math.floor(r * pool.length + vi)) % pool.length];
-                    if (si !== 3 && si !== 5 && Math.abs(vi) % 3 === 0) kind = 'buffaloKite';
-                    if (si === 5 && Math.abs(vi) % 2 === 1) kind = 'yukidarumaOnsen';
+                    if (si !== 3 && si !== 5 && Math.abs(vi) % 4 === 0) kind = 'buffaloKite';
+                    if (si === 5 && Math.abs(vi) % 3 === 1) kind = 'kamakuraHut';
+                    else if (si === 5 && Math.abs(vi) % 3 === 0) kind = 'yukidarumaOnsen';
 
                     switch (kind) {
                         case 'buffaloKite': {
@@ -20237,12 +20325,397 @@ CONVERSATION RULES:
                             });
                             break;
                         }
+                        case 'koinobori': {
+                            // Tall bamboo pole + golden pinwheel + 3 waving carp streamers + 2 cheering kids
+                            ctx.fillStyle = '#78502e'; ctx.fillRect(vx - 1, base - 48, 2, 50);
+                            ctx.fillStyle = '#facc15'; ctx.fillRect(vx - 2, base - 50, 4, 4);
+                            this.pxLine(ctx, vx - 4, base - 52, vx + 4, base - 44, '#fde047', 1);
+                            this.pxLine(ctx, vx + 4, base - 52, vx - 4, base - 44, '#fbbf24', 1);
+                            [[base - 43, 20, '#1e293b', '#94a3b8'], [base - 34, 16, '#ef4444', '#fecaca'], [base - 26, 12, '#0ea5e9', '#bae6fd']].forEach(([cy, len, col, scCol], idx) => {
+                                this.pxLine(ctx, vx + 1, cy + 2, vx + 5, cy + 2, '#f8fafc', 1);
+                                for (let k = 0; k < len; k++) {
+                                    const wy = Math.round(Math.sin(this.t * 4.5 + vi + idx + k * 0.45) * 1.4);
+                                    const fh = k > len - 4 ? (k % 2 === 0 ? 5 : 2) : (k < 2 ? 4 : 5);
+                                    ctx.fillStyle = (k > 4 && k < len - 4 && (k % 4 === 0)) ? scCol : col;
+                                    ctx.fillRect(vx + 5 + k, cy + wy, 1, fh);
+                                }
+                                ctx.fillStyle = '#ffffff'; ctx.fillRect(vx + 7, cy + 1, 2, 2);
+                                ctx.fillStyle = '#0f172a'; ctx.fillRect(vx + 8, cy + 1, 1, 1);
+                            });
+                            this.pxKid(ctx, vx - 14, base + 2, '#ef4444', '#2b1e19', this.t * 4 + vi, true);
+                            this.pxKid(ctx, vx + 16, base + 3, '#3b82f6', '#fbbf24', this.t * 3 + vi, true);
+                            break;
+                        }
+                        case 'hanamiPicnic': {
+                            // Blue tarp mat, bento boxes, dango, 2 friends toasting cups & sleeping orange tabby cat
+                            ctx.fillStyle = '#2563eb'; ctx.fillRect(vx - 18, base - 1, 36, 6);
+                            ctx.fillStyle = '#60a5fa'; ctx.fillRect(vx - 18, base - 1, 36, 1);
+                            // Sakura/tree framing behind mat
+                            ctx.fillStyle = '#47303c'; ctx.fillRect(vx - 26, base - 24, 3, 25);
+                            this.pxEllipse(ctx, vx - 24, base - 26, 12, 8, pal.sea.leaf[2]);
+                            this.pxEllipse(ctx, vx - 26, base - 28, 8, 5, pal.sea.leaf[4]);
+                            // Bento box & tricolor dango
+                            ctx.fillStyle = '#7f1d1d'; ctx.fillRect(vx - 5, base - 1, 9, 4);
+                            ctx.fillStyle = '#fef3c7'; ctx.fillRect(vx - 3, base, 5, 2);
+                            ctx.fillStyle = '#fb7185'; ctx.fillRect(vx + 6, base + 1, 2, 2);
+                            ctx.fillStyle = '#f8fafc'; ctx.fillRect(vx + 8, base + 1, 2, 2);
+                            ctx.fillStyle = '#4ade80'; ctx.fillRect(vx + 10, base + 1, 2, 2);
+                            // 2 seated friends toasting
+                            this.pxKid(ctx, vx - 12, base + 1, '#ec4899', '#2b1e19', 0, true);
+                            this.pxKid(ctx, vx + 12, base + 1, '#0ea5e9', '#47303c', 0, true);
+                            // Tiny sleeping orange tabby cat
+                            ctx.fillStyle = '#f59e0b'; ctx.fillRect(vx - 22, base + 1, 6, 3);
+                            ctx.fillStyle = '#b45309'; ctx.fillRect(vx - 20, base + 1, 1, 2); ctx.fillRect(vx - 18, base + 1, 1, 2);
+                            break;
+                        }
+                        case 'inariShrine': {
+                            // Stone plinth, mini vermilion torii, wooden hokora shrine, 2 white kitsune foxes & traveler
+                            ctx.fillStyle = '#94a3b8'; ctx.fillRect(vx - 28, base - 2, 56, 4);
+                            // Mini wooden hokora shrine
+                            ctx.fillStyle = '#5c3824'; ctx.fillRect(vx - 8, base - 18, 16, 16);
+                            ctx.fillStyle = '#ffe39a'; ctx.fillRect(vx - 3, base - 12, 6, 6);
+                            this.roof(ctx, vx, base - 18, 20, 7, 3, '#334155', '#64748b', sea.snow);
+                            // Mini vermilion torii in front-left
+                            ctx.fillStyle = pal.torii; ctx.fillRect(vx - 24, base - 22, 2, 20); ctx.fillRect(vx - 12, base - 22, 2, 20);
+                            ctx.fillRect(vx - 27, base - 22, 20, 2); ctx.fillRect(vx - 25, base - 18, 16, 2);
+                            ctx.fillStyle = '#1e293b'; ctx.fillRect(vx - 28, base - 24, 22, 2);
+                            // 2 white stone kitsune foxes with red bibs
+                            [vx - 15, vx + 15].forEach((fx, idx) => {
+                                const d = idx === 0 ? 1 : -1;
+                                ctx.fillStyle = '#f8fafc'; ctx.fillRect(fx - 2, base - 9, 4, 7); ctx.fillRect(fx - 2 + d, base - 12, 4, 3);
+                                ctx.fillStyle = '#ef4444'; ctx.fillRect(fx - 2, base - 9, 4, 2); // red bib
+                                ctx.fillStyle = '#e2e8f0'; ctx.fillRect(fx - 2 - d, base - 14, 1, 2); // ear
+                            });
+                            this.pxKid(ctx, vx + 26, base + 2, '#6366f1', '#2b1e19', 0, false);
+                            break;
+                        }
+                        case 'windmillSunflowers': {
+                            // Farm windmill with 4 rotating pixel sails + row of 9 golden sunflowers
+                            const wx = vx - 26;
+                            for (let r = 0; r < 34; r++) {
+                                const hw = Math.round(9 - r * 0.16);
+                                ctx.fillStyle = r > 26 ? '#dc2626' : '#f8fafc';
+                                ctx.fillRect(wx - hw, base - r, hw * 2, 1);
+                            }
+                            ctx.fillStyle = '#475569'; ctx.fillRect(wx - 2, base - 9, 4, 9);
+                            const hubY = base - 28;
+                            for (let s = 0; s < 4; s++) {
+                                const a = (s * Math.PI) / 2 + this.t * 0.75;
+                                const ex = wx + Math.cos(a) * 18, ey = hubY + Math.sin(a) * 18;
+                                this.pxLine(ctx, wx, hubY, ex, ey, '#78350f', 2);
+                                this.pxLine(ctx, wx + Math.cos(a) * 6 + Math.cos(a + 1.57) * 3, hubY + Math.sin(a) * 6 + Math.sin(a + 1.57) * 3, ex + Math.cos(a + 1.57) * 3, ey + Math.sin(a + 1.57) * 3, '#fef3c7', 2);
+                            }
+                            ctx.fillStyle = '#dc2626'; ctx.fillRect(wx - 2, hubY - 2, 4, 4);
+                            // Row of 9 golden sunflowers
+                            for (let f = 0; f < 9; f++) {
+                                const sx = vx - 4 + f * 7;
+                                const sh = 9 + ((f * 3) % 5);
+                                ctx.fillStyle = '#15803d'; ctx.fillRect(sx, base - sh, 1, sh);
+                                ctx.fillStyle = '#facc15'; ctx.fillRect(sx - 2, base - sh - 2, 5, 5);
+                                ctx.fillStyle = '#78350f'; ctx.fillRect(sx - 1, base - sh - 1, 3, 3);
+                            }
+                            break;
+                        }
+                        case 'kamakuraHut': {
+                            // Glowing snow igloo (kamakura) + crisp blue snow rim + 3 mini lanterns + 2 kids
+                            this.pxDitherCircle(ctx, vx, base - 7, 17, '#ffb347', 0.36);
+                            this.pxEllipse(ctx, vx, base - 1, 17, 14, '#94a3b8');
+                            this.pxEllipse(ctx, vx, base - 1, 16, 13, '#f8fafc');
+                            ctx.fillStyle = '#cbd5e1'; ctx.fillRect(vx - 16, base - 1, 32, 3);
+                            ctx.fillStyle = '#ff9f43'; ctx.fillRect(vx - 5, base - 10, 10, 10);
+                            ctx.fillStyle = '#fde68a'; ctx.fillRect(vx - 3, base - 8, 6, 7);
+                            ctx.fillStyle = '#fffbeb'; ctx.fillRect(vx - 1, base - 4, 2, 3);
+                            [-28, -21, 24].forEach(ox => {
+                                ctx.fillStyle = '#cbd5e1'; ctx.fillRect(vx + ox - 2, base - 4, 4, 4);
+                                ctx.fillStyle = '#fde047'; ctx.fillRect(vx + ox - 1, base - 3, 2, 2);
+                                this.pxDitherCircle(ctx, vx + ox, base - 2, 5, '#ffb347', 0.3);
+                            });
+                            this.pxKid(ctx, vx - 13, base + 2, '#ef4444', '#1d4ed8', this.t * 2, true);
+                            this.pxKid(ctx, vx + 14, base + 2, '#22c55e', '#f59e0b', this.t * 2.2, true);
+                            break;
+                        }
+                        case 'festivalMikoshi': {
+                            // Ornate golden portable shrine (mikoshi) carried by 4 festival bearers + lantern bearer
+                            const bob = Math.round(Math.sin(this.t * 5 + vi) * 1.2);
+                            // Carrying timber beams
+                            ctx.fillStyle = '#78350f'; ctx.fillRect(vx - 26, base - 10 + bob, 52, 2);
+                            // 4 bearers in indigo happi coats
+                            [-19, -8, 8, 19].forEach((ox, idx) => this.pxKid(ctx, vx + ox, base + 2, '#1e3a8a', '#f8fafc', this.t * 6 + idx, idx % 2 === 0));
+                            // Golden shrine body & tiered roof
+                            ctx.fillStyle = '#1e1b26'; ctx.fillRect(vx - 9, base - 22 + bob, 18, 12);
+                            ctx.fillStyle = '#f7c948'; ctx.fillRect(vx - 10, base - 22 + bob, 20, 2); ctx.fillRect(vx - 10, base - 12 + bob, 20, 2);
+                            ctx.fillStyle = '#dc2626'; ctx.fillRect(vx - 9, base - 19 + bob, 2, 7); ctx.fillRect(vx + 7, base - 19 + bob, 2, 7);
+                            ctx.fillStyle = '#f7c948'; ctx.fillRect(vx - 13, base - 25 + bob, 26, 3);
+                            ctx.fillRect(vx - 9, base - 28 + bob, 18, 3);
+                            ctx.fillRect(vx - 3, base - 33 + bob, 6, 5); // phoenix finial
+                            ctx.fillStyle = '#fef08a'; ctx.fillRect(vx - 1, base - 34 + bob, 2, 2);
+                            // Chōchin lantern bearer ahead
+                            this.pxKid(ctx, vx + 31, base + 2, '#dc2626', '#f8fafc', this.t * 5 + vi, true);
+                            this.pxDitherCircle(ctx, vx + 34, base - 13, 6, '#ff9a3d', 0.42);
+                            ctx.fillStyle = '#ef4444'; ctx.fillRect(vx + 32, base - 15, 4, 5);
+                            break;
+                        }
                     }
                 });
             },
 
+            drawWaterExtras(ctx, waterY, si) {
+                // Traditional wooden lantern boat (wasen) gliding gracefully
+                const wx = Math.round(((this.t * 6.2 + si * 260) % (this.w + 140)) - 70);
+                ctx.fillStyle = '#472c1e'; ctx.fillRect(wx - 13, waterY, 26, 3);
+                ctx.fillRect(wx - 16, waterY - 2, 4, 2); ctx.fillRect(wx + 12, waterY - 2, 4, 2);
+                ctx.fillStyle = '#78350f'; ctx.fillRect(wx - 12, waterY, 24, 1);
+                // Boatman in conical hat + sculling oar
+                ctx.fillStyle = '#1e293b'; ctx.fillRect(wx - 7, waterY - 6, 4, 6);
+                ctx.fillStyle = '#e5c16c'; ctx.fillRect(wx - 9, waterY - 8, 8, 2); ctx.fillRect(wx - 7, waterY - 9, 4, 1);
+                this.pxLine(ctx, wx - 6, waterY - 4, wx - 16, waterY + 3, '#a16207', 1);
+                // Hanging warm amber prow lantern + shimmer reflection
+                this.pxDitherCircle(ctx, wx + 11, waterY - 4, 7, '#ff9f43', 0.38);
+                ctx.fillStyle = '#ff9f43'; ctx.fillRect(wx + 9, waterY - 6, 4, 4);
+                ctx.fillStyle = '#fef08a'; ctx.fillRect(wx + 10, waterY - 5, 2, 2);
+                for (let ry = 4; ry <= 9; ry += 2) {
+                    ctx.fillStyle = ry === 4 ? 'rgba(255,224,138,0.55)' : 'rgba(255,159,67,0.32)';
+                    ctx.fillRect(wx + 8 + Math.round(Math.sin(this.t * 3 + ry) * 2), waterY + ry, 6, 1);
+                }
+                // Sparse jumping fish (only 2 slots, visible ~15% of the time)
+                for (let f = 0; f < 2; f++) {
+                    const cycle = (this.t * 0.48 + f * 3.4 + si) % 7.0;
+                    if (cycle >= 0.95) continue;
+                    const u = cycle / 0.95;
+                    const fx = Math.round(this.w * (0.28 + f * 0.44) - (u - 0.5) * 20);
+                    const fy = waterY + 8 - Math.round(4 * u * (1 - u) * 13);
+                    ctx.fillStyle = '#e0f2fe'; ctx.fillRect(fx - 2, fy, 5, 2);
+                    ctx.fillStyle = '#38bdf8'; ctx.fillRect(fx - 2, fy, 5, 1);
+                    ctx.fillStyle = '#0f172a'; ctx.fillRect(fx - 1, fy, 1, 1);
+                    ctx.fillStyle = '#bae6fd'; ctx.fillRect(fx + 3, fy - 1, 1, 1); ctx.fillRect(fx + 3, fy + 2, 1, 1);
+                    if (u < 0.2 || u > 0.8) {
+                        ctx.fillStyle = 'rgba(240,249,255,0.75)';
+                        ctx.fillRect(fx - 4, waterY + 9, 3, 1); ctx.fillRect(fx + 3, waterY + 9, 3, 1);
+                    }
+                }
+            },
+
+            isRailClear(screenX, si) {
+                const railCam = this.camX + 520 * si;
+                const period = 1520;
+                const first = Math.floor(railCam / period) - 1;
+                const last = Math.floor((railCam + this.w) / period) + 1;
+                for (let ri = first; ri <= last; ri++) {
+                    const cellX = Math.round(ri * period - railCam);
+                    const center = (Math.abs(ri + si) % 2 === 0) ? cellX + 340 : cellX + 1050;
+                    if (Math.abs(screenX - center) < 175) return false;
+                }
+                return true;
+            },
+
+            railwayBackLayer(ctx, pal, si) {
+                const L = this.lay, h = this.h, railCam = this.camX + 520 * si, period = 1520;
+                this.cells(railCam, period, (ri, cellX) => {
+                    if (Math.abs(ri + si) % 2 === 0) {
+                        // Red Steel Warren Truss Bridge over a sparkling river gorge
+                        const bx = cellX + 220, wB = 240;
+                        if (bx + wB < -20 || bx > this.w + 20) return;
+                        // Gorge water
+                        ctx.fillStyle = '#2b6cb0'; ctx.fillRect(bx, L.nearBase + 6, wB, h - L.nearBase);
+                        ctx.fillStyle = '#1e4e8c'; ctx.fillRect(bx, L.rail + 18, wB, h - L.rail);
+                        for (let ry = L.nearBase + 12; ry < h; ry += 10) {
+                            ctx.fillStyle = '#93c5fd';
+                            const rx = bx + 12 + Math.round((this.t * 14 + ry * 7) % (wB - 40));
+                            ctx.fillRect(rx, ry, 18, 1);
+                        }
+                        // Concrete abutments & twin river piers
+                        [bx - 14, bx + wB - 2].forEach(ax => {
+                            ctx.fillStyle = '#94a3b8'; ctx.fillRect(ax, L.nearBase + 2, 16, h - L.nearBase);
+                            ctx.fillStyle = '#64748b'; ctx.fillRect(ax + 12, L.nearBase + 2, 4, h - L.nearBase);
+                        });
+                        [bx + 76, bx + 156].forEach(px => {
+                            ctx.fillStyle = '#94a3b8'; ctx.fillRect(px, L.rail + 4, 12, h - L.rail);
+                            ctx.fillStyle = '#64748b'; ctx.fillRect(px + 8, L.rail + 4, 4, h - L.rail);
+                            ctx.fillStyle = '#e0f2fe'; ctx.fillRect(px - 2, L.rail + 36, 16, 2);
+                        });
+                        // Back dark-crimson Warren truss lattice
+                        const topY = L.rail - 34;
+                        ctx.fillStyle = '#7f1d1d';
+                        ctx.fillRect(bx, topY, wB, 3);
+                        ctx.fillRect(bx, topY, 3, L.rail - topY);
+                        ctx.fillRect(bx + wB - 3, topY, 3, L.rail - topY);
+                        for (let k = 0; k < 6; k++) {
+                            const x0 = bx + k * 40, x1 = x0 + 20, x2 = x0 + 40;
+                            this.pxLine(ctx, x0, L.rail - 2, x1, topY + 2, '#7f1d1d', 2);
+                            this.pxLine(ctx, x1, topY + 2, x2, L.rail - 2, '#7f1d1d', 2);
+                        }
+                        // Lower steel deck girder + restored crisp steel rail
+                        ctx.fillStyle = '#991b1b'; ctx.fillRect(bx, L.rail, wB, 7);
+                        ctx.fillStyle = '#b91c1c'; ctx.fillRect(bx, L.rail, wB, 2);
+                        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(bx, L.rail - 2, wB, 1);
+                        ctx.fillStyle = '#64748b'; ctx.fillRect(bx, L.rail - 1, wB, 1);
+                    } else {
+                        // Countryside Wooden Station Platform (eki)
+                        const sx = cellX + 940, wS = 210;
+                        if (sx + wS < -20 || sx > this.w + 20) return;
+                        // Stone platform wall & yellow safety line
+                        ctx.fillStyle = '#64748b'; ctx.fillRect(sx, L.rail - 12, wS, 10);
+                        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(sx, L.rail - 12, wS, 2);
+                        ctx.fillStyle = '#facc15'; ctx.fillRect(sx + 2, L.rail - 10, wS - 4, 1);
+                        // Wooden pillars
+                        [sx + 28, sx + 78, sx + 128, sx + 178].forEach(px => {
+                            ctx.fillStyle = '#472c1e'; ctx.fillRect(px, L.rail - 36, 3, 24);
+                        });
+                        // Canopy roof
+                        ctx.fillStyle = '#334155'; ctx.fillRect(sx + 22, L.rail - 38, wS - 44, 5);
+                        ctx.fillStyle = '#64748b'; ctx.fillRect(sx + 22, L.rail - 38, wS - 44, 1);
+                        if (pal.sea.snow) { ctx.fillStyle = '#f8fafc'; ctx.fillRect(sx + 22, L.rail - 40, wS - 44, 2); }
+                        // Warm hanging lamps at dusk/night
+                        if (pal.lit) {
+                            [sx + 56, sx + 150].forEach(lx => {
+                                this.pxDitherCircle(ctx, lx, L.rail - 31, 12, '#ffe08a', 0.45);
+                                ctx.fillStyle = '#fff3b8'; ctx.fillRect(lx - 2, L.rail - 33, 4, 2);
+                            });
+                        }
+                        // Retro round station clock
+                        this.pxCircle(ctx, sx + 48, L.rail - 28, 4, '#f8fafc');
+                        ctx.fillStyle = '#0f172a'; ctx.fillRect(sx + 48, L.rail - 31, 1, 3); ctx.fillRect(sx + 48, L.rail - 28, 2, 1);
+                        // JR-style white station sign with green lower stripe
+                        ctx.fillStyle = '#1e293b'; ctx.fillRect(sx + 83, L.rail - 32, 44, 13);
+                        ctx.fillStyle = '#f8fafc'; ctx.fillRect(sx + 84, L.rail - 31, 42, 11);
+                        ctx.fillStyle = '#16a34a'; ctx.fillRect(sx + 84, L.rail - 23, 42, 3);
+                        ctx.font = 'bold 7px "DotGothic16", "Noto Sans JP", sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillStyle = '#0f172a'; ctx.fillText(pal.st.jp, sx + 105, L.rail - 24);
+                        // Bench & blue vending machine
+                        ctx.fillStyle = '#78350f'; ctx.fillRect(sx + 60, L.rail - 16, 18, 2); ctx.fillRect(sx + 62, L.rail - 14, 2, 2); ctx.fillRect(sx + 74, L.rail - 14, 2, 2);
+                        ctx.fillStyle = '#2563eb'; ctx.fillRect(sx + 152, L.rail - 24, 8, 12);
+                        ctx.fillStyle = '#e0f2fe'; ctx.fillRect(sx + 153, L.rail - 22, 6, 4);
+                        ctx.fillStyle = '#f8fafc'; ctx.fillRect(sx + 154, L.rail - 16, 4, 2);
+                        // 2 waving passengers & navy-capped stationmaster
+                        this.pxKid(ctx, sx + 38, L.rail - 12, '#ec4899', '#2b1e19', 0, true);
+                        this.pxKid(ctx, sx + 122, L.rail - 12, '#0ea5e9', '#fbbf24', 0, true);
+                        this.pxKid(ctx, sx + 168, L.rail - 12, '#1e3a8a', '#1e293b', 0, true);
+                    }
+                });
+            },
+
+            railwayFrontLayer(ctx, pal, si) {
+                const L = this.lay, railCam = this.camX + 520 * si, period = 1520;
+                this.cells(railCam, period, (ri, cellX) => {
+                    if (Math.abs(ri + si) % 2 !== 0) return;
+                    const bx = cellX + 220, wB = 240;
+                    if (bx + wB < -20 || bx > this.w + 20) return;
+                    const topY = L.rail - 36;
+                    ctx.fillStyle = '#dc2626';
+                    ctx.fillRect(bx, topY, wB, 3);
+                    ctx.fillRect(bx, L.rail - 1, wB, 2);
+                    for (let k = 0; k < 6; k++) {
+                        const x0 = bx + k * 40, x1 = x0 + 20, x2 = x0 + 40;
+                        this.pxLine(ctx, x0, L.rail - 1, x1, topY + 2, '#dc2626', 2);
+                        this.pxLine(ctx, x1, topY + 2, x2, L.rail - 1, '#dc2626', 2);
+                    }
+                });
+            },
+
+            passingTrainLayer(ctx, pal) {
+                const pt = this.passTrain;
+                if (!pt) return;
+                const yRail = this.lay.rail - 6;
+                const px = Math.round(pt.x);
+                if (pt.kind === 'doctorYellow') {
+                    const carW = 40, carH = 14, gap = 2, noseLen = 18, cars = 4;
+                    const y = yRail - carH - 2;
+                    // Left lead aerodynamic nose
+                    for (let r = 0; r < carH; r++) {
+                        const nl = Math.round(noseLen * Math.pow(Math.min(1, (r + 1.5) / 10), 0.55));
+                        ctx.fillStyle = r < 9 ? '#facc15' : '#eab308'; ctx.fillRect(px - nl, y + r, nl, 1);
+                        if (r === 8 || r === 9) { ctx.fillStyle = '#1e3a8a'; ctx.fillRect(px - nl, y + r, nl, 1); }
+                    }
+                    ctx.fillStyle = '#fffbe0'; ctx.fillRect(px - noseLen + 2, y + 10, 3, 2);
+                    for (let c = 0; c < cars; c++) {
+                        const cx = px + c * (carW + gap);
+                        ctx.fillStyle = '#facc15'; ctx.fillRect(cx, y, carW, 9);
+                        ctx.fillStyle = '#eab308'; ctx.fillRect(cx, y + 9, carW, carH - 9);
+                        ctx.fillStyle = '#1e3a8a'; ctx.fillRect(cx, y + 8, carW, 2);
+                        for (let wx = cx + 3; wx < cx + carW - 4; wx += 6) {
+                            ctx.fillStyle = pal.lit ? '#fef08a' : '#bae6fd'; ctx.fillRect(wx, y + 2, 4, 4);
+                        }
+                        ctx.fillStyle = '#1e293b'; ctx.fillRect(cx + 5, y + carH, 6, 2); ctx.fillRect(cx + carW - 11, y + carH, 6, 2);
+                        if (c < cars - 1) ctx.fillRect(cx + carW, y + 2, gap, carH - 3);
+                    }
+                    const tx = px + cars * (carW + gap) - gap;
+                    for (let r = 0; r < carH; r++) {
+                        const nl = Math.round(noseLen * Math.pow(Math.min(1, (r + 1.5) / 10), 0.55));
+                        ctx.fillStyle = r < 9 ? '#facc15' : '#eab308'; ctx.fillRect(tx, y + r, nl, 1);
+                        if (r === 8 || r === 9) { ctx.fillStyle = '#1e3a8a'; ctx.fillRect(tx, y + r, nl, 1); }
+                    }
+                    ctx.fillStyle = '#ff4d6d'; ctx.fillRect(tx + noseLen - 5, y + 10, 3, 2);
+                } else if (pt.kind === 'steamSL') {
+                    const y = yRail - 16;
+                    // Smoke puffs trailing behind chimney
+                    for (let s = 0; s < 5; s++) {
+                        const age = (this.t * 3 + s * 0.9) % 4.5;
+                        const sx = Math.round(px + 6 + age * 16), sy = Math.round(y - 7 - age * 5);
+                        const sr = 2 + Math.round(age * 1.1);
+                        this.pxCircle(ctx, sx, sy, sr, age < 1.5 ? '#f8fafc' : '#cbd5e1');
+                    }
+                    // Black steam locomotive boiler + cab + chimney + brass dome + red cowcatcher
+                    ctx.fillStyle = '#1e293b'; ctx.fillRect(px, y + 4, 28, 9); ctx.fillRect(px + 20, y - 2, 12, 15);
+                    ctx.fillRect(px + 4, y - 3, 4, 7);
+                    ctx.fillStyle = '#fbbf24'; ctx.fillRect(px + 11, y + 1, 5, 4); ctx.fillRect(px - 2, y + 5, 2, 3);
+                    ctx.fillStyle = '#dc2626'; ctx.fillRect(px - 4, y + 10, 4, 4); ctx.fillRect(px + 2, y + 13, 22, 2);
+                    ctx.fillStyle = '#ffe39a'; ctx.fillRect(px + 23, y + 1, 6, 4);
+                    [4, 11, 18, 26].forEach(wx => this.pxCircle(ctx, px + wx, y + 14, 2, '#0f172a'));
+                    // Coal tender
+                    ctx.fillStyle = '#1e293b'; ctx.fillRect(px + 34, y + 5, 16, 8);
+                    ctx.fillStyle = '#0f172a'; ctx.fillRect(px + 36, y + 3, 12, 2);
+                    ctx.fillRect(px + 37, y + 13, 4, 3); ctx.fillRect(px + 44, y + 13, 4, 3);
+                    // 2 vintage brown wooden passenger coaches
+                    for (let c = 0; c < 2; c++) {
+                        const cx = px + 53 + c * 42;
+                        ctx.fillStyle = '#5c3824'; ctx.fillRect(cx, y + 1, 40, 13);
+                        ctx.fillStyle = '#334155'; ctx.fillRect(cx - 1, y - 1, 42, 3);
+                        for (let wx = cx + 3; wx < cx + 36; wx += 6) {
+                            ctx.fillStyle = '#ffe39a'; ctx.fillRect(wx, y + 4, 4, 5);
+                        }
+                        ctx.fillStyle = '#0f172a'; ctx.fillRect(cx + 5, y + 14, 6, 2); ctx.fillRect(cx + 29, y + 14, 6, 2);
+                    }
+                } else {
+                    // Shonan orange & green local commuter (3 boxy cars)
+                    const carW = 42, carH = 14, gap = 2;
+                    const y = yRail - carH - 2;
+                    for (let c = 0; c < 3; c++) {
+                        const cx = px + c * (carW + gap);
+                        ctx.fillStyle = '#15803d'; ctx.fillRect(cx, y, carW, carH);
+                        ctx.fillStyle = '#ea580c'; ctx.fillRect(cx, y + 7, carW, 4);
+                        for (let wx = cx + 3; wx < cx + carW - 4; wx += 6) {
+                            ctx.fillStyle = pal.lit ? '#ffe39a' : '#bae6fd'; ctx.fillRect(wx, y + 2, 4, 4);
+                        }
+                        ctx.fillStyle = '#1e293b'; ctx.fillRect(cx + 5, y + carH, 6, 2); ctx.fillRect(cx + carW - 11, y + carH, 6, 2);
+                        if (c < 2) ctx.fillRect(cx + carW, y + 2, gap, carH - 3);
+                    }
+                    ctx.fillStyle = '#fffbe0'; ctx.fillRect(px, y + 9, 2, 2);
+                    ctx.fillStyle = '#ff4d6d'; ctx.fillRect(px + 3 * (carW + gap) - gap - 2, y + 9, 2, 2);
+                }
+            },
+
             skySurpriseLayer(ctx, pal, si) {
                 const w = this.w, h = this.h;
+                // Subtle pastel dithered rainbow over Furano (6)
+                if (si === 6) {
+                    const rcx = Math.round(w * 0.55), rcy = this.lay.midBase + 16, rr = Math.round(h * 0.43);
+                    const cols = ['#fb7185', '#fbbf24', '#4ade80', '#38bdf8', '#a78bfa'];
+                    const xLim = Math.round(rr * 0.84);
+                    ctx.save();
+                    ctx.globalAlpha = 0.54;
+                    for (let dx = -xLim; dx <= xLim; dx++) {
+                        for (let b = 0; b < 5; b++) {
+                            const rNow = rr - b * 2;
+                            const dy = Math.round(Math.sqrt(Math.max(0, rNow * rNow - dx * dx)));
+                            const px = rcx + dx, py = rcy - dy;
+                            if (py >= 0 && py < this.lay.midBase - 14 && BAYER_4[py & 3][px & 3] < 10) {
+                                ctx.fillStyle = cols[b];
+                                ctx.fillRect(px, py, 1, 2);
+                            }
+                        }
+                    }
+                    ctx.restore();
+                }
                 // Hot-air balloons floating gently over Furano (6) and Fuji (4)
                 if (si === 4 || si === 6) {
                     const balloons = si === 6
@@ -20473,6 +20946,41 @@ CONVERSATION RULES:
                             break;
                     }
                 });
+                // Sparse foreground Japanese railway signal gantry (never blocks sky/landmarks!)
+                this.cells(this.camX * 1.75 + 910 * si, 2600, (ti, tx) => {
+                    if (si === 3 || si === 6) return;
+                    const pw = 96, topY = this.lay.rail - 68;
+                    if (tx + pw < -16 || tx > this.w + 16) return;
+                    const steel = '#334155', steelHi = '#64748b';
+                    // Slender latticed side masts rising cleanly from trackside to topY
+                    [tx, tx + pw - 5].forEach(mx => {
+                        ctx.fillStyle = steel; ctx.fillRect(mx, topY, 2, h - topY); ctx.fillRect(mx + 3, topY, 2, h - topY);
+                        for (let ly = topY + 6; ly < h; ly += 10) {
+                            ctx.fillStyle = steelHi; ctx.fillRect(mx + 2, ly, 1, 2);
+                        }
+                    });
+                    // Horizontal steel truss cross-beam
+                    ctx.fillStyle = steel; ctx.fillRect(tx - 4, topY, pw + 8, 2); ctx.fillRect(tx - 4, topY + 6, pw + 8, 2);
+                    for (let lx = tx; lx < tx + pw; lx += 8) {
+                        this.pxLine(ctx, lx, topY + 1, lx + 4, topY + 6, steelHi, 1);
+                        this.pxLine(ctx, lx + 4, topY + 6, lx + 8, topY + 1, steelHi, 1);
+                    }
+                    // Signal aspect boxes with glowing green/amber lamps
+                    const blink = Math.floor(this.t * 1.2 + ti) % 3 !== 0;
+                    [tx + 28, tx + pw - 34].forEach((sx, idx) => {
+                        ctx.fillStyle = '#0f172a'; ctx.fillRect(sx, topY - 4, 6, 14);
+                        ctx.fillStyle = (idx === 0 ? blink : !blink) ? '#22c55e' : '#166534';
+                        ctx.fillRect(sx + 2, topY - 2, 2, 3);
+                        ctx.fillStyle = (idx === 0 ? !blink : blink) ? '#facc15' : '#451a03';
+                        ctx.fillRect(sx + 2, topY + 4, 2, 3);
+                    });
+                    // Rural/mountain wooden snow-cap or tiny milepost board
+                    if (si === 2 || si === 4 || si === 5) {
+                        ctx.fillStyle = '#f8fafc'; ctx.fillRect(tx + Math.floor(pw / 2) - 5, topY + 1, 10, 5);
+                        ctx.fillStyle = '#1e293b'; ctx.fillRect(tx + Math.floor(pw / 2) - 3, topY + 3, 6, 1);
+                        if (pal.sea.snow) { ctx.fillStyle = '#f8fafc'; ctx.fillRect(tx - 4, topY - 2, pw + 8, 2); }
+                    }
+                });
             },
 
             particlesLayer(ctx, pal) {
@@ -20545,10 +21053,12 @@ CONVERSATION RULES:
                 this.trackGroundLayer(ctx, pal);
                 this.vignetteLayer(ctx, pal, si);
                 this.trackRailLayer(ctx, pal);
+                this.railwayBackLayer(ctx, pal, si);
             },
 
             renderFront(ctx, si) {
                 const pal = this.getPal(si);
+                this.railwayFrontLayer(ctx, pal, si);
                 this.fgLayer(ctx, pal, si);
                 this.particlesLayer(ctx, pal);
             },
@@ -20567,6 +21077,7 @@ CONVERSATION RULES:
                     ctx.save(); ctx.globalAlpha = st.blend; ctx.drawImage(this.layer, 0, 0); ctx.restore();
                 }
 
+                this.passingTrainLayer(ctx, this.getPal(st.blend < 0.5 ? st.i : st.next));
                 this.drawTrain(ctx, lit);
 
                 ctx.save();
