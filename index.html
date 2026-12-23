@@ -7072,24 +7072,36 @@
             width: 100%;
         }
 
-        /* ========== 8-BIT JAPANESE PIXEL SKYLINE BACKDROP ========== */
-        .pixel-skyline-bg {
-            position: fixed;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: 122px;
-            pointer-events: none;
-            z-index: 0;
-            opacity: 0.24;
-            overflow: hidden;
+        /* ========== KANAWORLD LIVING 8-BIT ANIME × GHIBLI BACKGROUND ========== */
+        body::before {
+            display: none !important;
         }
 
-        .pixel-skyline-bg svg {
-            width: 100%;
-            height: 100%;
-            display: block;
+        #kanaworld-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
             image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+        }
+
+        .word-card,
+        .drill3-arena,
+        .mascot-portrait-card,
+        .stat-card,
+        .panel,
+        .session-setup,
+        .pixel-buddy-bar {
+            background: rgba(255, 255, 255, 0.94) !important;
+            backdrop-filter: blur(5px);
         }
 
         /* ========== JUICY CARTOON & PIXEL MICRO-ANIMATIONS ========== */
@@ -7173,58 +7185,6 @@
 </head>
 
 <body>
-    <!-- 8-BIT JAPANESE PIXEL SKYLINE BACKDROP (PURELY VISUAL) -->
-    <div class="pixel-skyline-bg" id="pixel-skyline-bg" aria-hidden="true">
-        <svg viewBox="0 0 320 48" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges">
-            <!-- Stepped Pixel Hills -->
-            <rect x="0" y="38" width="320" height="10" fill="var(--border-ink)" opacity="0.28"/>
-            <rect x="0" y="35" width="76" height="3" fill="var(--border-ink)" opacity="0.24"/>
-            <rect x="242" y="34" width="78" height="4" fill="var(--border-ink)" opacity="0.24"/>
-            <!-- Pixel Mount Fuji -->
-            <rect x="114" y="34" width="92" height="4" fill="var(--border-ink)" opacity="0.38"/>
-            <rect x="122" y="30" width="76" height="4" fill="var(--border-ink)" opacity="0.38"/>
-            <rect x="130" y="26" width="60" height="4" fill="var(--border-ink)" opacity="0.38"/>
-            <rect x="138" y="22" width="44" height="4" fill="var(--border-ink)" opacity="0.38"/>
-            <rect x="145" y="18" width="30" height="4" fill="var(--border-ink)" opacity="0.38"/>
-            <rect x="150" y="14" width="20" height="4" fill="#ffffff"/>
-            <rect x="146" y="18" width="28" height="3" fill="#ffffff"/>
-            <rect x="142" y="21" width="6" height="2" fill="#ffffff"/>
-            <rect x="152" y="21" width="6" height="3" fill="#ffffff"/>
-            <rect x="163" y="21" width="9" height="2" fill="#ffffff"/>
-            <!-- Pixel Torii Gate (Left) -->
-            <rect x="44" y="20" width="30" height="3" fill="var(--accent)"/>
-            <rect x="42" y="18" width="34" height="2" fill="var(--border-ink)"/>
-            <rect x="47" y="25" width="24" height="2" fill="var(--accent)"/>
-            <rect x="49" y="23" width="3" height="15" fill="var(--accent)"/>
-            <rect x="66" y="23" width="3" height="15" fill="var(--accent)"/>
-            <rect x="57" y="22" width="4" height="4" fill="var(--border-ink)"/>
-            <!-- Pixel Sakura Trees -->
-            <rect x="18" y="29" width="3" height="9" fill="var(--border-ink)" opacity="0.5"/>
-            <rect x="12" y="21" width="15" height="8" fill="var(--accent)"/>
-            <rect x="14" y="18" width="11" height="3" fill="var(--accent2)"/>
-            <rect x="92" y="31" width="3" height="7" fill="var(--border-ink)" opacity="0.5"/>
-            <rect x="87" y="25" width="13" height="6" fill="var(--accent)"/>
-            <rect x="89" y="22" width="9" height="3" fill="var(--accent2)"/>
-            <!-- Pixel Kyoto Pagoda (Right) -->
-            <rect x="256" y="29" width="18" height="9" fill="var(--border-ink)" opacity="0.46"/>
-            <rect x="251" y="27" width="28" height="2" fill="var(--border-ink)"/>
-            <rect x="258" y="21" width="14" height="6" fill="var(--border-ink)" opacity="0.46"/>
-            <rect x="253" y="19" width="24" height="2" fill="var(--border-ink)"/>
-            <rect x="260" y="13" width="10" height="6" fill="var(--border-ink)" opacity="0.46"/>
-            <rect x="256" y="11" width="18" height="2" fill="var(--border-ink)"/>
-            <rect x="264" y="5" width="2" height="6" fill="var(--accent)"/>
-            <!-- Distant Sakura Tree (Far Right) -->
-            <rect x="296" y="28" width="3" height="10" fill="var(--border-ink)" opacity="0.5"/>
-            <rect x="290" y="20" width="15" height="8" fill="var(--accent)"/>
-            <rect x="293" y="17" width="9" height="3" fill="var(--accent2)"/>
-            <!-- Tiny Pixel Stars -->
-            <rect x="34" y="8" width="2" height="2" fill="var(--yellow)"/>
-            <rect x="108" y="10" width="2" height="2" fill="var(--sky)"/>
-            <rect x="218" y="9" width="2" height="2" fill="var(--yellow)"/>
-            <rect x="282" y="7" width="2" height="2" fill="var(--sky)"/>
-        </svg>
-    </div>
-
     <header>
         <div class="container">
             <div class="header-inner">
@@ -7284,6 +7244,7 @@
                 <span class="pixel-speech" id="pixel-pet-speech">Sẵn sàng luyện gõ để tăng EXP</span>
                 <div class="theme-picker-wrap" id="theme-swatch-bar" title="Chọn giao diện màu sắc"></div>
                 <button type="button" class="pixel-switch-btn" id="btn-ui-style" onclick="cycleUiStyle()" title="Đổi kiểu nét viền Comic / 8-Bit / Mềm">Nét: Comic</button>
+                <button type="button" class="pixel-switch-btn" id="btn-world-scene" onclick="cycleWorldScene()" title="Đổi khung cảnh nền Nhật Bản động">Cảnh: Bình minh</button>
                 <button type="button" class="pixel-switch-btn" onclick="cyclePixelBuddyPet()">Đổi Pet</button>
             </div>
         </div>
@@ -11838,6 +11799,7 @@
         // Mascot Reactions (Both 3D & Live2D + Pixel Buddy EXP)
         function onMascotTypingHit(isValid = true) {
             _lastUserTypingTimestamp = Date.now();
+            if (isValid && typeof KanaWorldEngine !== 'undefined') KanaWorldEngine.onKeyHit();
             if (is3DMascotActive()) {
                 if (isValid && ThreeMascotEngine.emotion === 'idle') ThreeMascotEngine.setEmotion('hit', 0.2);
                 return;
@@ -11886,6 +11848,7 @@
 
         function onMascotComboCheer(streak) {
             if (typeof grantPixelBuddyXP === 'function') grantPixelBuddyXP(15, `Chuỗi x${streak}!`);
+            if (typeof KanaWorldEngine !== 'undefined') KanaWorldEngine.onCombo(streak);
             if (is3DMascotActive()) {
                 ThreeMascotEngine.setEmotion('love', 2.2);
                 return;
@@ -12294,6 +12257,7 @@
                 onMascotWordCorrect();
                 if (typeof spawnPixelSparkBurst === 'function') spawnPixelSparkBurst(inputEl || cardEl, 10);
                 if (typeof spawnComicWordStamp === 'function') spawnComicWordStamp(cardEl);
+                if (typeof KanaWorldEngine !== 'undefined') KanaWorldEngine.onWordComplete(w.kanji || w.hiragana, typingStreak);
                 if (typeof TypingSFX !== 'undefined') {
                     if (typingStreak >= 5 && typingStreak % 5 === 0) TypingSFX.playCombo(typingStreak);
                     else TypingSFX.playCorrect();
@@ -16533,6 +16497,7 @@ CONVERSATION RULES:
                     }
                     if (typeof spawnPixelSparkBurst === 'function') spawnPixelSparkBurst(inp, 8);
                     if (typeof spawnComicWordStamp === 'function') spawnComicWordStamp(box);
+                    if (typeof KanaWorldEngine !== 'undefined') KanaWorldEngine.onWordComplete(w.kanji || w.hiragana, drill3Session.streak);
                     if (drill3Session.streak > 0 && drill3Session.streak % 5 === 0) {
                         if (typeof onMascotComboCheer === 'function') onMascotComboCheer(drill3Session.streak);
                         if (typeof TypingSFX !== 'undefined') TypingSFX.playCombo(drill3Session.streak);
@@ -17638,136 +17603,739 @@ CONVERSATION RULES:
             document.getElementById('kana-cheat-modal')?.classList.remove('open');
         }
 
-        // ========== CARTOON & 8-BIT PIXEL SKY CANVAS (CLOUDS, HEARTS, STARS, PETALS) ==========
-        (function initNatureCanvas() {
-            const canvas = document.createElement('canvas');
-            canvas.id = 'nature-canvas';
-            canvas.style.position = 'fixed';
-            canvas.style.top = '0';
-            canvas.style.left = '0';
-            canvas.style.width = '100%';
-            canvas.style.height = '100%';
-            canvas.style.pointerEvents = 'none';
-            canvas.style.zIndex = '0';
-            document.body.insertBefore(canvas, document.body.firstChild);
+        // ========== KANAWORLD: 5 LIVING 8-BIT ANIME × GHIBLI JAPANESE DIORAMAS ==========
+        const WORLD_SCENES = [
+            { key: 'sakura',  label: 'Bình minh' },
+            { key: 'ghibli',  label: 'Hoàng hôn' },
+            { key: 'matsuri', label: 'Đêm lễ hội' },
+            { key: 'snow',    label: 'Tuyết Fuji' },
+            { key: 'retro',   label: 'Tokyo 8-Bit' }
+        ];
 
-            const ctx = canvas.getContext('2d');
-            ctx.imageSmoothingEnabled = false;
-            let w, h;
-            function resize() {
-                w = canvas.width = window.innerWidth;
-                h = canvas.height = window.innerHeight;
-            }
-            window.addEventListener('resize', resize);
-            resize();
+        const KanaWorldEngine = {
+            sceneKey: 'sakura',
+            canvas: null,
+            ctx: null,
+            pixelScale: 3,
+            w: 420,
+            h: 240,
+            t: 0,
+            mouseNX: 0,
+            mouseNY: 0,
+            smoothMX: 0,
+            smoothMY: 0,
+            trainX: -60,
+            trainBoost: 0,
+            windBoost: 0,
+            rafId: null,
+            clouds: [],
+            stars: [],
+            particles: [],
+            fireworks: [],
+            spiritLanterns: [],
+            shootingStars: [],
+            birds: [],
+            steamPuffs: [],
+            fireflies: [],
 
-            const particles = [];
-            const shootingStars = [];
-            const count = 42;
-            for (let i = 0; i < count; i++) {
-                const r = Math.random();
-                let type = 'sakura';
-                if (r < 0.24) type = 'pixelStar';
-                else if (r < 0.44) type = 'pixelHeart';
-                else if (r < 0.62) type = 'pixelPetal';
-                else if (r < 0.74) type = 'pixelCloud';
-                particles.push({
-                    x: Math.random() * w,
-                    y: Math.random() * h,
-                    size: type === 'pixelCloud' ? 6 : (type === 'sakura' ? 6 + Math.random() * 6 : 4),
-                    speedX: type === 'pixelCloud' ? (0.28 + Math.random() * 0.25) : (Math.random() - 0.35) * 0.9,
-                    speedY: type === 'pixelCloud' ? 0 : (0.38 + Math.random() * 0.78),
-                    rot: Math.random() * 360,
-                    rotSpeed: (Math.random() - 0.5) * 1.1,
-                    type,
-                    paletteSlot: Math.floor(Math.random() * 4),
-                    alpha: type === 'pixelCloud' ? 0.42 : (0.32 + Math.random() * 0.26)
-                });
-            }
+            init() {
+                if (this.canvas) return;
+                const canvas = document.createElement('canvas');
+                canvas.id = 'kanaworld-canvas';
+                document.body.insertBefore(canvas, document.body.firstChild);
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.resize();
+                this.seedEntities();
 
-            function drawParticle(p) {
-                const palette = window.__currentThemeParticleColors || ['#ff8fab', '#fbbf24', '#7dd3fc', '#ffb3c6'];
-                ctx.save();
-                ctx.translate(Math.round(p.x), Math.round(p.y));
-                ctx.globalAlpha = p.alpha;
-                const u = p.size;
+                window.addEventListener('resize', () => this.resize());
+                window.addEventListener('mousemove', (e) => {
+                    const iw = window.innerWidth || 1;
+                    const ih = window.innerHeight || 1;
+                    this.mouseNX = (e.clientX / iw) * 2 - 1;
+                    this.mouseNY = (e.clientY / ih) * 2 - 1;
+                }, { passive: true });
 
-                if (p.type === 'pixelCloud') {
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(-u * 2, 0, u * 6, u * 2);
-                    ctx.fillRect(-u, -u, u * 4, u);
-                    ctx.fillRect(0, -u * 1.6, u * 2, u);
-                    ctx.fillStyle = 'rgba(39,35,67,0.08)';
-                    ctx.fillRect(-u * 2, u * 2, u * 6, Math.max(2, u * 0.4));
-                } else if (p.type === 'pixelHeart') {
-                    ctx.fillStyle = palette[p.paletteSlot % palette.length];
-                    ctx.fillRect(-u * 2, -u, u, u);
-                    ctx.fillRect(0, -u, u, u);
-                    ctx.fillRect(-u * 3, 0, u * 5, u);
-                    ctx.fillRect(-u * 2, u, u * 3, u);
-                    ctx.fillRect(-u, u * 2, u, u);
-                } else if (p.type === 'pixelStar') {
-                    ctx.fillStyle = palette[p.paletteSlot % palette.length];
-                    ctx.fillRect(-u * 0.5, -u * 1.5, u, u * 3);
-                    ctx.fillRect(-u * 1.5, -u * 0.5, u * 3, u);
-                } else if (p.type === 'pixelPetal') {
-                    ctx.fillStyle = palette[p.paletteSlot % palette.length];
-                    ctx.fillRect(-u, -u, u * 2, u);
-                    ctx.fillRect(0, 0, u * 2, u);
-                } else {
-                    ctx.fillStyle = palette[p.paletteSlot % palette.length];
-                    ctx.rotate((p.rot * Math.PI) / 180);
-                    ctx.beginPath();
-                    ctx.moveTo(0, 0);
-                    ctx.bezierCurveTo(-u / 2, -u, -u, -u * 1.45, 0, -u * 1.9);
-                    ctx.bezierCurveTo(u, -u * 1.45, u / 2, -u, 0, 0);
-                    ctx.fill();
-                }
-                ctx.restore();
-            }
+                const loop = () => {
+                    this.rafId = requestAnimationFrame(loop);
+                    if (document.hidden) return;
+                    this.update();
+                    this.draw();
+                };
+                this.rafId = requestAnimationFrame(loop);
+            },
 
-            function loop() {
-                ctx.clearRect(0, 0, w, h);
-                particles.forEach(p => {
-                    p.x += p.speedX;
-                    p.y += p.speedY;
-                    p.rot += p.rotSpeed;
-                    if (p.y > h + 30) { p.y = -30; p.x = Math.random() * w; }
-                    if (p.x > w + 50) { p.x = -46; }
-                    if (p.x < -50) { p.x = w + 46; }
-                    drawParticle(p);
-                });
-                // Occasional stepped 8-bit shooting star
-                if (shootingStars.length < 2 && Math.random() < 0.008) {
-                    shootingStars.push({
-                        x: Math.random() * w * 0.7,
-                        y: Math.random() * h * 0.35,
-                        vx: 7 + Math.random() * 4,
-                        vy: 3.5 + Math.random() * 2,
+            resize() {
+                if (!this.canvas) return;
+                const iw = window.innerWidth || 1280;
+                const ih = window.innerHeight || 720;
+                this.w = Math.max(240, Math.ceil(iw / this.pixelScale));
+                this.h = Math.max(160, Math.ceil(ih / this.pixelScale));
+                this.canvas.width = this.w;
+                this.canvas.height = this.h;
+                if (this.ctx) this.ctx.imageSmoothingEnabled = false;
+            },
+
+            seedEntities() {
+                this.clouds = Array.from({ length: 7 }, (_, i) => ({
+                    x: (i / 7) * 520 + Math.random() * 60,
+                    y: 16 + (i % 3) * 19 + Math.random() * 10,
+                    w: 30 + (i % 3) * 16,
+                    spd: 0.06 + (i % 3) * 0.035,
+                    layer: i % 2
+                }));
+                this.stars = Array.from({ length: 58 }, () => ({
+                    rx: Math.random(),
+                    ry: Math.random() * 0.56,
+                    phase: Math.random() * Math.PI * 2,
+                    big: Math.random() < 0.22
+                }));
+                this.particles = Array.from({ length: 34 }, () => ({
+                    rx: Math.random(),
+                    ry: Math.random(),
+                    vx: -0.14 - Math.random() * 0.24,
+                    vy: 0.16 + Math.random() * 0.28,
+                    phase: Math.random() * Math.PI * 2,
+                    sz: Math.random() < 0.35 ? 2 : 1
+                }));
+                this.birds = Array.from({ length: 5 }, (_, i) => ({
+                    x: Math.random() * 480,
+                    y: 26 + i * 11 + Math.random() * 14,
+                    spd: 0.32 + Math.random() * 0.18,
+                    phase: Math.random() * 6.28
+                }));
+                this.fireflies = Array.from({ length: 16 }, () => ({
+                    rx: Math.random(),
+                    ry: 0.55 + Math.random() * 0.3,
+                    phase: Math.random() * 6.28,
+                    spd: 0.015 + Math.random() * 0.02
+                }));
+                this.steamPuffs = [];
+            },
+
+            setScene(key) {
+                this.sceneKey = WORLD_SCENES.some(s => s.key === key) ? key : 'sakura';
+                localStorage.setItem('kanapop_world_scene', this.sceneKey);
+                const cfg = WORLD_SCENES.find(s => s.key === this.sceneKey) || WORLD_SCENES[0];
+                const btn = document.getElementById('btn-world-scene');
+                if (btn) btn.textContent = `Cảnh: ${cfg.label}`;
+            },
+
+            onKeyHit() {
+                this.trainBoost = Math.min(2.6, this.trainBoost + 0.45);
+                this.windBoost = Math.min(1.6, this.windBoost + 0.3);
+            },
+
+            onWordComplete(wordText, streak = 1) {
+                this.trainBoost = Math.min(3.2, this.trainBoost + 1.0);
+                this.spawnFirework(null, null, streak >= 5 ? 16 : 12);
+                this.spawnSpiritLantern(wordText || '花');
+            },
+
+            onCombo(streak = 5) {
+                this.trainBoost = 3.8;
+                this.windBoost = 1.8;
+                const w = this.w;
+                const h = this.h;
+                this.spawnFirework(w * 0.28, h * 0.24, 18);
+                setTimeout(() => this.spawnFirework(w * 0.52, h * 0.18, 20), 160);
+                setTimeout(() => this.spawnFirework(w * 0.74, h * 0.26, 18), 320);
+                this.shootingStars.push({ x: w * 0.1, y: 12, vx: 3.4, vy: 1.5, life: 1.0 });
+                this.shootingStars.push({ x: w * 0.35, y: 8, vx: 3.2, vy: 1.4, life: 1.0 });
+            },
+
+            spawnFirework(tx = null, ty = null, count = 14) {
+                if (this.fireworks.length > 60) return;
+                const pal = window.__currentThemeParticleColors || ['#ff5c8a', '#fbbf24', '#7dd3fc', '#ffffff'];
+                const cx = tx !== null ? tx : (this.w * (0.18 + Math.random() * 0.64));
+                const cy = ty !== null ? ty : (this.h * (0.14 + Math.random() * 0.28));
+                const c1 = pal[Math.floor(Math.random() * pal.length)];
+                const c2 = '#fff7d6';
+                for (let i = 0; i < count; i++) {
+                    const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+                    const spd = 0.65 + Math.random() * 0.75;
+                    this.fireworks.push({
+                        x: cx,
+                        y: cy,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd,
                         life: 1.0,
-                        slot: Math.floor(Math.random() * 4)
+                        color: i % 3 === 0 ? c2 : c1
                     });
                 }
-                const palette = window.__currentThemeParticleColors || ['#ff8fab', '#fbbf24', '#7dd3fc', '#ffb3c6'];
-                for (let i = shootingStars.length - 1; i >= 0; i--) {
-                    const st = shootingStars[i];
-                    ctx.save();
-                    ctx.globalAlpha = Math.max(0, st.life * 0.65);
-                    ctx.fillStyle = palette[st.slot % palette.length];
-                    for (let k = 0; k < 5; k++) {
-                        const sz = Math.max(2, 6 - k);
-                        ctx.fillRect(Math.round(st.x - k * st.vx * 1.6), Math.round(st.y - k * st.vy * 1.6), sz, sz);
-                    }
-                    ctx.restore();
+            },
+
+            spawnSpiritLantern(text) {
+                if (this.spiritLanterns.length >= 6) this.spiritLanterns.shift();
+                this.spiritLanterns.push({
+                    x: this.w * (0.2 + Math.random() * 0.6),
+                    y: this.h * 0.74,
+                    vy: -0.34 - Math.random() * 0.16,
+                    phase: Math.random() * 6.28,
+                    life: 1.0,
+                    text: String(text || '').slice(0, 6)
+                });
+            },
+
+            update() {
+                this.t += 0.04;
+                this.smoothMX += (this.mouseNX - this.smoothMX) * 0.05;
+                this.smoothMY += (this.mouseNY - this.smoothMY) * 0.05;
+                this.trainBoost *= 0.96;
+                this.windBoost *= 0.95;
+
+                // Clouds
+                this.clouds.forEach(c => {
+                    c.x += c.spd + this.windBoost * 0.08;
+                    if (c.x - c.w > this.w + 20) c.x = -c.w - 10;
+                });
+
+                // Passing Pixel Shinkansen / Enoden / Monorail
+                const baseTrainSpd = this.sceneKey === 'retro' ? 0.95 : (this.sceneKey === 'sakura' ? 0.72 : 0.52);
+                this.trainX += baseTrainSpd + this.trainBoost;
+                if (this.trainX > this.w + 130) this.trainX = -110;
+
+                // Petals / Snow
+                this.particles.forEach(p => {
+                    p.rx += (p.vx - this.windBoost * 0.35) / this.w;
+                    p.ry += (p.vy * (this.sceneKey === 'snow' ? 1.1 : 0.8)) / this.h;
+                    if (p.rx < -0.05) p.rx = 1.04;
+                    if (p.ry > 0.88) { p.ry = -0.03; p.rx = Math.random(); }
+                });
+
+                // Birds
+                this.birds.forEach(b => {
+                    b.x += b.spd;
+                    if (b.x > this.w + 24) { b.x = -20; b.y = 24 + Math.random() * (this.h * 0.25); }
+                });
+
+                // Onsen Steam (Snow scene)
+                if (this.sceneKey === 'snow' && Math.random() < 0.14 && this.steamPuffs.length < 18) {
+                    this.steamPuffs.push({
+                        x: this.w * 0.78 + (Math.random() - 0.5) * 14,
+                        y: Math.floor(this.h * 0.78),
+                        vy: -0.22 - Math.random() * 0.15,
+                        r: 3 + Math.random() * 2,
+                        life: 1.0
+                    });
+                }
+                for (let i = this.steamPuffs.length - 1; i >= 0; i--) {
+                    const s = this.steamPuffs[i];
+                    s.y += s.vy;
+                    s.x += Math.sin(this.t + i) * 0.12;
+                    s.r += 0.04;
+                    s.life -= 0.012;
+                    if (s.life <= 0) this.steamPuffs.splice(i, 1);
+                }
+
+                // Ambient Matsuri fireworks
+                if (this.sceneKey === 'matsuri' && Math.random() < 0.008) {
+                    this.spawnFirework(null, null, 14);
+                }
+
+                // Shooting stars (Matsuri & Snow & rare Ghibli)
+                if ((this.sceneKey === 'matsuri' || this.sceneKey === 'snow') && this.shootingStars.length < 2 && Math.random() < 0.005) {
+                    this.shootingStars.push({ x: Math.random() * this.w * 0.65, y: 8 + Math.random() * 28, vx: 2.8, vy: 1.25, life: 1.0 });
+                }
+                for (let i = this.shootingStars.length - 1; i >= 0; i--) {
+                    const st = this.shootingStars[i];
                     st.x += st.vx;
                     st.y += st.vy;
                     st.life -= 0.025;
-                    if (st.life <= 0 || st.x > w + 80 || st.y > h + 80) shootingStars.splice(i, 1);
+                    if (st.life <= 0 || st.x > this.w + 30) this.shootingStars.splice(i, 1);
                 }
-                requestAnimationFrame(loop);
+
+                // Fireworks
+                for (let i = this.fireworks.length - 1; i >= 0; i--) {
+                    const f = this.fireworks[i];
+                    f.x += f.vx;
+                    f.y += f.vy;
+                    f.vy += 0.02;
+                    f.vx *= 0.97;
+                    f.life -= 0.022;
+                    if (f.life <= 0) this.fireworks.splice(i, 1);
+                }
+
+                // Rising Spirit Lanterns carrying mastered Japanese words
+                for (let i = this.spiritLanterns.length - 1; i >= 0; i--) {
+                    const l = this.spiritLanterns[i];
+                    l.y += l.vy;
+                    l.x += Math.sin(this.t * 0.8 + l.phase) * 0.16;
+                    l.life -= 0.0065;
+                    if (l.life <= 0 || l.y < -18) this.spiritLanterns.splice(i, 1);
+                }
+            },
+
+            getPalette() {
+                const s = this.sceneKey;
+                if (s === 'ghibli') {
+                    return {
+                        sky: ['#4a3f7e', '#9c528b', '#e27d60', '#f6b970', '#ffe3a8'],
+                        sun: '#fff2b2', sunRim: '#ff9d5c',
+                        cloudTop: '#fff3da', cloudShd: '#cf7d8a',
+                        farMtn: '#6f4e7c', fuji: '#4d3b66', snow: '#ffdfb0',
+                        hill: '#2e2b47', town: '#262038', roof: '#412f4c',
+                        water: ['#614169', '#a65a6e', '#d68f66'],
+                        bridge: '#362d47', train: '#3c7a57', trainStripe: '#ffe49e',
+                        accent: '#ff6b6b', leaf1: '#c85a6f', leaf2: '#f4a261', night: true
+                    };
+                }
+                if (s === 'matsuri') {
+                    return {
+                        sky: ['#0f172a', '#1b264f', '#2c3568', '#4d3a70', '#7e4a76'],
+                        sun: '#fef9c3', sunRim: '#94a3b8',
+                        cloudTop: '#4c5188', cloudShd: '#28305a',
+                        farMtn: '#1f284c', fuji: '#181e3a', snow: '#cbd5e1',
+                        hill: '#141933', town: '#0f1328', roof: '#1d2240',
+                        water: ['#162042', '#232c57', '#353166'],
+                        bridge: '#1e2442', train: '#e2e8f0', trainStripe: '#ff5c8a',
+                        accent: '#ef4444', leaf1: '#9d4edd', leaf2: '#ff85a1', night: true
+                    };
+                }
+                if (s === 'snow') {
+                    return {
+                        sky: ['#b7dcfa', '#d4ebfc', '#eaf5fe', '#f7fbff', '#fff4f7'],
+                        sun: '#fffdf2', sunRim: '#ffe5a3',
+                        cloudTop: '#ffffff', cloudShd: '#cde1f2',
+                        farMtn: '#9ec0df', fuji: '#5b82ab', snow: '#ffffff',
+                        hill: '#c8dceb', town: '#6f7e91', roof: '#eef4fa',
+                        water: ['#8ab7db', '#a7cde8', '#c6e0f3'],
+                        bridge: '#64748b', train: '#ffffff', trainStripe: '#ef4444',
+                        accent: '#e11d48', leaf1: '#7097a8', leaf2: '#ffffff', night: false
+                    };
+                }
+                if (s === 'retro') {
+                    return {
+                        sky: ['#9be2fe', '#c5ecff', '#ffe2f3', '#fff4d9', '#fffbe8'],
+                        sun: '#fff176', sunRim: '#ff85a1',
+                        cloudTop: '#ffffff', cloudShd: '#ffd1e6',
+                        farMtn: '#a3b8f2', fuji: '#6d82d9', snow: '#ffedf6',
+                        hill: '#554983', town: '#463e70', roof: '#ff85a1',
+                        water: ['#78b7f0', '#96caf6', '#ffc2dd'],
+                        bridge: '#474270', train: '#38bdf8', trainStripe: '#fef08a',
+                        accent: '#ff4d6d', leaf1: '#f472b6', leaf2: '#a78bfa', night: false
+                    };
+                }
+                // Default: Sakura Bình minh
+                return {
+                    sky: ['#8ecae6', '#b8e0f5', '#e7f1fa', '#ffe8f0', '#fff7e8'],
+                    sun: '#fff6cc', sunRim: '#ffd6e0',
+                    cloudTop: '#ffffff', cloudShd: '#e1edf8',
+                    farMtn: '#a8bada', fuji: '#5c72a3', snow: '#ffffff',
+                    hill: '#6984a8', town: '#4b5575', roof: '#374161',
+                    water: ['#8ec2e2', '#aad2ea', '#f7dbe8'],
+                    bridge: '#475569', train: '#ffffff', trainStripe: '#38bdf8',
+                    accent: '#ef4444', leaf1: '#ff7aa2', leaf2: '#ffc2d4', night: false
+                };
+            },
+
+            drawBandSky(ctx, w, h, bands) {
+                const skyH = Math.floor(h * 0.86);
+                const bandH = Math.ceil(skyH / bands.length);
+                for (let i = 0; i < bands.length; i++) {
+                    const y = i * bandH;
+                    ctx.fillStyle = bands[i];
+                    ctx.fillRect(0, y, w, bandH + 1);
+                    // Dithered pixel seam between sky bands for authentic 8-bit anime look
+                    if (i < bands.length - 1) {
+                        ctx.fillStyle = bands[i + 1];
+                        const seamY = y + bandH - 1;
+                        for (let x = 0; x < w; x += 2) {
+                            ctx.fillRect(x, seamY, 1, 1);
+                            ctx.fillRect(x + 1, seamY - 1, 1, 1);
+                        }
+                    }
+                }
+            },
+
+            drawCloud(ctx, cx, cy, cw, topCol, shdCol) {
+                const x = Math.round(cx);
+                const y = Math.round(cy);
+                const h1 = Math.max(5, Math.floor(cw * 0.22));
+                ctx.fillStyle = shdCol;
+                ctx.fillRect(x + 2, y + 3, cw, h1);
+                ctx.fillStyle = topCol;
+                ctx.fillRect(x, y, cw, h1);
+                ctx.fillRect(x + Math.floor(cw * 0.16), y - 4, Math.floor(cw * 0.56), 5);
+                ctx.fillRect(x + Math.floor(cw * 0.34), y - 7, Math.floor(cw * 0.28), 4);
+            },
+
+            drawFuji(ctx, cx, baseY, mw, mh, bodyCol, snowCol) {
+                const steps = 18;
+                for (let i = 0; i < steps; i++) {
+                    const ratio = i / (steps - 1);
+                    const rowY = Math.round(baseY - mh * (1 - ratio));
+                    const rowW = Math.round(mw * (0.14 + ratio * ratio * 0.86));
+                    const rowH = Math.ceil(mh / steps) + 1;
+                    const x0 = Math.round(cx - rowW / 2);
+                    ctx.fillStyle = bodyCol;
+                    ctx.fillRect(x0, rowY, rowW, rowH);
+                    // Classic jagged Mount Fuji snow cap
+                    if (i < 6) {
+                        ctx.fillStyle = snowCol;
+                        const capW = i === 5 ? Math.round(rowW * 0.72) : rowW;
+                        const capX = Math.round(cx - capW / 2);
+                        ctx.fillRect(capX, rowY, capW, rowH);
+                        if (i === 5) {
+                            ctx.fillRect(capX - 2, rowY + 1, 2, 2);
+                            ctx.fillRect(capX + capW, rowY + 1, 2, 2);
+                        }
+                    }
+                }
+            },
+
+            drawTorii(ctx, x, baseY, accentCol, darkCol, snowCap = false) {
+                const rx = Math.round(x);
+                const by = Math.round(baseY);
+                ctx.fillStyle = accentCol;
+                ctx.fillRect(rx, by - 22, 3, 22);
+                ctx.fillRect(rx + 18, by - 22, 3, 22);
+                ctx.fillRect(rx - 3, by - 16, 27, 2);
+                ctx.fillRect(rx - 5, by - 23, 31, 3);
+                ctx.fillStyle = darkCol;
+                ctx.fillRect(rx - 6, by - 25, 33, 2);
+                ctx.fillRect(rx + 9, by - 21, 3, 5);
+                if (snowCap) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(rx - 5, by - 26, 31, 2);
+                }
+            },
+
+            drawPagoda(ctx, x, baseY, darkCol, accentCol, lit = false, snowCap = false) {
+                const rx = Math.round(x);
+                const by = Math.round(baseY);
+                ctx.fillStyle = accentCol;
+                ctx.fillRect(rx + 11, by - 56, 2, 12);
+                for (let f = 0; f < 4; f++) {
+                    const fw = 22 - f * 2;
+                    const fx = rx + 12 - Math.floor(fw / 2);
+                    const fy = by - (f + 1) * 10;
+                    ctx.fillStyle = darkCol;
+                    ctx.fillRect(fx + 2, fy + 2, fw - 4, 8);
+                    ctx.fillRect(fx - 3, fy, fw + 6, 3);
+                    if (lit) {
+                        ctx.fillStyle = '#fde68a';
+                        ctx.fillRect(fx + 5, fy + 5, 2, 2);
+                        ctx.fillRect(fx + fw - 7, fy + 5, 2, 2);
+                    }
+                    if (snowCap) {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(fx - 2, fy - 1, fw + 4, 2);
+                    }
+                }
+            },
+
+            drawSakuraTree(ctx, x, baseY, trunkCol, leaf1, leaf2, sway) {
+                const rx = Math.round(x);
+                const by = Math.round(baseY);
+                const sx = Math.round(sway);
+                ctx.fillStyle = trunkCol;
+                ctx.fillRect(rx + 6, by - 11, 3, 11);
+                ctx.fillStyle = leaf1;
+                ctx.fillRect(rx + sx, by - 19, 15, 9);
+                ctx.fillRect(rx + 2 + sx, by - 23, 11, 5);
+                ctx.fillStyle = leaf2;
+                ctx.fillRect(rx + 2 + sx, by - 22, 9, 4);
+                ctx.fillRect(rx + 9 + sx, by - 18, 5, 3);
+            },
+
+            drawTokyoTower(ctx, cx, baseY) {
+                const x = Math.round(cx);
+                const by = Math.round(baseY);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(x - 14, by - 10, 6, 10);
+                ctx.fillRect(x + 8, by - 10, 6, 10);
+                ctx.fillRect(x - 10, by - 24, 20, 14);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(x - 11, by - 28, 22, 5);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(x - 7, by - 44, 14, 16);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(x - 5, by - 54, 10, 10);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(x - 3, by - 66, 6, 12);
+                ctx.fillStyle = '#fef08a';
+                ctx.fillRect(x - 1, by - 76, 2, 10);
+                if (Math.sin(this.t * 4) > 0) {
+                    ctx.fillStyle = '#ff4d6d';
+                    ctx.fillRect(x - 1, by - 78, 2, 2);
+                }
+            },
+
+            drawFerrisWheel(ctx, cx, cy, r) {
+                const x = Math.round(cx);
+                const y = Math.round(cy);
+                // Support legs
+                ctx.fillStyle = '#6d5c9c';
+                for (let k = 0; k < 14; k++) {
+                    ctx.fillRect(x - Math.floor(k * 0.7), y + k, 2, 1);
+                    ctx.fillRect(x + Math.floor(k * 0.7), y + k, 2, 1);
+                }
+                const spokes = 8;
+                for (let i = 0; i < spokes; i++) {
+                    const a = this.t * 0.28 + (i * Math.PI * 2) / spokes;
+                    const gx = Math.round(x + Math.cos(a) * r);
+                    const gy = Math.round(y + Math.sin(a) * r);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(Math.round((x + gx) / 2), Math.round((y + gy) / 2), 1, 1);
+                    ctx.fillStyle = i % 2 === 0 ? '#ff85a1' : '#38bdf8';
+                    ctx.fillRect(gx - 2, gy - 1, 4, 3);
+                }
+                ctx.fillStyle = '#fef08a';
+                ctx.fillRect(x - 2, y - 2, 4, 4);
+            },
+
+            draw() {
+                const ctx = this.ctx;
+                if (!ctx) return;
+                const w = this.w;
+                const h = this.h;
+                const p = this.getPalette();
+                const horizonY = Math.floor(h * 0.84);
+                const waterH = h - horizonY;
+
+                // 1. Banded pixel anime sky
+                this.drawBandSky(ctx, w, h, p.sky);
+
+                // 2. Stars (night/winter) + shooting stars
+                if (this.sceneKey === 'matsuri' || this.sceneKey === 'ghibli' || this.sceneKey === 'snow') {
+                    this.stars.forEach(s => {
+                        const tw = 0.4 + 0.6 * Math.sin(this.t * 1.4 + s.phase);
+                        if (tw < 0.3) return;
+                        ctx.fillStyle = this.sceneKey === 'snow' ? 'rgba(255,255,255,0.6)' : (s.big ? '#fff7c2' : '#e2e8f0');
+                        const sx = Math.round(s.rx * w);
+                        const sy = Math.round(s.ry * h);
+                        ctx.fillRect(sx, sy, s.big ? 2 : 1, s.big ? 2 : 1);
+                    });
+                }
+                this.shootingStars.forEach(st => {
+                    ctx.fillStyle = '#fff7d6';
+                    for (let k = 0; k < 5; k++) {
+                        ctx.fillRect(Math.round(st.x - k * 3), Math.round(st.y - k * 1.3), Math.max(1, 3 - Math.floor(k / 2)), 1);
+                    }
+                });
+
+                // 3. Sun / Crescent Moon (with subtle parallax)
+                const pxSky = Math.round(-this.smoothMX * 4);
+                const pySky = Math.round(-this.smoothMY * 2);
+                const sunX = Math.round(w * (this.sceneKey === 'matsuri' ? 0.8 : 0.5) + pxSky);
+                const sunY = Math.round(h * (this.sceneKey === 'ghibli' ? 0.58 : (this.sceneKey === 'matsuri' ? 0.2 : 0.34)) + pySky);
+                const sunR = this.sceneKey === 'ghibli' ? 22 : (this.sceneKey === 'matsuri' ? 10 : 15);
+                ctx.fillStyle = p.sunRim;
+                ctx.fillRect(sunX - sunR - 2, sunY - sunR, (sunR + 2) * 2, sunR * 2);
+                ctx.fillStyle = p.sun;
+                ctx.fillRect(sunX - sunR, sunY - sunR, sunR * 2, sunR * 2);
+                if (this.sceneKey === 'matsuri') {
+                    ctx.fillStyle = p.sky[1];
+                    ctx.fillRect(sunX - 4, sunY - sunR, sunR + 4, sunR * 2 - 2);
+                } else if (this.sceneKey === 'retro') {
+                    // Retro vapor-anime striped sun
+                    ctx.fillStyle = p.sky[2];
+                    for (let r = 2; r < sunR; r += 4) {
+                        ctx.fillRect(sunX - sunR - 2, sunY + r, (sunR + 2) * 2, 2);
+                    }
+                }
+
+                // 4. Layered fluffy Ghibli clouds (parallax layer 1)
+                this.clouds.forEach(c => {
+                    this.drawCloud(ctx, c.x + pxSky * (c.layer + 1) * 0.5, c.y + pySky * 0.5, c.w, p.cloudTop, p.cloudShd);
+                });
+
+                // 5. Fireworks bursts over sky
+                this.fireworks.forEach(f => {
+                    if (f.life <= 0.1) return;
+                    ctx.fillStyle = f.color;
+                    const sz = f.life > 0.55 ? 2 : 1;
+                    ctx.fillRect(Math.round(f.x), Math.round(f.y), sz, sz);
+                });
+
+                // 6. Distant Mountain / Mount Fuji or Tokyo 8-Bit skyline (parallax layer 2)
+                const pxMid = Math.round(-this.smoothMX * 8);
+                if (this.sceneKey === 'retro') {
+                    // Cute pastel Tokyo skyline + Tokyo Tower + Ferris Wheel
+                    const blds = [
+                        { x: 0.05, bw: 24, bh: 44, c: '#7b74b8' },
+                        { x: 0.12, bw: 20, bh: 62, c: '#9b8ed6' },
+                        { x: 0.2,  bw: 28, bh: 38, c: '#f5a6c7' },
+                        { x: 0.34, bw: 22, bh: 54, c: '#7dd3fc' },
+                        { x: 0.56, bw: 26, bh: 46, c: '#a5b4fc' },
+                        { x: 0.72, bw: 24, bh: 68, c: '#7b74b8' },
+                        { x: 0.88, bw: 28, bh: 48, c: '#f5a6c7' }
+                    ];
+                    blds.forEach((b, bi) => {
+                        const bx = Math.round(b.x * w + pxMid * 0.6);
+                        ctx.fillStyle = b.c;
+                        ctx.fillRect(bx, horizonY - b.bh, b.bw, b.bh);
+                        ctx.fillStyle = '#fef9c3';
+                        for (let wy = horizonY - b.bh + 5; wy < horizonY - 12; wy += 7) {
+                            for (let wx = bx + 4; wx < bx + b.bw - 5; wx += 6) {
+                                if (((wx + wy + bi) % 3) !== 0) ctx.fillRect(wx, wy, 3, 4);
+                            }
+                        }
+                    });
+                    this.drawTokyoTower(ctx, w * 0.49 + pxMid, horizonY - 6);
+                    this.drawFerrisWheel(ctx, w * 0.82 + pxMid * 0.8, horizonY - 34, 15);
+                } else {
+                    // Rolling distant ridges
+                    ctx.fillStyle = p.farMtn;
+                    for (let x = 0; x < w; x += 4) {
+                        const hh = 22 + Math.round(Math.sin((x - pxMid * 0.4) * 0.03) * 8 + Math.cos(x * 0.07) * 5);
+                        ctx.fillRect(x, horizonY - hh, 4, hh);
+                    }
+                    this.drawFuji(ctx, w * 0.5 + pxMid, horizonY - 4, Math.min(180, w * 0.42), Math.min(92, h * 0.36), p.fuji, p.snow);
+                }
+
+                // 7. Pixel Viaduct Bridge + Animated Shinkansen / Enoden / Monorail
+                const bridgeY = horizonY - 14;
+                ctx.fillStyle = p.bridge;
+                ctx.fillRect(0, bridgeY, w, 4);
+                for (let x = 8; x < w; x += 28) {
+                    ctx.fillRect(x, bridgeY + 4, 5, 10);
+                }
+                const tx = Math.round(this.trainX);
+                const trainY = bridgeY - 6;
+                // Turbo trail when typing fast!
+                if (this.trainBoost > 0.6) {
+                    ctx.fillStyle = p.trainStripe;
+                    for (let k = 1; k < 5; k++) ctx.fillRect(tx - k * 9, trainY + 2, 6, 2);
+                }
+                for (let car = 0; car < 3; car++) {
+                    const cx = tx + car * 28;
+                    ctx.fillStyle = p.train;
+                    ctx.fillRect(cx, trainY, 26, 6);
+                    ctx.fillStyle = p.trainStripe;
+                    ctx.fillRect(cx, trainY + 4, 26, 2);
+                    ctx.fillStyle = p.night ? '#fef08a' : '#38bdf8';
+                    for (let wx = cx + 3; wx < cx + 23; wx += 5) {
+                        ctx.fillRect(wx, trainY + 1, 3, 2);
+                    }
+                }
+
+                // 8. Foreground Village, Torii, Pagoda & Swaying Sakura Trees (parallax layer 3)
+                const pxFg = Math.round(-this.smoothMX * 12);
+                ctx.fillStyle = p.hill;
+                ctx.fillRect(0, horizonY - 8, w, 8);
+                if (this.sceneKey !== 'retro') {
+                    const sway = Math.sin(this.t * 0.8) * (1 + this.windBoost);
+                    this.drawTorii(ctx, w * 0.12 + pxFg, horizonY - 6, p.accent, p.roof, this.sceneKey === 'snow');
+                    this.drawPagoda(ctx, w * 0.78 + pxFg, horizonY - 6, p.town, p.accent, p.night, this.sceneKey === 'snow');
+                    this.drawSakuraTree(ctx, w * 0.04 + pxFg, horizonY - 6, p.roof, p.leaf1, p.leaf2, sway);
+                    this.drawSakuraTree(ctx, w * 0.24 + pxFg, horizonY - 6, p.roof, p.leaf1, p.leaf2, sway * 0.8);
+                    this.drawSakuraTree(ctx, w * 0.88 + pxFg, horizonY - 6, p.roof, p.leaf1, p.leaf2, -sway * 0.7);
+                    // Cozy village Machiya roofs with twinkling lights
+                    for (let hx = 0.34; hx <= 0.68; hx += 0.085) {
+                        const x0 = Math.round(hx * w + pxFg);
+                        const bh = 10 + (Math.round(hx * 100) % 7);
+                        ctx.fillStyle = p.town;
+                        ctx.fillRect(x0, horizonY - 6 - bh, 18, bh);
+                        ctx.fillStyle = p.roof;
+                        ctx.fillRect(x0 - 2, horizonY - 8 - bh, 22, 3);
+                        if (p.night || this.sceneKey === 'snow') {
+                            ctx.fillStyle = Math.sin(this.t * 1.6 + hx * 20) > -0.2 ? '#fde68a' : '#f59e0b';
+                            ctx.fillRect(x0 + 4, horizonY - 4 - Math.floor(bh * 0.5), 4, 3);
+                            ctx.fillRect(x0 + 11, horizonY - 4 - Math.floor(bh * 0.5), 4, 3);
+                        }
+                    }
+                    // Hanging Festival Chōchin Lanterns (Matsuri scene)
+                    if (this.sceneKey === 'matsuri') {
+                        ctx.fillStyle = '#334155';
+                        ctx.fillRect(0, 14, w, 1);
+                        for (let lx = 18; lx < w - 12; lx += 32) {
+                            const sw = Math.round(Math.sin(this.t * 1.4 + lx * 0.05) * 1.5);
+                            const ly = 16 + Math.round(Math.sin((lx / w) * Math.PI) * 8);
+                            ctx.fillStyle = lx % 64 === 18 ? '#ff4d6d' : '#fbbf24';
+                            ctx.fillRect(lx + sw - 2, ly, 5, 6);
+                            ctx.fillStyle = '#fff7d6';
+                            ctx.fillRect(lx + sw - 1, ly + 2, 3, 2);
+                        }
+                    }
+                    // Rising Onsen Steam (Snow scene)
+                    if (this.sceneKey === 'snow') {
+                        this.steamPuffs.forEach(s => {
+                            ctx.fillStyle = `rgba(255,255,255,${Math.max(0, s.life * 0.65).toFixed(2)})`;
+                            const sz = Math.round(s.r);
+                            ctx.fillRect(Math.round(s.x), Math.round(s.y), sz, sz);
+                        });
+                    }
+                }
+
+                // 9. Daytime flapping swallows (Sakura & Retro)
+                if (this.sceneKey === 'sakura' || this.sceneKey === 'retro') {
+                    ctx.fillStyle = p.roof;
+                    this.birds.forEach(b => {
+                        const flap = Math.sin(this.t * 4 + b.phase) > 0 ? -1 : 1;
+                        const bx = Math.round(b.x);
+                        const by = Math.round(b.y);
+                        ctx.fillRect(bx - 2, by + flap, 2, 1);
+                        ctx.fillRect(bx, by, 1, 1);
+                        ctx.fillRect(bx + 1, by + flap, 2, 1);
+                    });
+                }
+
+                // 10. Reflective Shimmering Water Strip with animated scanline ripples
+                const bandWH = Math.ceil(waterH / p.water.length);
+                for (let i = 0; i < p.water.length; i++) {
+                    ctx.fillStyle = p.water[i];
+                    ctx.fillRect(0, horizonY + i * bandWH, w, bandWH + 1);
+                }
+                // Sun/Moon water reflection shimmer
+                ctx.fillStyle = p.night ? 'rgba(254, 240, 138, 0.48)' : 'rgba(255, 255, 255, 0.55)';
+                for (let y = horizonY + 2; y < h; y += 3) {
+                    const rw = Math.max(4, Math.round(sunR * 1.6 - (y - horizonY) * 0.15 + Math.sin(this.t * 2 + y * 0.5) * 4));
+                    const rx = Math.round(sunX - rw / 2 + Math.sin(this.t * 1.8 + y) * 3);
+                    ctx.fillRect(rx, y, rw, 1);
+                }
+                // Train reflection smear in water
+                ctx.fillStyle = p.night ? 'rgba(254, 240, 138, 0.32)' : 'rgba(255, 255, 255, 0.28)';
+                ctx.fillRect(tx, horizonY + 4, 80, 2);
+
+                // 11. Fireflies (Ghibli & Matsuri)
+                if (this.sceneKey === 'ghibli' || this.sceneKey === 'matsuri') {
+                    this.fireflies.forEach(f => {
+                        const glow = 0.4 + 0.6 * Math.sin(this.t * 2.4 + f.phase);
+                        if (glow < 0.35) return;
+                        ctx.fillStyle = '#fef08a';
+                        ctx.fillRect(Math.round(f.rx * w + Math.sin(this.t + f.phase) * 5), Math.round(f.ry * h + Math.cos(this.t * 0.8 + f.phase) * 3), 2, 2);
+                    });
+                }
+
+                // 12. Falling Petals / Snowflakes
+                const pal = window.__currentThemeParticleColors || ['#ff8fab', '#fbbf24', '#7dd3fc', '#ffb3c6'];
+                this.particles.forEach((pt, idx) => {
+                    ctx.fillStyle = this.sceneKey === 'snow' ? '#ffffff' : pal[idx % pal.length];
+                    ctx.fillRect(Math.round(pt.rx * w), Math.round(pt.ry * h), pt.sz, pt.sz);
+                });
+
+                // 13. Rising Spirit Lanterns carrying mastered Japanese words!
+                this.spiritLanterns.forEach(l => {
+                    const lx = Math.round(l.x);
+                    const ly = Math.round(l.y);
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, Math.min(1, l.life * 1.4));
+                    ctx.fillStyle = '#ff9f43';
+                    ctx.fillRect(lx - 4, ly - 5, 9, 10);
+                    ctx.fillStyle = '#fef08a';
+                    ctx.fillRect(lx - 2, ly - 3, 5, 6);
+                    if (l.text) {
+                        ctx.font = 'bold 9px "Noto Sans JP", sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillStyle = p.night ? '#fff7d6' : '#272343';
+                        ctx.fillText(l.text, lx, ly - 8);
+                    }
+                    ctx.restore();
+                });
             }
-            loop();
-        })();
+        };
+
+        function applyWorldScene(key) {
+            KanaWorldEngine.setScene(key);
+        }
+
+        function cycleWorldScene() {
+            const cur = KanaWorldEngine.sceneKey || 'sakura';
+            const idx = WORLD_SCENES.findIndex(s => s.key === cur);
+            applyWorldScene(WORLD_SCENES[(idx + 1) % WORLD_SCENES.length].key);
+        }
 
         // ========== INIT ==========
         renderVocabList();
@@ -17775,6 +18343,8 @@ CONVERSATION RULES:
         loadTtsSettings();
         applyAppTheme(localStorage.getItem('kanapop_theme') || 'sakura');
         applyUiStyle(localStorage.getItem('kanapop_ui_style') || 'comic');
+        KanaWorldEngine.init();
+        applyWorldScene(localStorage.getItem('kanapop_world_scene') || 'sakura');
         initPixelBuddy();
         initStudyDock();
         syncSfxButtonsUI();
