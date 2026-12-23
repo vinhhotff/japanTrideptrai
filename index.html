@@ -18454,54 +18454,79 @@ CONVERSATION RULES:
 
         const _kwMixCache = new Map();
         function kwMix(a, b, t) {
-            const key = a + b + t;
+            if (!a || !b || a[0] !== '#' || b[0] !== '#') return a || b || '#000000';
+            const k = Math.round(t * 100) / 100;
+            const key = a + b + k;
             let v = _kwMixCache.get(key);
             if (v) return v;
             const pa = [parseInt(a.slice(1, 3), 16), parseInt(a.slice(3, 5), 16), parseInt(a.slice(5, 7), 16)];
             const pb = [parseInt(b.slice(1, 3), 16), parseInt(b.slice(3, 5), 16), parseInt(b.slice(5, 7), 16)];
-            const c = pa.map((x, i) => Math.round(x + (pb[i] - x) * t));
-            v = '#' + c.map(x => x.toString(16).padStart(2, '0')).join('');
+            v = '#' + pa.map((x, i) => Math.max(0, Math.min(255, Math.round(x + (pb[i] - x) * k))).toString(16).padStart(2, '0')).join('');
             _kwMixCache.set(key, v);
             return v;
         }
 
         const SEASON_DEFS = {
-            spring: { leaf: ['#9f1239', '#e11d48', '#fb7185', '#fda4af', '#fff1f2'], grass: ['#3aa655', '#5fd06f', '#9be7a2'], hill: '#4fae72', trunk: '#4a3340', fall: ['#ffb3c6', '#ff8fab', '#fff0f5'], snow: false },
-            summer: { leaf: ['#064e3b', '#15803d', '#22c55e', '#4ade80', '#bbf7d0'], grass: ['#1f7a3a', '#2fb457', '#8ae89d'], hill: '#1f9d55', trunk: '#4a3a2a', fall: ['#ffffff', '#fff7c2', '#e0f2fe'], snow: false },
-            autumn: { leaf: ['#7f1d1d', '#b91c1c', '#ea580c', '#f59e0b', '#fde68a'], grass: ['#b0802a', '#d9a53a', '#f4cf6a'], hill: '#c2680f', trunk: '#4a3126', fall: ['#ea580c', '#f59e0b', '#b91c1c'], snow: false },
-            winter: { leaf: ['#0f3d33', '#14604a', '#1e7f60', '#e8f1f8', '#ffffff'], grass: ['#c4d8ea', '#e6f0f9', '#ffffff'], hill: '#c3d6e8', trunk: '#3c3040', fall: ['#ffffff', '#ffffff', '#dbeafe'], snow: true }
+            spring: {
+                leaf: ['#881337', '#be123c', '#f43f5e', '#fb7185', '#ffe4e6'],
+                grass: ['#2f8f4e', '#46b864', '#7ce08c'],
+                hill: '#3c9b64', trunk: '#47303c',
+                fall: ['#ffb3c6', '#ff85a1', '#ffe5ec'],
+                snow: false
+            },
+            summer: {
+                leaf: ['#064e3b', '#145f39', '#1f9d55', '#4ade80', '#bbf7d0'],
+                grass: ['#1c6e38', '#2da04e', '#65d178'],
+                hill: '#258d52', trunk: '#473626',
+                fall: ['#fde68a', '#fef08a', '#d9f99d'],
+                snow: false
+            },
+            autumn: {
+                leaf: ['#6b1414', '#a8221e', '#dc5318', '#f59e0b', '#fde68a'],
+                grass: ['#8c6223', '#b88632', '#dfbb5c'],
+                hill: '#a85a1c', trunk: '#422c22',
+                fall: ['#ea580c', '#f59e0b', '#dc2626'],
+                snow: false
+            },
+            winter: {
+                leaf: ['#0f3d33', '#165a48', '#287a60', '#dbe7f4', '#ffffff'],
+                grass: ['#b8cde3', '#d6e4f2', '#eef4fa'],
+                hill: '#a8bfd6', trunk: '#3a303f',
+                fall: ['#e8f2fc', '#dbeafe', '#f4f8ff'],
+                snow: true
+            }
         };
 
         const SKY_PRESETS = {
-            spring:  { sky: ['#3d9be9', '#62b5f1', '#8accf7', '#b3e1fb', '#d6f1fd', '#fdeef4', '#ffd9e6', '#ffe9dc'], cloud: ['#ffffff', '#fdf3f8', '#e6d9f0', '#b9b9de'], sun: ['#fffbe8', '#ffe58a', '#ffc2d4'] },
-            summer:  { sky: ['#1b7fe0', '#2f98ec', '#53b2f4', '#7fcaf9', '#a9ddfc', '#d0eefd', '#eaf8ff', '#fffbe8'], cloud: ['#ffffff', '#f1f8ff', '#c6dff7', '#8fb3dc'], sun: ['#fffef0', '#fff09a', '#ffffff'] },
-            dusk:    { sky: ['#2b2a6e', '#4b3584', '#7a3f8f', '#b04f8a', '#dd6a7a', '#f58c63', '#fcb35e', '#ffd98a'], cloud: ['#ffd9a8', '#f7a98a', '#c9658a', '#6e3a7e'], sun: ['#fffbe0', '#ffd76a', '#ff9a52'] },
-            sunrise: { sky: ['#4a77c4', '#6b97d6', '#93b7e3', '#c0d2ea', '#f5cfd0', '#ffc2a4', '#ffb184', '#ffd49a'], cloud: ['#fff3e6', '#ffd9c2', '#f2a99a', '#a56f93'], sun: ['#fffbe8', '#ffdf86', '#ffb48a'] },
-            autumn:  { sky: ['#2a86d8', '#4c9fe3', '#73b6ec', '#9ccaf1', '#c5def3', '#ecdfd0', '#fbd9a8', '#ffe7b8'], cloud: ['#ffffff', '#fff6ea', '#f2d9bd', '#b9a2b5'], sun: ['#fffbe8', '#ffe58a', '#ffcf8a'] },
-            night:   { sky: ['#0b1236', '#142050', '#1f3068', '#2f4585', '#4a5ea0', '#7479b5', '#b98aa3', '#f0b48c'], cloud: ['#8b97d0', '#5e6ba8', '#3b467f', '#232b5a'], sun: ['#fffde8', '#f4eaa8', '#8a95d6'] }
+            spring:  { sky: ['#2e8fe0', '#4ca6eb', '#72bef4', '#9cd4fa', '#c2e6fc', '#e2eff8', '#f6dce8', '#f5d2cf'], cloud: ['#fff9fb', '#f2e8f2', '#d7d1e8', '#b0b3d4'], sun: ['#fffbe8', '#ffe48a', '#ffc2d4'] },
+            summer:  { sky: ['#1572d4', '#288ae3', '#49a5f0', '#70bdf7', '#9bd2fb', '#bfe2fb', '#d6ecf7', '#e6f2e8'], cloud: ['#ffffff', '#eef6fc', '#c1daf2', '#89aed6'], sun: ['#fffef0', '#ffea94', '#b8e0ff'] },
+            dusk:    { sky: ['#221f5e', '#432d7a', '#6f3887', '#a64682', '#d46170', '#ec855b', '#f5a958', '#e8be76'], cloud: ['#ffd49c', '#f29b7e', '#b85c82', '#623673'], sun: ['#fff7d6', '#ffd25e', '#f28f4d'] },
+            sunrise: { sky: ['#3862b0', '#5881c7', '#7ea4dc', '#a9c2e3', '#e0c4cc', '#f5baa2', '#f2a482', '#edc18f'], cloud: ['#fff0e3', '#ffd4bd', '#e89d92', '#996488'], sun: ['#fff9e0', '#ffd878', '#f29d7a'] },
+            autumn:  { sky: ['#2477c9', '#408fd9', '#64a9e6', '#8ec2ef', '#b8d7f0', '#ded9d0', '#eed0aa', '#e8c499'], cloud: ['#fffdf8', '#f7ede0', '#dfc6b4', '#ab96ad'], sun: ['#fffbe8', '#ffe280', '#f0c082'] },
+            night:   { sky: ['#090f2e', '#111c48', '#1b2b61', '#293e7c', '#3d5191', '#5a639c', '#7c6f96', '#917488'], cloud: ['#7480bd', '#4e5b96', '#313c6e', '#1d244d'], sun: ['#fffce0', '#f2e6a4', '#6d7ab8'] }
         };
 
         const JOURNEY_STOPS = [
-            { key: 'tokyo',       name: 'Tokyo',       jp: '東京',   place: 'Skytree · Tokyo Tower',    season: 'spring', seasonVi: 'Xuân', sky: 'spring',  lit: false, stars: false, landmark: 'tokyo',       lmW: 200, mid: 'city',      near: 'cityLow',  fg: 'city',   ground: 'land',  field: ['#9cc59a', '#86b787', '#6fa273'], sunX: 0.30, sunY: 0.20 },
-            { key: 'osaka',       name: 'Osaka',       jp: '大阪',   place: 'Lâu đài Osaka',            season: 'summer', seasonVi: 'Hạ',   sky: 'summer',  lit: false, stars: false, landmark: 'osaka',       lmW: 220, mid: 'cityMid',   near: 'shops',    fg: 'city',   ground: 'land',  field: ['#86c27c', '#6aa968', '#52904f'], sunX: 0.70, sunY: 0.17 },
-            { key: 'kyoto',       name: 'Kyoto',       jp: '京都',   place: 'Fushimi Inari · Chùa 5 tầng', season: 'autumn', seasonVi: 'Thu',  sky: 'dusk',    lit: true,  stars: false, landmark: 'kyoto',       lmW: 230, mid: 'templeHills', near: 'machiya', fg: 'maple',  ground: 'land',  field: ['#a0793f', '#85622f', '#6b4d27'], sunX: 0.48, sunY: 0.40 },
-            { key: 'itsukushima', name: 'Itsukushima', jp: '厳島',   place: 'Cổng Torii nổi Miyajima',   season: 'spring', seasonVi: 'Xuân', sky: 'sunrise', lit: false, stars: false, landmark: 'itsukushima', lmW: 260, mid: 'sea',       near: 'seaside',  fg: 'pine',   ground: 'water', water: ['#a9d6ea', '#82bfe0', '#5fa6d2', '#488bc0', '#336fa6'], sunX: 0.78, sunY: 0.34 },
-            { key: 'fuji',        name: 'Núi Phú Sĩ',  jp: '富士山', place: 'Hồ Kawaguchi',             season: 'autumn', seasonVi: 'Thu',  sky: 'autumn',  lit: false, stars: false, landmark: 'fuji',        lmW: 400, mid: 'lakeHills', near: 'pampas',   fg: 'maple',  ground: 'water', water: ['#9acdee', '#74b6e3', '#559fd5', '#3f86c2', '#2c6ba7'], sunX: 0.82, sunY: 0.16 },
-            { key: 'shirakawa',   name: 'Shirakawa-go', jp: '白川郷', place: 'Làng mái tranh Gassho',   season: 'winter', seasonVi: 'Đông', sky: 'night',   lit: true,  stars: true,  landmark: 'shirakawa',   lmW: 260, mid: 'snowMountains', near: 'gassho', fg: 'pine',  ground: 'land',  field: ['#dfe9f4', '#c9d9ea', '#b2c6de'], sunX: 0.74, sunY: 0.16 },
-            { key: 'furano',      name: 'Furano',      jp: '富良野', place: 'Đồi hoa oải hương Hokkaido', season: 'summer', seasonVi: 'Hạ',  sky: 'summer',  lit: false, stars: false, landmark: 'furano',      lmW: 330, mid: 'farmland',  near: 'lavender', fg: 'grass',  ground: 'land',  field: ['#8bcb74', '#6fb15f', '#58964c'], sunX: 0.22, sunY: 0.16 }
+            { key: 'tokyo',       name: 'Tokyo',        jp: '東京',   place: 'Skytree · Tokyo Tower',       season: 'spring', seasonVi: 'Xuân', sky: 'spring',  lit: false, stars: false, landmark: 'tokyo',       mid: 'city',          near: 'cityLow',  fg: 'city',   ground: 'land',  field: ['#8eb58d', '#76a177', '#5f8b61'], sunX: 0.24, sunY: 0.19 },
+            { key: 'osaka',       name: 'Osaka',        jp: '大阪',   place: 'Lâu đài Osaka · Hào nước',    season: 'summer', seasonVi: 'Hạ',   sky: 'summer',  lit: false, stars: false, landmark: 'osaka',       mid: 'cityMid',       near: 'shops',    fg: 'city',   ground: 'land',  field: ['#7ab374', '#61995d', '#4b8048'], sunX: 0.74, sunY: 0.17 },
+            { key: 'kyoto',       name: 'Kyoto',        jp: '京都',   place: 'Kiyomizu · Fushimi Inari',    season: 'autumn', seasonVi: 'Thu',  sky: 'dusk',    lit: true,  stars: false, landmark: 'kyoto',       mid: 'templeHills',   near: 'machiya',  fg: 'maple',  ground: 'land',  field: ['#7c5a34', '#644728', '#4f3820'], sunX: 0.48, sunY: 0.34 },
+            { key: 'itsukushima', name: 'Itsukushima',  jp: '厳島',   place: 'Torii nổi · Núi Misen',       season: 'spring', seasonVi: 'Xuân', sky: 'sunrise', lit: false, stars: false, landmark: 'itsukushima', mid: 'sea',           near: 'seaside',  fg: 'pine',   ground: 'water', water: ['#9bcbe3', '#73b2d6', '#5095c4', '#3c7ab0', '#2b5f94'], sunX: 0.80, sunY: 0.27 },
+            { key: 'fuji',        name: 'Núi Phú Sĩ',   jp: '富士山', place: 'Hồ Kawaguchi · Chureito',     season: 'autumn', seasonVi: 'Thu',  sky: 'autumn',  lit: false, stars: false, landmark: 'fuji',        mid: 'lakeHills',     near: 'pampas',   fg: 'maple',  ground: 'water', water: ['#8ec2e6', '#67a9d9', '#498ec4', '#3574ab', '#255a8f'], sunX: 0.82, sunY: 0.15 },
+            { key: 'shirakawa',   name: 'Shirakawa-go', jp: '白川郷', place: 'Làng mái tranh Gassho',       season: 'winter', seasonVi: 'Đông', sky: 'night',   lit: true,  stars: true,  landmark: 'shirakawa',   mid: 'snowMountains', near: 'gassho',   fg: 'pine',   ground: 'land',  field: ['#cfdceb', '#b8cbe0', '#9eb5cf'], sunX: 0.78, sunY: 0.16 },
+            { key: 'furano',      name: 'Furano',       jp: '富良野', place: 'Đồi oải hương · Trang trại',  season: 'summer', seasonVi: 'Hạ',   sky: 'summer',  lit: false, stars: false, landmark: 'furano',      mid: 'farmland',      near: 'lavender', fg: 'grass',  ground: 'land',  field: ['#7ab867', '#619e52', '#4b823f'], sunX: 0.20, sunY: 0.16 }
         ];
 
         const WORLD_SCENES = JOURNEY_STOPS.map(s => ({ key: s.key, label: `${s.name} · ${s.seasonVi}` }));
 
         const KanaWorldEngine = {
             bitDepth: 32,
-            pixelScale: 3,
+            pixelScale: 2,
             sceneKey: 'tokyo',
             stopIndex: 0,
             canvas: null, ctx: null,
             layer: null, lctx: null,
             snap: null, sctx: null, snapAlpha: 0, hasDrawn: false,
-            w: 480, h: 270, lay: null,
+            w: 720, h: 450, lay: null,
             t: 0, camX: 0, journeyT: 0, journeySpeed: 1, lastNow: 0,
             mouseNX: 0, mouseNY: 0, smoothMX: 0, smoothMY: 0,
             trainBoost: 0, windBoost: 0,
@@ -18542,8 +18567,8 @@ CONVERSATION RULES:
                 if (!this.canvas) return;
                 const iw = window.innerWidth || 1280;
                 const ih = window.innerHeight || 720;
-                this.w = Math.max(400, Math.ceil(iw / this.pixelScale));
-                this.h = Math.max(230, Math.ceil(ih / this.pixelScale));
+                this.w = Math.max(540, Math.ceil(iw / this.pixelScale));
+                this.h = Math.max(310, Math.ceil(ih / this.pixelScale));
                 this.canvas.width = this.w;
                 this.canvas.height = this.h;
                 if (this.ctx) this.ctx.imageSmoothingEnabled = false;
@@ -18557,10 +18582,10 @@ CONVERSATION RULES:
                 [this.layer, this.lctx] = mk();
                 [this.snap, this.sctx] = mk();
                 this.lay = {
-                    horizon: Math.round(this.h * 0.48),
-                    midBase: Math.round(this.h * 0.58),
-                    nearBase: Math.round(this.h * 0.700),
-                    rail: Math.round(this.h * 0.835)
+                    horizon:  Math.round(this.h * 0.49),
+                    midBase:  Math.round(this.h * 0.60),
+                    nearBase: Math.round(this.h * 0.72),
+                    rail:     Math.round(this.h * 0.855)
                 };
                 this.bgCache = {};
             },
@@ -18596,7 +18621,7 @@ CONVERSATION RULES:
                 ctx.fillStyle = color;
                 const half = Math.floor(thickness / 2);
                 let guard = 0;
-                while (guard++ < 2000) {
+                while (guard++ < 2500) {
                     ctx.fillRect(ix0 - half, iy0 - half, thickness, thickness);
                     if (ix0 === ix1 && iy0 === iy1) break;
                     const e2 = err * 2;
@@ -18628,7 +18653,7 @@ CONVERSATION RULES:
                     const row = BAYER_4[py & 3];
                     for (let dx = -dxMax; dx <= dxMax; dx++) {
                         const k = 1 - (dx * dx + dy * dy) / r2;
-                        if (row[(icx + dx) & 3] < thresh * (0.35 + k * 0.9)) ctx.fillRect(icx + dx, py, 1, 1);
+                        if (row[(icx + dx) & 3] < thresh * (0.3 + k * 0.92)) ctx.fillRect(icx + dx, py, 1, 1);
                     }
                 }
             },
@@ -18661,16 +18686,21 @@ CONVERSATION RULES:
                 const haze = sp.sky[6];
                 const pal = {
                     st, sea, sky: sp.sky, cloud: sp.cloud, sun: sp.sun, haze,
-                    farMtn: kwMix(kwMix(sea.hill, '#6f86c4', 0.5), haze, 0.55),
-                    farMtn2: kwMix(kwMix(sea.hill, '#5a7bb0', 0.35), haze, 0.42),
-                    midHill: kwMix(sea.hill, haze, 0.30),
-                    midHill2: kwMix(sea.hill, '#16322b', 0.10),
-                    nearHill: kwMix(sea.hill, '#12281f', 0.22),
-                    snowLit: '#ffffff',
-                    snowShd: kwMix('#9fb8e0', haze, 0.25),
-                    ink: st.lit ? '#120d24' : '#1f2638',
-                    bld: [kwMix('#9a94b4', haze, 0.45), kwMix('#b0a4a8', haze, 0.45), kwMix('#86a0b8', haze, 0.45), kwMix('#a8b3b0', haze, 0.45)],
-                    torii: '#e8412f', toriiShd: '#a82a24', gold: '#f7c948', wood: '#6b4a36', woodDk: '#4a3126', roof: '#3d4352', roofHi: '#5c6579',
+                    farMtn:  kwMix(kwMix(sea.hill, '#6d84c4', 0.52), haze, 0.52),
+                    farMtn2: kwMix(kwMix(sea.hill, '#5372ad', 0.36), haze, 0.38),
+                    midHill: kwMix(sea.hill, haze, 0.28),
+                    nearHill: kwMix(sea.hill, '#13281f', 0.24),
+                    snowLit: '#f6f9fd',
+                    snowShd: kwMix('#8aa8d9', haze, 0.22),
+                    ink: st.lit ? '#140f26' : '#1e2536',
+                    bld: [
+                        kwMix('#8f8bb5', haze, 0.44),
+                        kwMix('#ab9ca8', haze, 0.44),
+                        kwMix('#7997b8', haze, 0.44),
+                        kwMix('#9aadad', haze, 0.44)
+                    ],
+                    torii: '#e63b2c', toriiShd: '#9f2020', gold: '#f7c948', goldDk: '#c9931d',
+                    wood: '#6b4732', woodDk: '#42291c', roof: '#383f50', roofHi: '#5b657d',
                     glow: '#ffe08a',
                     lit: st.lit
                 };
@@ -18685,32 +18715,46 @@ CONVERSATION RULES:
                 off.width = this.w; off.height = this.h;
                 const c = off.getContext('2d');
                 const pal = this.getPal(si), st = pal.st, L = this.lay;
-                this.bands(c, 0, L.horizon + 2, pal.sky, 9);
+                // Keep sky seamless down to L.midBase for land stops so buildings never sit against a floating green wall
                 if (st.ground === 'water') {
-                    this.bands(c, L.horizon, L.nearBase + 6, st.water, 6);
-                    this.bands(c, L.nearBase + 6, this.h, [pal.sea.grass[0], pal.sea.grass[1]], 4);
+                    this.bands(c, 0, L.horizon + 2, pal.sky, 11);
+                    this.bands(c, L.horizon, L.nearBase + 8, st.water, 7);
+                    this.bands(c, L.nearBase + 8, this.h, [pal.sea.grass[0], pal.sea.grass[1]], 5);
                 } else {
-                    this.bands(c, L.horizon, this.h, st.field, 8);
+                    const hazeBase = kwMix(st.field[0], pal.haze, 0.62);
+                    this.bands(c, 0, L.midBase + 2, [...pal.sky, hazeBase], 11);
+                    this.bands(c, L.midBase, this.h, st.field, 10);
                 }
                 this.bgCache[key] = off;
                 return off;
             },
 
             seedEntities() {
-                this.clouds = Array.from({ length: 7 }, (_, i) => ({
-                    rx: i / 7 + Math.random() * 0.06,
-                    ry: 0.07 + (i % 3) * 0.075 + Math.random() * 0.02,
-                    cw: 64 + (i % 3) * 30,
-                    ch: 16 + (i % 3) * 6,
-                    spd: 0.0035 + (i % 2) * 0.002
+                this.clouds = Array.from({ length: 8 }, (_, i) => ({
+                    rx: (i / 8) * 1.15 + Math.random() * 0.05,
+                    ry: 0.065 + (i % 3) * 0.075 + Math.random() * 0.02,
+                    cw: 82 + (i % 3) * 42,
+                    ch: 22 + (i % 3) * 8,
+                    spd: 0.0032 + (i % 2) * 0.0018
                 }));
-                this.stars = Array.from({ length: 90 }, () => ({ rx: Math.random(), ry: Math.random() * 0.44, phase: Math.random() * 6.28, sz: Math.random() < 0.15 ? 2 : 1 }));
-                this.particles = Array.from({ length: 56 }, (_, i) => ({
+                this.stars = Array.from({ length: 130 }, () => ({
+                    rx: Math.random(), ry: Math.random() * 0.45,
+                    phase: Math.random() * 6.28,
+                    sz: Math.random() < 0.14 ? 2 : 1
+                }));
+                this.particles = Array.from({ length: 58 }, (_, i) => ({
                     rx: Math.random(), ry: Math.random(), near: i % 3 === 0,
-                    vx: -0.015 - Math.random() * 0.03, vy: 0.03 + Math.random() * 0.045, phase: Math.random() * 6.28
+                    vx: -0.018 - Math.random() * 0.028, vy: 0.026 + Math.random() * 0.04,
+                    phase: Math.random() * 6.28
                 }));
-                this.birds = Array.from({ length: 5 }, (_, i) => ({ rx: 0.15 + i * 0.035, ry: 0.16 + Math.abs(i - 2) * 0.02, spd: 0.012 + (i % 2) * 0.002, phase: i * 0.6 }));
-                this.fireflies = Array.from({ length: 22 }, () => ({ rx: Math.random(), ry: 0.5 + Math.random() * 0.3, phase: Math.random() * 6.28 }));
+                this.birds = Array.from({ length: 6 }, (_, i) => ({
+                    rx: 0.14 + i * 0.032, ry: 0.14 + Math.abs(i - 2.5) * 0.018,
+                    spd: 0.011 + (i % 2) * 0.002, phase: i * 0.6
+                }));
+                this.fireflies = Array.from({ length: 24 }, () => ({
+                    rx: Math.random(), ry: 0.50 + Math.random() * 0.32,
+                    phase: Math.random() * 6.28
+                }));
             },
 
             stopIndexOf(key) {
@@ -18721,7 +18765,6 @@ CONVERSATION RULES:
             setScene(key) {
                 const idx = this.stopIndexOf(key);
                 const total = JOURNEY_STOPS.length * JOURNEY_STOP_SEC;
-                // Soft jump: freeze the current frame and dissolve it away over the new stop
                 if (this.hasDrawn && this.sctx && this.canvas) {
                     this.sctx.drawImage(this.canvas, 0, 0);
                     this.snapAlpha = 1;
@@ -18739,13 +18782,29 @@ CONVERSATION RULES:
                 if (btn && st) btn.textContent = `Chặng ${this.stopIndex + 1}/7: ${st.name} · ${st.seasonVi}`;
             },
 
+            trainGeom() {
+                const L = this.lay || { rail: Math.round(this.h * 0.855) };
+                const carW = 84, gap = 3, carH = 30, noseLen = 44;
+                const cars = Math.max(3, Math.min(5, Math.floor((this.w * 0.72 - noseLen * 2) / (carW + gap))));
+                const bodyLen = cars * carW + (cars - 1) * gap;
+                const total = bodyLen + noseLen * 2;
+                const x0 = Math.round((this.w - total) / 2) + noseLen;
+                // Wheels sit precisely on top of steel rail (L.rail - 2)
+                const wheelBottom = L.rail - 2;
+                const y = wheelBottom - carH - 4;
+                const wireY = y - 13;
+                return { carW, gap, carH, noseLen, cars, bodyLen, total, x0, y, wheelBottom, wireY };
+            },
+
             onKeyHit() {
                 this.trainBoost = Math.min(4.2, this.trainBoost + 0.65);
                 this.windBoost = Math.min(2.0, this.windBoost + 0.36);
                 if (this.pantSparks.length < 18 && this.lay) {
                     const g = this.trainGeom();
+                    const pCar = g.cars > 3 ? 2 : 1;
+                    const px = g.x0 + pCar * (g.carW + g.gap) + Math.round(g.carW * 0.5);
                     for (let i = 0; i < 3; i++) {
-                        this.pantSparks.push({ x: g.x0 + 2 * (g.carW + g.gap) + 30, y: g.y - 12, vx: (Math.random() - 0.6) * 1.4, vy: -0.7 - Math.random() * 0.8, life: 1 });
+                        this.pantSparks.push({ x: px, y: g.wireY, vx: (Math.random() - 0.65) * 1.6, vy: -0.7 - Math.random() * 0.8, life: 1 });
                     }
                 }
             },
@@ -18754,14 +18813,14 @@ CONVERSATION RULES:
                 this.spawnFirework(null, null, streak >= 5 ? 24 : 18);
                 this.spawnSpiritLantern(wordText || '花');
             },
-            onCombo(streak = 5) {
+            onCombo() {
                 this.trainBoost = 5.6;
                 this.windBoost = 2.2;
                 const w = this.w, h = this.h;
                 this.spawnFirework(w * 0.28, h * 0.22, 24);
-                setTimeout(() => this.spawnFirework(w * 0.5, h * 0.16, 28), 150);
+                setTimeout(() => this.spawnFirework(w * 0.50, h * 0.16, 28), 150);
                 setTimeout(() => this.spawnFirework(w * 0.74, h * 0.23, 24), 300);
-                this.shootingStars.push({ x: w * 0.12, y: 18, vx: 4.5, vy: 1.9, life: 1 });
+                this.shootingStars.push({ x: w * 0.12, y: 20, vx: 5.2, vy: 2.1, life: 1 });
             },
             spawnFirework(tx = null, ty = null, count = 20) {
                 if (this.fireworks.length > 130) return;
@@ -18771,19 +18830,19 @@ CONVERSATION RULES:
                 const c1 = pal[Math.floor(Math.random() * pal.length)];
                 for (let i = 0; i < count; i++) {
                     const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
-                    const s = 1.0 + Math.random() * 0.9;
+                    const s = 1.1 + Math.random() * 1.0;
                     this.fireworks.push({ x: cx, y: cy, px: cx, py: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, color: i % 4 === 0 ? '#fff9d6' : c1 });
                 }
                 const inner = Math.max(8, Math.floor(count * 0.45));
                 for (let i = 0; i < inner; i++) {
                     const a = (Math.PI * 2 * i) / inner + 0.18;
-                    const s = 0.5 + Math.random() * 0.3;
+                    const s = 0.55 + Math.random() * 0.35;
                     this.fireworks.push({ x: cx, y: cy, px: cx, py: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.9, color: '#fef08a' });
                 }
             },
             spawnSpiritLantern(text) {
                 if (this.spiritLanterns.length >= 7) this.spiritLanterns.shift();
-                this.spiritLanterns.push({ x: this.w * (0.2 + Math.random() * 0.6), y: this.h * 0.66, vy: -0.5 - Math.random() * 0.2, phase: Math.random() * 6.28, life: 1, text: String(text || '').slice(0, 6) });
+                this.spiritLanterns.push({ x: this.w * (0.2 + Math.random() * 0.6), y: this.h * 0.66, vy: -0.6 - Math.random() * 0.2, phase: Math.random() * 6.28, life: 1, text: String(text || '').slice(0, 6) });
             },
 
             update() {
@@ -18800,7 +18859,7 @@ CONVERSATION RULES:
                 this.smoothMY += (this.mouseNY - this.smoothMY) * Math.min(1, 0.055 * k);
                 this.trainBoost *= Math.pow(0.96, k);
                 this.windBoost *= Math.pow(0.95, k);
-                this.camX += (44 + this.trainBoost * 15) * dt;
+                this.camX += (68 + this.trainBoost * 24) * dt;
 
                 const idx = Math.floor(this.journeyT / JOURNEY_STOP_SEC);
                 if (idx !== this.stopIndex) {
@@ -18810,41 +18869,41 @@ CONVERSATION RULES:
                     this.refreshLabel();
                 }
 
-                this.clouds.forEach(c => { c.rx += (c.spd + this.windBoost * 0.002) * dt; if (c.rx > 1.25) c.rx = -0.25; });
+                // Clouds drift gently right -> left matching the right-bound camera
+                this.clouds.forEach(c => { c.rx -= (c.spd + this.windBoost * 0.0018) * dt; if (c.rx < -0.22) c.rx = 1.22; });
                 this.particles.forEach(p => {
-                    p.rx += (p.vx - this.windBoost * 0.01 + Math.sin(this.t + p.phase) * 0.006) * dt * (p.near ? 1.7 : 1);
-                    p.ry += p.vy * dt * (p.near ? 1.6 : 1);
+                    p.rx += (p.vx - this.windBoost * 0.012 + Math.sin(this.t + p.phase) * 0.006) * dt * (p.near ? 1.6 : 1);
+                    p.ry += p.vy * dt * (p.near ? 1.55 : 1);
                     if (p.rx < -0.04) p.rx = 1.03;
                     if (p.ry > 1.02) { p.ry = -0.03; p.rx = Math.random(); }
                 });
-                this.birds.forEach(b => { b.rx += b.spd * dt; if (b.rx > 1.12) b.rx = -0.1; });
+                this.birds.forEach(b => { b.rx -= b.spd * dt; if (b.rx < -0.1) b.rx = 1.1; });
                 for (let i = this.pantSparks.length - 1; i >= 0; i--) {
                     const s = this.pantSparks[i];
-                    s.x += s.vx; s.y += s.vy; s.vy += 0.05; s.life -= 0.075 * k;
+                    s.x += s.vx; s.y += s.vy; s.vy += 0.06; s.life -= 0.075 * k;
                     if (s.life <= 0) this.pantSparks.splice(i, 1);
                 }
-                if ((this.stopIndex === 5 || this.stopIndex === 1) && Math.random() < 0.004 * k && this.shootingStars.length < 1) {
-                    this.shootingStars.push({ x: Math.random() * this.w * 0.55, y: 8 + Math.random() * 30, vx: 4.2, vy: 1.8, life: 1 });
+                if ((this.stopIndex === 5 || this.stopIndex === 2) && Math.random() < 0.004 * k && this.shootingStars.length < 1) {
+                    this.shootingStars.push({ x: Math.random() * this.w * 0.55, y: 14 + Math.random() * 44, vx: 5.0, vy: 2.0, life: 1 });
                 }
                 for (let i = this.shootingStars.length - 1; i >= 0; i--) {
                     const s = this.shootingStars[i];
                     s.x += s.vx; s.y += s.vy; s.life -= 0.022 * k;
-                    if (s.life <= 0 || s.x > this.w + 40) this.shootingStars.splice(i, 1);
+                    if (s.life <= 0 || s.x > this.w + 50) this.shootingStars.splice(i, 1);
                 }
                 for (let i = this.fireworks.length - 1; i >= 0; i--) {
                     const f = this.fireworks[i];
-                    f.px = f.x; f.py = f.y; f.x += f.vx; f.y += f.vy; f.vy += 0.024; f.vx *= 0.968; f.life -= 0.019 * k;
+                    f.px = f.x; f.py = f.y; f.x += f.vx; f.y += f.vy; f.vy += 0.026; f.vx *= 0.968; f.life -= 0.019 * k;
                     if (f.life <= 0) this.fireworks.splice(i, 1);
                 }
                 for (let i = this.spiritLanterns.length - 1; i >= 0; i--) {
                     const l = this.spiritLanterns[i];
-                    l.y += l.vy * k; l.x += Math.sin(this.t * 0.8 + l.phase) * 0.24; l.life -= 0.0055 * k;
-                    if (l.life <= 0 || l.y < -30) this.spiritLanterns.splice(i, 1);
+                    l.y += l.vy * k; l.x += Math.sin(this.t * 0.8 + l.phase) * 0.28; l.life -= 0.0055 * k;
+                    if (l.life <= 0 || l.y < -40) this.spiritLanterns.splice(i, 1);
                 }
-                if (this.snapAlpha > 0) this.snapAlpha = Math.max(0, this.snapAlpha - dt / 1.4);
+                if (this.snapAlpha > 0) this.snapAlpha = Math.max(0, this.snapAlpha - dt / 1.3);
             },
 
-            // ---- timeline: returns the main stop + (during blend) the next stop ----
             getState() {
                 const n = JOURNEY_STOPS.length;
                 const i = Math.min(n - 1, Math.floor(this.journeyT / JOURNEY_STOP_SEC));
@@ -18864,218 +18923,418 @@ CONVERSATION RULES:
                 for (let i = first; i <= last; i++) fn(i, Math.round(i * cellW - camOff));
             },
 
-            // ======================= NATURE & BUILDING SPRITES =======================
+            // ======================= DETAILED NATURE & ARCHITECTURE SPRITES =======================
             tree(ctx, x, base, s, pal, sway = 0, forceLeaf = null) {
                 const sea = pal.sea, lf = forceLeaf || sea.leaf;
                 const rx = Math.round(x), by = Math.round(base), sx = Math.round(sway);
                 if (sea.snow && !forceLeaf) {
-                    // bare winter tree with snow-dusted branches
                     ctx.fillStyle = sea.trunk;
-                    ctx.fillRect(rx - 1, by - Math.round(18 * s), 3, Math.round(18 * s));
-                    this.pxLine(ctx, rx, by - 12 * s, rx - 8 * s, by - 24 * s, sea.trunk, 1);
-                    this.pxLine(ctx, rx, by - 14 * s, rx + 8 * s, by - 26 * s, sea.trunk, 1);
-                    this.pxLine(ctx, rx, by - 18 * s, rx, by - 30 * s, sea.trunk, 1);
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(rx - 9 * s, by - 25 * s, 4, 1);
-                    ctx.fillRect(rx + 6 * s, by - 27 * s, 4, 1);
-                    ctx.fillRect(rx - 2, by - 31 * s, 4, 1);
+                    ctx.fillRect(rx - 2, by - Math.round(24 * s), Math.max(3, Math.round(4 * s)), Math.round(24 * s));
+                    this.pxLine(ctx, rx, by - 14 * s, rx - 12 * s, by - 28 * s, sea.trunk, 2);
+                    this.pxLine(ctx, rx, by - 17 * s, rx + 11 * s, by - 31 * s, sea.trunk, 2);
+                    this.pxLine(ctx, rx, by - 22 * s, rx, by - 38 * s, sea.trunk, 1);
+                    ctx.fillStyle = '#eef5fc';
+                    ctx.fillRect(rx - Math.round(13 * s), by - Math.round(29 * s), Math.round(8 * s), 2);
+                    ctx.fillRect(rx + Math.round(6 * s), by - Math.round(32 * s), Math.round(8 * s), 2);
+                    ctx.fillRect(rx - 3, by - Math.round(39 * s), 7, 2);
                     return;
                 }
+                const tw = Math.max(3, Math.round(4.5 * s));
                 ctx.fillStyle = sea.trunk;
-                ctx.fillRect(rx - 1, by - Math.round(14 * s), Math.max(2, Math.round(3 * s)), Math.round(14 * s));
-                const cs = [[-8, -20, 11, 8], [8, -19, 10, 8], [0, -26, 13, 9], [-3, -31, 8, 6]];
+                ctx.fillRect(rx - Math.floor(tw / 2), by - Math.round(20 * s), tw, Math.round(20 * s));
+                ctx.fillStyle = kwMix(sea.trunk, '#000000', 0.25);
+                ctx.fillRect(rx, by - Math.round(20 * s), Math.max(1, Math.floor(tw / 2)), Math.round(20 * s));
+                this.pxLine(ctx, rx, by - 12 * s, rx - 10 * s, by - 22 * s, sea.trunk, Math.max(1, Math.round(2 * s)));
+                this.pxLine(ctx, rx, by - 14 * s, rx + 10 * s, by - 22 * s, sea.trunk, Math.max(1, Math.round(2 * s)));
+                const cs = [[-11, -24, 13, 9], [11, -23, 12, 9], [0, -32, 16, 11], [-6, -38, 10, 7], [7, -36, 9, 7]];
                 cs.forEach(c => this.pxEllipse(ctx, rx + c[0] * s + sx, by + c[1] * s + 3, c[2] * s, c[3] * s, lf[0]));
                 cs.forEach(c => this.pxEllipse(ctx, rx + c[0] * s + sx, by + c[1] * s + 1, c[2] * s * 0.94, c[3] * s * 0.9, lf[1]));
                 cs.forEach(c => this.pxEllipse(ctx, rx + c[0] * s + sx, by + c[1] * s, c[2] * s * 0.84, c[3] * s * 0.8, lf[2]));
-                cs.forEach(c => this.pxEllipse(ctx, rx + c[0] * s + sx - 1, by + c[1] * s - 2, c[2] * s * 0.62, c[3] * s * 0.55, lf[3]));
-                cs.forEach(c => this.pxEllipse(ctx, rx + c[0] * s + sx - 2, by + c[1] * s - 4, c[2] * s * 0.32, c[3] * s * 0.28, lf[4]));
+                cs.forEach(c => this.pxEllipse(ctx, rx + c[0] * s + sx - 1, by + c[1] * s - 2, c[2] * s * 0.64, c[3] * s * 0.58, lf[3]));
+                cs.forEach(c => this.pxEllipse(ctx, rx + c[0] * s + sx - 2, by + c[1] * s - 4, c[2] * s * 0.34, c[3] * s * 0.28, lf[4]));
+            },
+
+            birch(ctx, x, base, s, sway = 0) {
+                const rx = Math.round(x), by = Math.round(base), sx = Math.round(sway);
+                const th = Math.round(28 * s);
+                ctx.fillStyle = '#e8e6e0'; ctx.fillRect(rx - 2, by - th, 4, th);
+                ctx.fillStyle = '#c2c0b8'; ctx.fillRect(rx + 1, by - th, 1, th);
+                for (let my = by - 5; my > by - th + 3; my -= 5) { ctx.fillStyle = '#3c3a35'; ctx.fillRect(rx - 2, my, 3, 1); }
+                const cs = [[-7, -26, 9, 7], [7, -28, 9, 7], [0, -35, 11, 8]];
+                cs.forEach(c => this.pxEllipse(ctx, rx + c[0] * s + sx, by + c[1] * s + 2, c[2] * s, c[3] * s, '#166534'));
+                cs.forEach(c => this.pxEllipse(ctx, rx + c[0] * s + sx, by + c[1] * s, c[2] * s * 0.88, c[3] * s * 0.82, '#22c55e'));
+                cs.forEach(c => this.pxEllipse(ctx, rx + c[0] * s + sx - 2, by + c[1] * s - 2, c[2] * s * 0.45, c[3] * s * 0.4, '#86efac'));
             },
 
             pine(ctx, x, base, s, pal) {
                 const sea = pal.sea, rx = Math.round(x), by = Math.round(base);
-                const PN = ['#0f4d2e', '#1a6b3f', '#2f8f55'];
-                ctx.fillStyle = sea.trunk;
-                ctx.fillRect(rx - 1, by - Math.round(6 * s), 3, Math.round(6 * s));
-                const tiers = 4;
-                for (let t = 0; t < tiers; t++) {
-                    const tw = (18 - t * 3.6) * s, th = 9 * s;
-                    const ty = by - 4 * s - t * 7 * s;
+                const PN = ['#0b3d24', '#166139', '#2b8a52'];
+                ctx.fillStyle = '#4a3326';
+                ctx.fillRect(rx - 2, by - Math.round(10 * s), Math.max(3, Math.round(4 * s)), Math.round(10 * s));
+                for (let t = 0; t < 5; t++) {
+                    const tw = (24 - t * 4.0) * s, th = 12 * s;
+                    const ty = by - 6 * s - t * 8.5 * s;
                     for (let r = 0; r < th; r++) {
                         const half = Math.round((tw / 2) * (r / th));
                         ctx.fillStyle = (r % 3 === 0) ? PN[0] : PN[1];
                         ctx.fillRect(rx - half, Math.round(ty - th + r), half * 2 + 1, 1);
-                        if (sea.snow && r < th * 0.55) {
-                            ctx.fillStyle = '#ffffff';
+                        if (sea.snow && r < th * 0.46) {
+                            ctx.fillStyle = r < th * 0.25 ? '#ffffff' : '#dce8f5';
                             ctx.fillRect(rx - Math.max(0, half - 1), Math.round(ty - th + r), Math.max(1, half * 2 - 1), 1);
                         } else {
                             ctx.fillStyle = PN[2];
-                            ctx.fillRect(rx - half, Math.round(ty - th + r), Math.max(1, Math.round(half * 0.5)), 1);
+                            ctx.fillRect(rx - half, Math.round(ty - th + r), Math.max(1, Math.round(half * 0.48)), 1);
                         }
                     }
                 }
             },
 
-            roof(ctx, x, y, w, h, over, color, hi, snow) {
-                // hip roof: wide eave at bottom, narrowing to ridge
+            kuromatsu(ctx, x, base, s, pal) {
+                // Sculpted gnarled coastal Japanese black pine
+                const rx = Math.round(x), by = Math.round(base);
+                this.pxLine(ctx, rx, by, rx - 6 * s, by - 16 * s, '#473126', Math.max(3, Math.round(4 * s)));
+                this.pxLine(ctx, rx - 6 * s, by - 16 * s, rx + 4 * s, by - 30 * s, '#473126', Math.max(2, Math.round(3 * s)));
+                this.pxLine(ctx, rx - 2 * s, by - 22 * s, rx - 16 * s, by - 25 * s, '#473126', 2);
+                this.pxLine(ctx, rx + 2 * s, by - 27 * s, rx + 18 * s, by - 29 * s, '#473126', 2);
+                const pads = [[-16, -26, 13, 5], [17, -30, 14, 5], [4, -36, 15, 6], [-6, -21, 9, 4]];
+                pads.forEach(p => {
+                    this.pxEllipse(ctx, rx + p[0] * s, by + p[1] * s + 2, p[2] * s, p[3] * s, '#0b3b24');
+                    this.pxEllipse(ctx, rx + p[0] * s, by + p[1] * s, p[2] * s * 0.9, p[3] * s * 0.85, '#19693d');
+                    this.pxEllipse(ctx, rx + p[0] * s - 2, by + p[1] * s - 1, p[2] * s * 0.52, p[3] * s * 0.5, '#3aa362');
+                });
+            },
+
+            roof(ctx, cx, y, w, h, over, color, hi, snow) {
                 for (let r = 0; r < h; r++) {
-                    const inset = Math.round((r / h) * (w / 2 - 2));
-                    ctx.fillStyle = r === h - 1 ? hi : color;
-                    ctx.fillRect(x - over + inset, y - r, w + over * 2 - inset * 2, 1);
-                    if (snow && r > h * 0.4) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x - over + inset + 1, y - r, Math.max(1, w + over * 2 - inset * 2 - 2), 1); }
+                    const inset = Math.round((r / h) * (w / 2 - 3));
+                    const rw = Math.max(4, w + over * 2 - inset * 2);
+                    const rx = cx - Math.floor(rw / 2);
+                    ctx.fillStyle = r === h - 1 ? '#e8e4dc' : (r % 2 === 0 ? color : kwMix(color, '#000000', 0.14));
+                    ctx.fillRect(rx, y - r, rw, 1);
+                    if (snow && r > h * 0.35) {
+                        ctx.fillStyle = r > h * 0.7 ? '#ffffff' : '#e1ecf7';
+                        ctx.fillRect(rx + 1, y - r, Math.max(1, rw - 2), 1);
+                    }
                 }
                 ctx.fillStyle = hi;
-                ctx.fillRect(x - over, y, w + over * 2, 1);
+                ctx.fillRect(cx - Math.floor((w + over * 2) / 2), y, w + over * 2, 2);
             },
 
-            // Gassho-zukuri: steep thatched A-frame farmhouse
+            // Detailed stone lantern (ishidōrō)
+            stoneLantern(ctx, x, base, s, pal) {
+                const rx = Math.round(x), by = Math.round(base);
+                ctx.fillStyle = '#6f7782';
+                ctx.fillRect(rx - Math.round(4 * s), by - Math.round(3 * s), Math.round(8 * s), Math.round(3 * s));
+                ctx.fillRect(rx - Math.round(2 * s), by - Math.round(14 * s), Math.round(4 * s), Math.round(11 * s));
+                ctx.fillStyle = '#8d96a1';
+                ctx.fillRect(rx - Math.round(5 * s), by - Math.round(16 * s), Math.round(10 * s), Math.round(2 * s));
+                ctx.fillRect(rx - Math.round(6 * s), by - Math.round(24 * s), Math.round(12 * s), Math.round(3 * s));
+                ctx.fillRect(rx - Math.round(3 * s), by - Math.round(26 * s), Math.round(6 * s), Math.round(2 * s));
+                if (pal.sea.snow) { ctx.fillStyle = '#ffffff'; ctx.fillRect(rx - Math.round(5 * s), by - Math.round(25 * s), Math.round(10 * s), 2); }
+                this.pxDitherCircle(ctx, rx, by - Math.round(19 * s), Math.round(9 * s), '#ffd36b', pal.lit ? 0.56 : 0.25);
+                ctx.fillStyle = '#fff2b0';
+                ctx.fillRect(rx - Math.round(2 * s), by - Math.round(21 * s), Math.round(4 * s), Math.round(5 * s));
+            },
+
+            // Detailed Gassho-zukuri steep thatched farmhouse with thick snow cap, gable beams, 3 tiers of glowing windows & snow shed
             gassho(ctx, x, base, s, pal, glow = true) {
                 const rx = Math.round(x), by = Math.round(base);
-                const w = Math.round(46 * s), rh = Math.round(34 * s), wallH = Math.round(12 * s);
-                ctx.fillStyle = pal.woodDk;
-                ctx.fillRect(rx - Math.round(w * 0.38), by - wallH, Math.round(w * 0.76), wallH);
-                ctx.fillStyle = pal.wood;
-                ctx.fillRect(rx - Math.round(w * 0.38), by - wallH, Math.round(w * 0.76), 2);
+                const w = Math.round(68 * s), rh = Math.round(46 * s), wallH = Math.round(18 * s);
+                // Raised stone plinth
+                ctx.fillStyle = '#6f7c8f'; ctx.fillRect(rx - Math.round(w * 0.41), by - 3, Math.round(w * 0.82), 3);
+                // Dark timber ground floor walls
+                ctx.fillStyle = '#3b2419'; ctx.fillRect(rx - Math.round(w * 0.39), by - wallH - 2, Math.round(w * 0.78), wallH);
+                ctx.fillStyle = '#5c3b28'; ctx.fillRect(rx - Math.round(w * 0.39), by - wallH - 2, Math.round(w * 0.78), 2);
+                // Vertical timber posts
+                for (let px = -0.32; px <= 0.32; px += 0.16) {
+                    ctx.fillStyle = '#291811';
+                    ctx.fillRect(rx + Math.round(w * px), by - wallH - 2, 2, wallH);
+                }
+                // Steep triangular thatched roof
                 for (let r = 0; r < rh; r++) {
                     const half = Math.round((w / 2) * (1 - r / rh));
-                    const y = by - wallH - r;
-                    ctx.fillStyle = (r % 4 < 2) ? '#a9843f' : '#8c6a2e';
+                    const y = by - wallH - 2 - r;
+                    ctx.fillStyle = (r % 4 < 2) ? '#8f6b32' : '#6e5023';
                     ctx.fillRect(rx - half, y, half * 2 + 1, 1);
-                    if (pal.sea.snow && r < rh * 0.9 && (r + Math.round(half * 0.25)) % 6 > 0) {
-                        ctx.fillStyle = r % 5 === 0 ? '#e1ecf7' : '#ffffff';
-                        ctx.fillRect(rx - half + 1, y, Math.max(1, half * 2 - 1), 1);
+                    if (pal.sea.snow) {
+                        // Thick sculpted snow mantle on outer slopes, exposing warm wooden gable triangle inside!
+                        const edgeW = Math.max(3, Math.round(6 * s));
+                        ctx.fillStyle = r % 6 === 0 ? '#dbe7f4' : '#ffffff';
+                        ctx.fillRect(rx - half, y, Math.min(half, edgeW), 1);
+                        ctx.fillRect(rx + half - Math.min(half, edgeW) + 1, y, Math.min(half, edgeW), 1);
+                        if (r > rh * 0.72) { ctx.fillStyle = '#ffffff'; ctx.fillRect(rx - half, y, half * 2 + 1, 1); }
                     }
                 }
+                // Exposed criss-cross timber gable frame on the front face
+                const gw = Math.round(w * 0.34), gh = Math.round(rh * 0.74);
+                for (let r = 0; r < gh; r++) {
+                    const half = Math.round(gw * (1 - r / gh));
+                    ctx.fillStyle = '#472c1e';
+                    ctx.fillRect(rx - half, by - wallH - 2 - r, half * 2 + 1, 1);
+                }
+                // Horizontal attic floor beams
+                [0.25, 0.52, 0.76].forEach(frac => {
+                    const bHalf = Math.round(gw * (1 - frac));
+                    ctx.fillStyle = '#291811';
+                    ctx.fillRect(rx - bHalf, by - wallH - 2 - Math.round(gh * frac), bHalf * 2 + 1, 2);
+                });
+                // Small snow-shed entrance porch on the side
+                const ex = rx + Math.round(w * 0.24);
+                ctx.fillStyle = '#4f3222'; ctx.fillRect(ex - 6, by - 12, 12, 10);
+                ctx.fillStyle = '#ffffff'; ctx.fillRect(ex - 8, by - 14, 16, 3);
+                // Warm golden glowing mullioned shoji windows (3 tiers)
                 if (glow) {
-                    this.pxDitherCircle(ctx, rx, by - wallH - 4, Math.round(14 * s), '#ffd36b', 0.4);
-                    ctx.fillStyle = '#ffe9a6';
-                    ctx.fillRect(rx - Math.round(8 * s), by - wallH + 3, Math.round(5 * s), Math.round(5 * s));
-                    ctx.fillRect(rx + Math.round(3 * s), by - wallH + 3, Math.round(5 * s), Math.round(5 * s));
-                    ctx.fillRect(rx - 2, by - wallH - Math.round(10 * s), 4, Math.round(6 * s));
+                    this.pxDitherCircle(ctx, rx, by - wallH - Math.round(6 * s), Math.round(24 * s), '#ffcf61', 0.36);
+                    // ground floor windows
+                    [-0.24, -0.06, 0.12].forEach(ox => {
+                        const wx = rx + Math.round(w * ox), wy = by - Math.round(wallH * 0.72) - 2;
+                        ctx.fillStyle = '#ffe9a6'; ctx.fillRect(wx, wy, Math.round(8 * s), Math.round(7 * s));
+                        ctx.fillStyle = '#472c1e'; ctx.fillRect(wx + Math.round(4 * s), wy, 1, Math.round(7 * s));
+                        ctx.fillRect(wx, wy + Math.round(3.5 * s), Math.round(8 * s), 1);
+                    });
+                    // 2nd floor attic window
+                    const w2 = Math.round(11 * s);
+                    ctx.fillStyle = '#ffd978'; ctx.fillRect(rx - Math.floor(w2 / 2), by - wallH - Math.round(11 * s), w2, Math.round(7 * s));
+                    ctx.fillStyle = '#472c1e'; ctx.fillRect(rx, by - wallH - Math.round(11 * s), 1, Math.round(7 * s));
+                    // 3rd floor tiny window
+                    ctx.fillStyle = '#ffecad'; ctx.fillRect(rx - 3, by - wallH - Math.round(21 * s), 6, Math.round(5 * s));
                 }
             },
 
-            // Kyoto machiya: wooden townhouse, lattice, tiled eaves, lantern
-            machiya(ctx, x, base, s, pal) {
+            // Detailed Kyoto machiya townhouse (kōshi lattice, sudare blinds, kawara tiled roof, noren, chōchin)
+            machiya(ctx, x, base, s, pal, seed = 0) {
                 const rx = Math.round(x), by = Math.round(base);
-                const w = Math.round(34 * s), h = Math.round(26 * s);
-                ctx.fillStyle = pal.woodDk;
-                ctx.fillRect(rx, by - h, w, h);
-                ctx.fillStyle = pal.wood;
-                ctx.fillRect(rx + 2, by - h + 2, w - 4, Math.round(h * 0.4));
-                for (let sx = rx + 3; sx < rx + w - 3; sx += 4) { ctx.fillStyle = '#2b1c14'; ctx.fillRect(sx, by - Math.round(h * 0.5), 1, Math.round(h * 0.5)); }
-                ctx.fillStyle = '#d8c7a4';
-                ctx.fillRect(rx + 4, by - Math.round(h * 0.82), 8, 6);
-                ctx.fillRect(rx + w - 12, by - Math.round(h * 0.82), 8, 6);
-                if (pal.lit) {
-                    ctx.fillStyle = '#ffd36b';
-                    ctx.fillRect(rx + 5, by - Math.round(h * 0.82) + 1, 6, 4);
-                    ctx.fillRect(rx + w - 11, by - Math.round(h * 0.82) + 1, 6, 4);
+                const w = Math.round(48 * s), h = Math.round(34 * s);
+                // Base stone plinth
+                ctx.fillStyle = '#5c5855'; ctx.fillRect(rx, by - 3, w, 3);
+                // Ground floor dark timber + kōshi vertical wooden lattice
+                ctx.fillStyle = '#332018'; ctx.fillRect(rx, by - h, w, h - 3);
+                ctx.fillStyle = '#523426'; ctx.fillRect(rx + 2, by - h + 2, w - 4, Math.round(h * 0.44));
+                for (let sx = rx + 3; sx < rx + w - 3; sx += 3) {
+                    ctx.fillStyle = '#1f120d';
+                    ctx.fillRect(sx, by - Math.round(h * 0.5), 1, Math.round(h * 0.46));
                 }
-                // lower eave + upper roof
-                ctx.fillStyle = pal.roof; ctx.fillRect(rx - 3, by - Math.round(h * 0.55), w + 6, 3);
-                ctx.fillStyle = pal.roofHi; ctx.fillRect(rx - 3, by - Math.round(h * 0.55), w + 6, 1);
-                this.roof(ctx, rx + Math.round(w / 2), by - h + 2, w - 2, Math.round(10 * s), 4, pal.roof, pal.roofHi, pal.sea.snow);
-                // hanging lantern
-                this.pxDitherCircle(ctx, rx + w - 3, by - Math.round(h * 0.4), 7, '#ffcf6b', pal.lit ? 0.55 : 0.2);
-                ctx.fillStyle = '#ff9a3d'; ctx.fillRect(rx + w - 5, by - Math.round(h * 0.45), 4, 6);
-                ctx.fillStyle = '#fff2b0'; ctx.fillRect(rx + w - 4, by - Math.round(h * 0.45) + 2, 2, 2);
+                // Warm lit interior behind lattice
+                if (pal.lit) {
+                    ctx.fillStyle = 'rgba(255, 200, 100, 0.35)';
+                    ctx.fillRect(rx + 5, by - Math.round(h * 0.44), Math.round(w * 0.45), Math.round(h * 0.34));
+                }
+                // Indigo or crimson noren shop curtain
+                const norenC = (seed % 2 === 0) ? '#2b4370' : '#a82834';
+                ctx.fillStyle = norenC;
+                const nw = Math.round(w * 0.34);
+                ctx.fillRect(rx + Math.round(w * 0.56), by - Math.round(h * 0.48), nw, Math.round(h * 0.24));
+                ctx.fillStyle = '#1f120d';
+                ctx.fillRect(rx + Math.round(w * 0.56) + Math.floor(nw / 3), by - Math.round(h * 0.4), 1, Math.round(h * 0.16));
+                ctx.fillRect(rx + Math.round(w * 0.56) + Math.floor(nw * 2 / 3), by - Math.round(h * 0.4), 1, Math.round(h * 0.16));
+                // Upper floor shoji windows + white plaster panel
+                [0.14, 0.6].forEach(ox => {
+                    const wx = rx + Math.round(w * ox), wy = by - Math.round(h * 0.86);
+                    const ww = Math.round(12 * s), wh = Math.round(8 * s);
+                    ctx.fillStyle = pal.lit ? '#ffe294' : '#ded4be';
+                    ctx.fillRect(wx, wy, ww, wh);
+                    ctx.fillStyle = '#3b2419';
+                    ctx.fillRect(wx + Math.floor(ww / 2), wy, 1, wh);
+                    ctx.fillRect(wx, wy + Math.floor(wh / 2), ww, 1);
+                });
+                // Lower projecting eave (hisashi) with tile grooves
+                ctx.fillStyle = '#2d3340'; ctx.fillRect(rx - 4, by - Math.round(h * 0.54), w + 8, 4);
+                ctx.fillStyle = '#5c667d'; ctx.fillRect(rx - 4, by - Math.round(h * 0.54), w + 8, 1);
+                for (let tx = rx - 2; tx < rx + w + 2; tx += 4) { ctx.fillStyle = '#1e232e'; ctx.fillRect(tx, by - Math.round(h * 0.54) + 1, 1, 3); }
+                // Upper tiled kawara hip roof
+                this.roof(ctx, rx + Math.round(w / 2), by - h + 2, w, Math.round(12 * s), 5, '#343b4a', '#64708a', pal.sea.snow);
+                // Glowing hanging chōchin lantern under eave
+                const lx = rx + w - 4, ly = by - Math.round(h * 0.42);
+                this.pxDitherCircle(ctx, lx, ly + 3, 10, '#ffc957', pal.lit ? 0.58 : 0.22);
+                ctx.fillStyle = seed % 2 ? '#e63b2c' : '#ff9a3d';
+                ctx.fillRect(lx - 3, ly, 6, 8);
+                ctx.fillStyle = '#fff3b8';
+                ctx.fillRect(lx - 2, ly + 2, 4, 4);
+                ctx.fillStyle = '#1f120d';
+                ctx.fillRect(lx - 3, ly - 1, 6, 1);
+                ctx.fillRect(lx - 3, ly + 8, 6, 1);
             },
 
-            apartment(ctx, x, base, bw, bh, wall, pal, seed) {
+            // Detailed Japanese urban apartment / manshon with recessed balconies, AC units & shop awning
+            apartment(ctx, x, base, bw, bh, wall, pal, seed, hasShop = false) {
                 const rx = Math.round(x), by = Math.round(base);
                 ctx.fillStyle = wall; ctx.fillRect(rx, by - bh, bw, bh);
-                ctx.fillStyle = kwMix(wall, '#ffffff', 0.25); ctx.fillRect(rx, by - bh, 2, bh);
-                ctx.fillStyle = kwMix(wall, '#000000', 0.22); ctx.fillRect(rx + bw - 2, by - bh, 2, bh);
-                ctx.fillStyle = kwMix(wall, '#000000', 0.3); ctx.fillRect(rx - 1, by - bh - 2, bw + 2, 2);
-                for (let wy = by - bh + 5, row = 0; wy < by - 8; wy += 9, row++) {
-                    for (let wx = rx + 4, col = 0; wx < rx + bw - 6; wx += 8, col++) {
-                        const on = kwHash(seed + row * 7 + col * 3) > 0.45;
-                        ctx.fillStyle = on ? (pal.lit ? '#ffe39a' : '#bfe0f0') : (pal.lit ? '#3b3350' : '#8fb0c8');
-                        ctx.fillRect(wx, wy, 5, 5);
-                        ctx.fillStyle = kwMix(wall, '#000000', 0.35); ctx.fillRect(wx - 1, wy + 6, 7, 1);
+                // Left sunlit bevel, right cool shade
+                ctx.fillStyle = kwMix(wall, '#ffffff', 0.28); ctx.fillRect(rx, by - bh, 3, bh);
+                ctx.fillStyle = kwMix(wall, '#000000', 0.22); ctx.fillRect(rx + bw - 3, by - bh, 3, bh);
+                // Rooftop parapet, railing & water tank/HVAC
+                ctx.fillStyle = kwMix(wall, '#000000', 0.34); ctx.fillRect(rx - 1, by - bh - 3, bw + 2, 3);
+                if (kwHash(seed + 4.2) > 0.35) {
+                    ctx.fillStyle = '#707e8c'; ctx.fillRect(rx + 6, by - bh - 9, 10, 6);
+                    ctx.fillStyle = '#a0aebc'; ctx.fillRect(rx + 6, by - bh - 9, 10, 1);
+                }
+                // Floors & recessed balcony slabs
+                const startBottom = hasShop ? by - 18 : by - 8;
+                for (let wy = by - bh + 7, row = 0; wy < startBottom; wy += 12, row++) {
+                    // Balcony ledge shadow & railing
+                    ctx.fillStyle = kwMix(wall, '#000000', 0.26); ctx.fillRect(rx + 2, wy + 7, bw - 4, 2);
+                    ctx.fillStyle = kwMix(wall, '#ffffff', 0.16); ctx.fillRect(rx + 2, wy + 6, bw - 4, 1);
+                    for (let wx = rx + 5, col = 0; wx < rx + bw - 8; wx += 11, col++) {
+                        const on = kwHash(seed + row * 7 + col * 3) > 0.44;
+                        ctx.fillStyle = on ? (pal.lit ? '#ffe39a' : '#d2ecfa') : (pal.lit ? '#39324d' : '#7f9cb5');
+                        ctx.fillRect(wx, wy, 7, 6);
+                        ctx.fillStyle = '#ffffff';
+                        if (on && !pal.lit) ctx.fillRect(wx, wy, 7, 1);
+                    }
+                    // Tiny AC outdoor box on alternate balconies
+                    if (row % 2 === 0 && bw > 34) {
+                        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(rx + bw - 10, wy + 3, 4, 3);
                     }
                 }
-                if (kwHash(seed + 9) > 0.5) { ctx.fillStyle = '#6f7b86'; ctx.fillRect(rx + 4, by - bh - 5, 6, 3); }
+                if (hasShop) {
+                    const awningC = ['#2563eb', '#e11d48', '#15803d', '#d97706'][Math.abs(Math.floor(seed)) % 4];
+                    ctx.fillStyle = '#f5f0e6'; ctx.fillRect(rx + 2, by - 16, bw - 4, 16);
+                    // Striped shop awning
+                    for (let ax = rx; ax < rx + bw; ax += 4) {
+                        ctx.fillStyle = (((ax - rx) / 4) % 2 === 0) ? awningC : '#ffffff';
+                        ctx.fillRect(ax, by - 19, Math.min(4, rx + bw - ax), 4);
+                    }
+                    // Glowing storefront glass & vending machine
+                    ctx.fillStyle = '#bae6fd'; ctx.fillRect(rx + 5, by - 12, Math.max(10, bw - 20), 9);
+                    ctx.fillStyle = '#ffffff'; ctx.fillRect(rx + 6, by - 12, Math.max(6, bw - 22), 1);
+                    // Classic red/white drink vending machine
+                    ctx.fillStyle = '#ef4444'; ctx.fillRect(rx + bw - 11, by - 12, 6, 11);
+                    ctx.fillStyle = '#e0f2fe'; ctx.fillRect(rx + bw - 10, by - 11, 4, 4);
+                    ctx.fillStyle = '#ffffff'; ctx.fillRect(rx + bw - 10, by - 6, 4, 2);
+                }
             },
 
-            house(ctx, x, base, s, wall, roofC, pal, seed) {
+            house(ctx, x, base, s, wall, roofC, pal) {
                 const rx = Math.round(x), by = Math.round(base);
-                const w = Math.round(26 * s), h = Math.round(16 * s);
-                ctx.fillStyle = wall; ctx.fillRect(rx, by - h, w, h);
-                ctx.fillStyle = kwMix(wall, '#000000', 0.2); ctx.fillRect(rx + w - 2, by - h, 2, h);
-                this.roof(ctx, rx + Math.round(w / 2), by - h, w, Math.round(11 * s), 4, roofC, kwMix(roofC, '#ffffff', 0.25), pal.sea.snow);
-                ctx.fillStyle = pal.lit ? '#ffe39a' : '#bcd9ea';
-                ctx.fillRect(rx + 4, by - h + 4, 5, 5);
-                ctx.fillRect(rx + w - 10, by - h + 4, 5, 5);
-                ctx.fillStyle = '#5a4636'; ctx.fillRect(rx + Math.round(w / 2) - 2, by - 8, 4, 8);
+                const w = Math.round(36 * s), h = Math.round(21 * s);
+                ctx.fillStyle = '#6c6e75'; ctx.fillRect(rx - 1, by - 2, w + 2, 2);
+                ctx.fillStyle = wall; ctx.fillRect(rx, by - h, w, h - 2);
+                ctx.fillStyle = kwMix(wall, '#000000', 0.2); ctx.fillRect(rx + w - 3, by - h, 3, h - 2);
+                this.roof(ctx, rx + Math.round(w / 2), by - h, w + 2, Math.round(13 * s), 4, roofC, kwMix(roofC, '#ffffff', 0.26), pal.sea.snow);
+                [0.14, 0.62].forEach(ox => {
+                    const wx = rx + Math.round(w * ox), wy = by - Math.round(h * 0.72);
+                    ctx.fillStyle = pal.lit ? '#ffe39a' : '#b8ddf2';
+                    ctx.fillRect(wx, wy, 7, 7);
+                    ctx.fillStyle = '#5a4a3f';
+                    ctx.fillRect(wx + 3, wy, 1, 7); ctx.fillRect(wx, wy + 3, 7, 1);
+                });
+                ctx.fillStyle = '#5e4332'; ctx.fillRect(rx + Math.round(w / 2) - 3, by - 11, 6, 9);
             },
 
             pole(ctx, x, base, topY, pal) {
                 const rx = Math.round(x);
                 ctx.fillStyle = pal.ink;
-                ctx.fillRect(rx, topY, 2, base - topY);
-                ctx.fillRect(rx - 7, topY + 3, 16, 1);
-                ctx.fillRect(rx - 5, topY + 8, 12, 1);
-                ctx.fillStyle = kwMix(pal.ink, '#ffffff', 0.35);
-                ctx.fillRect(rx - 7, topY + 2, 2, 1); ctx.fillRect(rx + 7, topY + 2, 2, 1);
+                ctx.fillRect(rx, topY, 3, base - topY);
+                ctx.fillStyle = kwMix(pal.ink, '#ffffff', 0.22);
+                ctx.fillRect(rx, topY, 1, base - topY);
+                // Cross-arms & white ceramic insulators
+                ctx.fillStyle = pal.ink;
+                ctx.fillRect(rx - 12, topY + 5, 27, 2);
+                ctx.fillRect(rx - 9, topY + 13, 21, 2);
+                ctx.fillStyle = '#e2e8f0';
+                [-11, -5, 7, 13].forEach(dx => ctx.fillRect(rx + dx, topY + 3, 2, 2));
+                // Pole-mounted transformer cylinder
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(rx + 4, topY + 20, 6, 9);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillRect(rx + 4, topY + 20, 2, 9);
             },
 
             cloud(ctx, cx, cy, cw, ch, pal) {
                 const x = Math.round(cx), y = Math.round(cy), c = pal.cloud;
-                const puffs = [[-0.36, 0.16, 0.22, 0.54], [-0.14, -0.24, 0.26, 0.8], [0.12, -0.14, 0.28, 0.76], [0.34, 0.12, 0.22, 0.58], [0.02, 0.22, 0.42, 0.4]];
+                const puffs = [[-0.36, 0.16, 0.22, 0.54], [-0.14, -0.24, 0.26, 0.80], [0.12, -0.14, 0.28, 0.76], [0.34, 0.12, 0.22, 0.58], [0.02, 0.22, 0.42, 0.40]];
                 puffs.forEach(f => this.pxEllipse(ctx, x + f[0] * cw, y + f[1] * ch + 4, f[2] * cw, f[3] * ch, c[3]));
                 puffs.forEach(f => this.pxEllipse(ctx, x + f[0] * cw, y + f[1] * ch + 2, f[2] * cw * 0.96, f[3] * ch * 0.94, c[2]));
                 puffs.forEach(f => this.pxEllipse(ctx, x + f[0] * cw - 1, y + f[1] * ch, f[2] * cw * 0.92, f[3] * ch * 0.85, c[1]));
                 puffs.forEach(f => this.pxEllipse(ctx, x + f[0] * cw - 2, y + f[1] * ch - 3, f[2] * cw * 0.65, f[3] * ch * 0.48, c[0]));
             },
 
-            toriiBig(ctx, cx, base, sc, pal) {
+            // Authentic 6-pillar Ryōbu-torii (Itsukushima Grand Floating Torii)
+            ryobuTorii(ctx, cx, base, sc, pal) {
                 const x = Math.round(cx), by = Math.round(base);
-                const pw = Math.max(3, Math.round(5 * sc)), ph = Math.round(58 * sc), span = Math.round(46 * sc);
-                [x - span, x + span - pw].forEach(px => {
-                    ctx.fillStyle = pal.torii; ctx.fillRect(px, by - ph, pw, ph);
-                    ctx.fillStyle = pal.toriiShd; ctx.fillRect(px + pw - Math.max(1, Math.round(pw * 0.4)), by - ph, Math.max(1, Math.round(pw * 0.4)), ph);
-                    ctx.fillStyle = '#2a2a33'; ctx.fillRect(px - 1, by - 3, pw + 2, 3);
-                });
+                const pw = Math.max(4, Math.round(7 * sc)), ph = Math.round(70 * sc), span = Math.round(54 * sc);
+                const drawCol = (px, wCol, hCol) => {
+                    ctx.fillStyle = pal.torii; ctx.fillRect(px, by - hCol, wCol, hCol);
+                    ctx.fillStyle = pal.toriiShd; ctx.fillRect(px + Math.floor(wCol * 0.62), by - hCol, Math.ceil(wCol * 0.38), hCol);
+                    ctx.fillStyle = '#252230'; ctx.fillRect(px - 1, by - Math.round(6 * sc), wCol + 2, Math.round(6 * sc));
+                };
+                // Main camphor pillars
+                drawCol(x - span, pw, ph);
+                drawCol(x + span - pw, pw, ph);
+                // Signature Miyajima outrigger support legs (hikaebashira) + horizontal ties
+                const legOff = Math.round(13 * sc), legH = Math.round(42 * sc), legW = Math.max(3, Math.round(4 * sc));
+                drawCol(x - span - legOff, legW, legH);
+                drawCol(x - span + pw + Math.round(5 * sc), legW, legH);
+                drawCol(x + span - pw - legOff + Math.round(4 * sc), legW, legH);
+                drawCol(x + span + Math.round(6 * sc), legW, legH);
                 ctx.fillStyle = pal.torii;
-                ctx.fillRect(x - span - Math.round(5 * sc), by - Math.round(40 * sc), span * 2 + Math.round(10 * sc), Math.max(2, Math.round(4 * sc)));
-                ctx.fillStyle = pal.toriiShd;
-                ctx.fillRect(x - span - Math.round(5 * sc), by - Math.round(36 * sc), span * 2 + Math.round(10 * sc), 1);
-                ctx.fillStyle = pal.gold; ctx.fillRect(x - Math.round(5 * sc), by - Math.round(55 * sc), Math.round(10 * sc), Math.round(14 * sc));
-                ctx.fillStyle = '#2a2a33'; ctx.fillRect(x - Math.round(3 * sc), by - Math.round(53 * sc), Math.round(6 * sc), Math.round(10 * sc));
-                // curved kasagi
+                ctx.fillRect(x - span - legOff - 2, by - Math.round(35 * sc), legOff + pw + Math.round(14 * sc), 3);
+                ctx.fillRect(x - span - legOff - 2, by - Math.round(22 * sc), legOff + pw + Math.round(14 * sc), 3);
+                ctx.fillRect(x + span - pw - legOff + 2, by - Math.round(35 * sc), legOff + pw + Math.round(14 * sc), 3);
+                ctx.fillRect(x + span - pw - legOff + 2, by - Math.round(22 * sc), legOff + pw + Math.round(14 * sc), 3);
+                // Lower crossbeam (nuki) + wedges
+                ctx.fillStyle = pal.torii; ctx.fillRect(x - span - Math.round(8 * sc), by - Math.round(48 * sc), span * 2 + Math.round(16 * sc), Math.max(3, Math.round(5 * sc)));
+                ctx.fillStyle = pal.toriiShd; ctx.fillRect(x - span - Math.round(8 * sc), by - Math.round(43 * sc), span * 2 + Math.round(16 * sc), 2);
+                // Gilded gakuzuka tablet
+                ctx.fillStyle = pal.gold; ctx.fillRect(x - Math.round(6 * sc), by - Math.round(65 * sc), Math.round(12 * sc), Math.round(17 * sc));
+                ctx.fillStyle = '#1b1d26'; ctx.fillRect(x - Math.round(4 * sc), by - Math.round(63 * sc), Math.round(8 * sc), Math.round(13 * sc));
+                ctx.fillStyle = pal.gold; ctx.fillRect(x - 1, by - Math.round(61 * sc), 2, Math.round(9 * sc));
+                // Sweeping upturned kasagi & dark hiwadabuki cypress-bark roof
                 ctx.fillStyle = pal.torii;
-                ctx.fillRect(x - span - Math.round(10 * sc), by - ph - 1, span * 2 + Math.round(20 * sc), Math.max(2, Math.round(4 * sc)));
-                ctx.fillRect(x - span - Math.round(14 * sc), by - ph - Math.round(5 * sc), Math.round(8 * sc), Math.max(2, Math.round(3 * sc)));
-                ctx.fillRect(x + span + Math.round(6 * sc), by - ph - Math.round(5 * sc), Math.round(8 * sc), Math.max(2, Math.round(3 * sc)));
-                ctx.fillStyle = '#2a2a33';
-                ctx.fillRect(x - span - Math.round(12 * sc), by - ph - Math.round(8 * sc), span * 2 + Math.round(24 * sc), Math.max(2, Math.round(3 * sc)));
+                ctx.fillRect(x - span - Math.round(14 * sc), by - ph - 2, span * 2 + Math.round(28 * sc), Math.max(3, Math.round(5 * sc)));
+                ctx.fillRect(x - span - Math.round(19 * sc), by - ph - Math.round(6 * sc), Math.round(11 * sc), Math.round(4 * sc));
+                ctx.fillRect(x + span + Math.round(8 * sc), by - ph - Math.round(6 * sc), Math.round(11 * sc), Math.round(4 * sc));
+                ctx.fillStyle = '#252633';
+                ctx.fillRect(x - span - Math.round(17 * sc), by - ph - Math.round(10 * sc), span * 2 + Math.round(34 * sc), Math.round(5 * sc));
+                ctx.fillRect(x - span - Math.round(21 * sc), by - ph - Math.round(12 * sc), Math.round(9 * sc), Math.round(3 * sc));
+                ctx.fillRect(x + span + Math.round(12 * sc), by - ph - Math.round(12 * sc), Math.round(9 * sc), Math.round(3 * sc));
+                ctx.fillStyle = pal.gold;
+                ctx.fillRect(x - span - Math.round(19 * sc), by - ph - Math.round(12 * sc), 2, 2);
+                ctx.fillRect(x + span + Math.round(17 * sc), by - ph - Math.round(12 * sc), 2, 2);
             },
 
+            // Ornate 5-story pagoda with kumimono eaves, balconies, lanterns & tall golden sōrin spire
             pagoda(ctx, x, base, s, pal, snow = false) {
                 const cx = Math.round(x), by = Math.round(base);
-                ctx.fillStyle = pal.gold; ctx.fillRect(cx, by - Math.round(104 * s), 2, Math.round(26 * s));
-                for (let r = 0; r < 4; r++) ctx.fillRect(cx - 3, by - Math.round((100 - r * 5) * s), 8, 1);
+                ctx.fillStyle = pal.gold;
+                ctx.fillRect(cx - 1, by - Math.round(138 * s), 2, Math.round(36 * s));
+                for (let r = 0; r < 6; r++) ctx.fillRect(cx - Math.round(4 * s), by - Math.round((132 - r * 4.5) * s), Math.round(8 * s), 1);
                 for (let f = 0; f < 5; f++) {
-                    const fw = Math.round((44 - f * 5.5) * s), fx = cx - Math.floor(fw / 2), fy = by - Math.round((f + 1) * 15 * s);
-                    ctx.fillStyle = pal.wood; ctx.fillRect(fx + 3, fy + 3, fw - 6, Math.round(12 * s));
-                    ctx.fillStyle = pal.torii; ctx.fillRect(fx + 2, fy + Math.round(10 * s), fw - 4, 2);
-                    if (pal.lit) { ctx.fillStyle = '#ffe39a'; ctx.fillRect(fx + Math.round(fw * 0.3), fy + 5, 3, 4); ctx.fillRect(fx + Math.round(fw * 0.62), fy + 5, 3, 4); }
-                    ctx.fillStyle = pal.roof; ctx.fillRect(fx - 7, fy + 1, fw + 14, 4);
-                    ctx.fillRect(fx - 10, fy - 1, 5, 3); ctx.fillRect(fx + fw + 5, fy - 1, 5, 3);
-                    ctx.fillStyle = pal.roofHi; ctx.fillRect(fx - 7, fy + 1, fw + 14, 1);
-                    if (snow) { ctx.fillStyle = '#ffffff'; ctx.fillRect(fx - 8, fy - 2, fw + 16, 2); }
+                    const fw = Math.round((58 - f * 7.2) * s);
+                    const fx = cx - Math.floor(fw / 2);
+                    const fy = by - Math.round((f + 1) * 20 * s);
+                    const fh = Math.round(16 * s);
+                    // Timber wall + vermilion columns + lattice rail
+                    ctx.fillStyle = pal.wood; ctx.fillRect(fx + 4, fy + 4, fw - 8, fh);
+                    ctx.fillStyle = pal.torii;
+                    ctx.fillRect(fx + 4, fy + 4, 2, fh);
+                    ctx.fillRect(fx + fw - 6, fy + 4, 2, fh);
+                    ctx.fillRect(fx + Math.floor(fw / 2) - 1, fy + 4, 2, fh);
+                    ctx.fillRect(fx + 1, fy + Math.round(13 * s), fw - 2, 2);
+                    ctx.fillStyle = pal.toriiShd;
+                    ctx.fillRect(fx + 2, fy + Math.round(15 * s), fw - 4, 1);
+                    if (pal.lit) {
+                        this.pxDitherCircle(ctx, cx, fy + Math.round(9 * s), Math.round(12 * s), '#ffd36b', 0.25);
+                        ctx.fillStyle = '#ffe39a';
+                        ctx.fillRect(fx + Math.round(fw * 0.24), fy + 6, Math.round(6 * s), Math.round(6 * s));
+                        ctx.fillRect(fx + Math.round(fw * 0.62), fy + 6, Math.round(6 * s), Math.round(6 * s));
+                    }
+                    // Tiered curved roof with upturned eaves & gold accents
+                    ctx.fillStyle = pal.roof; ctx.fillRect(fx - 9, fy + 1, fw + 18, 5);
+                    ctx.fillRect(fx - 13, fy - 2, 7, 4); ctx.fillRect(fx + fw + 6, fy - 2, 7, 4);
+                    ctx.fillStyle = pal.roofHi; ctx.fillRect(fx - 9, fy + 1, fw + 18, 1);
+                    ctx.fillStyle = pal.gold; ctx.fillRect(fx - 8, fy + 5, fw + 16, 1);
+                    if (snow) { ctx.fillStyle = '#ffffff'; ctx.fillRect(fx - 12, fy - 3, fw + 24, 2); }
                 }
             },
 
-            // ======================= LANDMARKS (stop-specific hero pieces) =======================
             hillBand(ctx, camOff, baseY, amp, freq, phase, color, topColor, foliage, step = 2) {
                 const w = this.w;
                 for (let x = 0; x < w; x += step) {
                     const wx = x + camOff;
                     const y = Math.round(baseY - (amp * (0.55 + 0.3 * Math.sin(wx * freq + phase) + 0.15 * Math.sin(wx * freq * 2.7 + phase * 1.7))));
                     ctx.fillStyle = color;
-                    ctx.fillRect(x, y, step, baseY - y + 3);
+                    ctx.fillRect(x, y, step, Math.max(0, baseY - y + 4));
                     if (foliage && ((x >> 2) & 1) === 0) {
                         ctx.fillStyle = foliage[(x >> 3) % foliage.length];
                         ctx.fillRect(x, y - 2, 3, 3);
@@ -19085,493 +19344,680 @@ CONVERSATION RULES:
                 }
             },
 
+            // ======================= 7 ICONIC LANDMARKS (HIGH DETAIL, UNCLIPPED) =======================
             lmTokyo(ctx, cx, base, pal) {
-                // Distant skyscraper cluster
-                const cols = [kwMix('#8c93b8', pal.haze, 0.45), kwMix('#a79fb4', pal.haze, 0.45), kwMix('#7f9ab8', pal.haze, 0.45)];
-                [[-92, 28, 78], [-66, 22, 104], [-40, 30, 70], [50, 26, 96], [76, 32, 74], [104, 24, 90]].forEach((b, i) => {
-                    ctx.fillStyle = cols[i % 3]; ctx.fillRect(cx + b[0], base - b[2], b[1], b[2]);
-                    ctx.fillStyle = kwMix(cols[i % 3], '#ffffff', 0.25); ctx.fillRect(cx + b[0], base - b[2], 2, b[2]);
-                    ctx.fillStyle = '#e8f4ff';
-                    for (let wy = base - b[2] + 6; wy < base - 8; wy += 8) for (let wx = cx + b[0] + 4; wx < cx + b[0] + b[1] - 4; wx += 6) if (kwHash(i * 31 + wx + wy) > 0.5) ctx.fillRect(wx, wy, 2, 3);
+                // Multi-tiered Shinjuku/Marunouchi skyline with curtain glass, setbacks & rooftop cranes
+                const blds = [
+                    [-140, 34, 88, 0], [-104, 30, 128, 1], [-72, 26, 98, 2], [-46, 36, 76, 3],
+                    [52, 34, 118, 1], [88, 28, 142, 0], [118, 36, 86, 2], [156, 30, 108, 3]
+                ];
+                blds.forEach((b, i) => {
+                    const bx = cx + b[0], bw = b[1], bh = b[2], c = pal.bld[b[3]];
+                    ctx.fillStyle = c; ctx.fillRect(bx, base - bh, bw, bh);
+                    ctx.fillStyle = kwMix(c, '#ffffff', 0.28); ctx.fillRect(bx, base - bh, 3, bh);
+                    ctx.fillStyle = kwMix(c, '#000000', 0.2); ctx.fillRect(bx + bw - 3, base - bh, 3, bh);
+                    // Vertical curtain-wall ribs
+                    ctx.fillStyle = kwMix(c, '#e8f4ff', 0.4);
+                    for (let wy = base - bh + 6; wy < base - 10; wy += 7) {
+                        for (let wx = bx + 5; wx < bx + bw - 5; wx += 5) {
+                            if (kwHash(i * 23 + wx + wy) > 0.36) ctx.fillRect(wx, wy, 3, 4);
+                        }
+                    }
+                    // Setback penthouse / antenna
+                    ctx.fillStyle = kwMix(c, '#000000', 0.16);
+                    ctx.fillRect(bx + 6, base - bh - 7, bw - 12, 7);
+                    if (i === 1 || i === 5) {
+                        ctx.fillStyle = kwMix(c, '#000000', 0.25);
+                        ctx.fillRect(bx + Math.floor(bw / 2), base - bh - 22, 1, 15);
+                    }
                 });
-                // Tokyo Tower (red & white lattice)
-                const tx = cx - 8, th = 92;
-                for (let b = 0; b < 8; b++) {
-                    const r0 = b / 8, r1 = (b + 1) / 8;
+                // Tokyo Tower (red & white tapered steel truss with base hall & dual decks)
+                const tx = cx - 18, th = Math.min(142, base - 24);
+                ctx.fillStyle = '#e8dfd8'; ctx.fillRect(tx - 24, base - 14, 48, 14);
+                ctx.fillStyle = '#e8412f'; ctx.fillRect(tx - 25, base - 15, 50, 2);
+                for (let b = 0; b < 9; b++) {
+                    const r0 = b / 9, r1 = (b + 1) / 9;
                     const y0 = base - r0 * th, y1 = base - r1 * th;
-                    const w0 = 18 * Math.pow(1 - r0 * 0.9, 1.4), w1 = 18 * Math.pow(1 - r1 * 0.9, 1.4);
+                    const w0 = 24 * Math.pow(1 - r0 * 0.9, 1.4), w1 = 24 * Math.pow(1 - r1 * 0.9, 1.4);
                     const col = b % 2 === 0 ? '#e8412f' : '#f4f1ef';
                     this.pxLine(ctx, tx - w0, y0, tx - w1, y1, col, 2);
                     this.pxLine(ctx, tx + w0, y0, tx + w1, y1, col, 2);
                     this.pxLine(ctx, tx - w0, y0, tx + w1, y1, col, 1);
                     this.pxLine(ctx, tx + w0, y0, tx - w1, y1, col, 1);
+                    ctx.fillStyle = col; ctx.fillRect(Math.round(tx - w1), Math.round(y1), Math.max(2, Math.round(w1 * 2)), 1);
                 }
-                ctx.fillStyle = '#f4f1ef'; ctx.fillRect(tx - 11, base - 40, 22, 6);
-                ctx.fillStyle = '#e8412f'; ctx.fillRect(tx - 12, base - 42, 24, 2);
-                ctx.fillStyle = '#ffe39a'; for (let i = 0; i < 5; i++) ctx.fillRect(tx - 9 + i * 4, base - 38, 2, 3);
-                ctx.fillStyle = '#f4f1ef'; ctx.fillRect(tx - 1, base - th - 16, 2, 18);
-                if (Math.sin(this.t * 4) > -0.2) { this.pxDitherCircle(ctx, tx, base - th - 17, 5, '#ff4d6d', 0.6); ctx.fillStyle = '#ffe0e8'; ctx.fillRect(tx - 1, base - th - 18, 2, 2); }
-                // Tokyo Skytree (tallest, slender)
-                const sx = cx + 26, sh = 136, sc = kwMix('#dfe9f5', pal.haze, 0.2), ss = kwMix('#9db4d0', pal.haze, 0.2);
+                // Main & top observation decks
+                const d1y = base - Math.round(th * 0.44), d2y = base - Math.round(th * 0.78);
+                ctx.fillStyle = '#f4f1ef'; ctx.fillRect(tx - 15, d1y - 8, 30, 8);
+                ctx.fillStyle = '#e8412f'; ctx.fillRect(tx - 16, d1y - 10, 32, 3);
+                ctx.fillStyle = '#ffe39a'; for (let i = 0; i < 6; i++) ctx.fillRect(tx - 12 + i * 4, d1y - 6, 2, 3);
+                ctx.fillStyle = '#f4f1ef'; ctx.fillRect(tx - 8, d2y - 5, 16, 5);
+                ctx.fillStyle = '#ffe39a'; ctx.fillRect(tx - 6, d2y - 3, 12, 2);
+                ctx.fillStyle = '#f4f1ef'; ctx.fillRect(tx - 1, base - th - 18, 2, 18);
+                if (Math.sin(this.t * 4) > -0.2) { this.pxDitherCircle(ctx, tx, base - th - 19, 6, '#ff4d6d', 0.6); ctx.fillStyle = '#ffe0e8'; ctx.fillRect(tx - 1, base - th - 20, 2, 2); }
+                // Tokyo Skytree (tallest slender lattice spire, fully unclipped)
+                const sx = cx + 30, sh = Math.min(198, base - 18);
+                const sc = kwMix('#eef5fc', pal.haze, 0.16), ss = kwMix('#93b1d4', pal.haze, 0.18);
                 for (let y = 0; y < sh; y++) {
                     const r = y / sh;
-                    const hw = r < 0.62 ? Math.round(13 - r / 0.62 * 9) : (r < 0.8 ? 3 : 2);
+                    const hw = r < 0.62 ? Math.round(16 - (r / 0.62) * 11) : (r < 0.8 ? 4 : 2);
                     const by = base - y;
                     ctx.fillStyle = sc; ctx.fillRect(sx - hw, by, 2, 1); ctx.fillRect(sx + hw - 2, by, 2, 1);
-                    if (r < 0.62 && y % 9 === 0) { ctx.fillStyle = ss; ctx.fillRect(sx - hw, by, hw * 2, 1); }
-                    if (r >= 0.62 && r < 0.8) { ctx.fillStyle = sc; ctx.fillRect(sx - 3, by, 6, 1); }
+                    if (r < 0.62 && y % 8 === 0) { ctx.fillStyle = ss; ctx.fillRect(sx - hw, by, hw * 2, 1); }
+                    if (r < 0.62 && y % 12 < 6) { ctx.fillStyle = ss; ctx.fillRect(sx - Math.round(hw * 0.4), by, 1, 1); ctx.fillRect(sx + Math.round(hw * 0.4), by, 1, 1); }
+                    if (r >= 0.62 && r < 0.8) { ctx.fillStyle = sc; ctx.fillRect(sx - 4, by, 8, 1); }
                 }
-                ctx.fillStyle = sc; ctx.fillRect(sx - 10, base - 82, 20, 6); ctx.fillRect(sx - 7, base - 99, 14, 5);
-                ctx.fillStyle = '#7fd0ff'; for (let i = 0; i < 5; i++) ctx.fillRect(sx - 8 + i * 4, base - 80, 2, 3);
-                ctx.fillStyle = sc; ctx.fillRect(sx - 1, base - sh - 20, 2, 22);
-                this.pxDitherCircle(ctx, sx, base - sh - 20, 5, '#aee8ff', 0.5);
+                const sd1 = base - Math.round(sh * 0.60), sd2 = base - Math.round(sh * 0.75);
+                ctx.fillStyle = sc; ctx.fillRect(sx - 13, sd1 - 8, 26, 8); ctx.fillRect(sx - 9, sd2 - 6, 18, 6);
+                ctx.fillStyle = '#38bdf8'; for (let i = 0; i < 6; i++) ctx.fillRect(sx - 11 + i * 4, sd1 - 6, 3, 4);
+                ctx.fillStyle = '#7dd3fc'; ctx.fillRect(sx - 7, sd2 - 4, 14, 2);
+                ctx.fillStyle = sc; ctx.fillRect(sx - 1, base - sh - 18, 2, 18);
+                this.pxDitherCircle(ctx, sx, base - sh - 19, 6, '#7dd3fc', 0.52);
             },
 
             lmOsaka(ctx, cx, base, pal) {
-                // moat tree line + stone base
-                const stone = kwMix('#9aa3ad', pal.haze, 0.18), stoneLn = kwMix('#6f7885', pal.haze, 0.18);
-                for (let r = 0; r < 24; r++) {
-                    const hw = 84 - Math.round(r * 0.55);
+                // Turquoise castle moat + curved ishigaki boulder ramparts + corner yagura turret + 5-tier main keep
+                ctx.fillStyle = '#3a90ad'; ctx.fillRect(cx - 170, base - 4, 340, 8);
+                ctx.fillStyle = '#62b8d4'; ctx.fillRect(cx - 170, base - 4, 340, 2);
+                // Side bastion & corner turret (yagura)
+                ctx.fillStyle = '#8b95a0'; ctx.fillRect(cx - 154, base - 26, 56, 26);
+                ctx.fillStyle = '#f5f1e8'; ctx.fillRect(cx - 146, base - 44, 36, 18);
+                ctx.fillStyle = '#2d936f'; ctx.fillRect(cx - 152, base - 46, 48, 4);
+                ctx.fillStyle = '#58c79a'; ctx.fillRect(cx - 152, base - 46, 48, 1);
+                ctx.fillStyle = '#f5f1e8'; ctx.fillRect(cx - 138, base - 56, 20, 10);
+                ctx.fillStyle = '#2d936f'; ctx.fillRect(cx - 142, base - 58, 28, 3);
+                // Grand curved ishigaki stone wall base
+                const stone = kwMix('#9aa3ad', pal.haze, 0.14), stoneDk = kwMix('#68727f', pal.haze, 0.14);
+                for (let r = 0; r < 34; r++) {
+                    const curve = Math.pow(r / 34, 1.35) * 18;
+                    const hw = Math.round(118 - curve);
                     ctx.fillStyle = stone; ctx.fillRect(cx - hw, base - r, hw * 2, 1);
-                    if (r % 4 === 0) { ctx.fillStyle = stoneLn; ctx.fillRect(cx - hw, base - r, hw * 2, 1); }
+                    if (r % 5 === 0) { ctx.fillStyle = stoneDk; ctx.fillRect(cx - hw, base - r, hw * 2, 1); }
                 }
-                for (let x = cx - 80; x < cx + 80; x += 9) { ctx.fillStyle = stoneLn; ctx.fillRect(x, base - 22, 1, 22); }
-                // main keep: 5 tiers
-                const green = '#2f9a74', greenHi = '#58c79a', gold = '#f7c948';
+                for (let y = base - 32; y < base - 2; y += 5) {
+                    for (let x = cx - 102 + ((y % 10) * 0.5); x < cx + 100; x += 11) {
+                        ctx.fillStyle = stoneDk; ctx.fillRect(Math.round(x), y, 1, 5);
+                    }
+                }
+                // 5-tier main keep (Tenshukaku) with black top floor, chidori-hafū gables & golden shachihoko
+                const green = '#258f6a', greenHi = '#5fd1a4', gold = '#f7c948';
                 for (let k = 0; k < 5; k++) {
-                    const tw = 70 - k * 11, th = 15;
-                    const ty = base - 24 - k * (th + 5);
-                    ctx.fillStyle = '#f5f1e8'; ctx.fillRect(cx - Math.floor(tw / 2), ty - th, tw, th);
-                    ctx.fillStyle = '#d6cfc0'; ctx.fillRect(cx + Math.floor(tw / 2) - 3, ty - th, 3, th);
-                    ctx.fillStyle = '#4a4a55';
-                    for (let wx = cx - Math.floor(tw / 2) + 5; wx < cx + Math.floor(tw / 2) - 6; wx += 9) ctx.fillRect(wx, ty - th + 5, 4, 5);
-                    // curved green copper roof with upturned corners
-                    ctx.fillStyle = green; ctx.fillRect(cx - Math.floor(tw / 2) - 8, ty, tw + 16, 4);
-                    ctx.fillRect(cx - Math.floor(tw / 2) - 11, ty - 2, 6, 3); ctx.fillRect(cx + Math.floor(tw / 2) + 5, ty - 2, 6, 3);
-                    ctx.fillStyle = greenHi; ctx.fillRect(cx - Math.floor(tw / 2) - 8, ty, tw + 16, 1);
-                    ctx.fillStyle = gold; ctx.fillRect(cx - Math.floor(tw / 2) - 8, ty + 4, tw + 16, 1);
+                    const tw = 96 - k * 14, th = 19;
+                    const ty = base - 34 - k * (th + 6);
+                    const wallC = k === 4 ? '#22262e' : '#f5f1e8';
+                    const shdC = k === 4 ? '#15181f' : '#d2cabc';
+                    ctx.fillStyle = wallC; ctx.fillRect(cx - Math.floor(tw / 2), ty - th, tw, th);
+                    ctx.fillStyle = shdC; ctx.fillRect(cx + Math.floor(tw / 2) - 4, ty - th, 4, th);
+                    // Gold tiger/crane frieze on top floor
+                    if (k === 4) { ctx.fillStyle = gold; ctx.fillRect(cx - Math.floor(tw / 2) + 2, ty - th + 4, tw - 4, 2); }
+                    // Mullioned castle windows
+                    ctx.fillStyle = k === 4 ? '#ffe39a' : '#3a3d47';
+                    for (let wx = cx - Math.floor(tw / 2) + 7; wx < cx + Math.floor(tw / 2) - 8; wx += 11) ctx.fillRect(wx, ty - th + 7, 5, 6);
+                    // Upturned copper-green roof
+                    ctx.fillStyle = green; ctx.fillRect(cx - Math.floor(tw / 2) - 10, ty, tw + 20, 5);
+                    ctx.fillRect(cx - Math.floor(tw / 2) - 14, ty - 3, 7, 4);
+                    ctx.fillRect(cx + Math.floor(tw / 2) + 7, ty - 3, 7, 4);
+                    ctx.fillStyle = greenHi; ctx.fillRect(cx - Math.floor(tw / 2) - 10, ty, tw + 20, 1);
+                    ctx.fillStyle = gold; ctx.fillRect(cx - Math.floor(tw / 2) - 10, ty + 5, tw + 20, 1);
+                    // Triangular chidori-hafū gable on tiers 1 and 2
+                    if (k === 1 || k === 2) {
+                        for (let gr = 0; gr < 10; gr++) {
+                            const ghw = 14 - Math.round(gr * 1.4);
+                            ctx.fillStyle = gr < 2 ? gold : (gr % 2 ? green : greenHi);
+                            ctx.fillRect(cx - ghw, ty - gr, ghw * 2, 1);
+                        }
+                    }
                 }
-                const topY = base - 24 - 4 * 20 - 15;
-                for (let r = 0; r < 12; r++) { ctx.fillStyle = r % 2 ? green : greenHi; const hw = 18 - r * 1.4; ctx.fillRect(cx - Math.round(hw), topY - r, Math.round(hw * 2), 1); }
-                ctx.fillStyle = gold; ctx.fillRect(cx - 7, topY - 15, 3, 5); ctx.fillRect(cx + 4, topY - 15, 3, 5); ctx.fillRect(cx - 1, topY - 19, 2, 6);
-                // smaller gate turret
-                ctx.fillStyle = '#f5f1e8'; ctx.fillRect(cx - 118, base - 34, 28, 14);
-                ctx.fillStyle = green; ctx.fillRect(cx - 122, base - 36, 36, 4);
+                const topY = base - 34 - 4 * 25 - 19;
+                for (let r = 0; r < 14; r++) {
+                    const hw = Math.max(2, Math.round(24 - r * 1.6));
+                    ctx.fillStyle = r % 2 ? green : greenHi;
+                    ctx.fillRect(cx - hw, topY - r, hw * 2, 1);
+                }
+                // Twin golden shachihoko carp finials
+                ctx.fillStyle = gold;
+                ctx.fillRect(cx - 10, topY - 18, 4, 6); ctx.fillRect(cx - 12, topY - 17, 2, 2);
+                ctx.fillRect(cx + 6, topY - 18, 4, 6); ctx.fillRect(cx + 10, topY - 17, 2, 2);
             },
 
-            lmKyoto(ctx, cx, base, pal, u) {
-                // wooded hill with a torii tunnel climbing the slope + a tall 5-story pagoda
-                this.hillBand(ctx, 0, base + 2, 78, 0.02, 1.2, kwMix(pal.sea.hill, pal.haze, 0.2), null, pal.sea.leaf.slice(1, 4), 2);
-                this.pagoda(ctx, cx + 88, base - 18, 0.95, pal, false);
+            lmKyoto(ctx, cx, base, pal) {
+                // Wooded Higashiyama autumn slope
+                this.hillBand(ctx, 0, base + 4, 108, 0.017, 1.1, kwMix('#8c3820', pal.haze, 0.18), null, ['#991b1b', '#ea580c', '#f59e0b'], 2);
+                // Ornate 5-story Yasaka Pagoda (right)
+                this.pagoda(ctx, cx + 104, base - 16, 1.05, pal, false);
+                // Kiyomizu-dera wooden cliffside stage on timber lattice stilts (left-center)
+                const kx = cx - 88, ky = base - 58;
+                // Tall cedar lattice pillars grounded down into the autumn hill
+                ctx.fillStyle = '#3b2419';
+                for (let px = kx - 30; px <= kx + 30; px += 10) ctx.fillRect(px, ky + 6, 3, 56);
+                ctx.fillStyle = '#5c3824';
+                for (let py = ky + 16; py < ky + 56; py += 12) ctx.fillRect(kx - 30, py, 63, 2);
+                // Wooden terrace deck + railing
+                ctx.fillStyle = '#6b422a'; ctx.fillRect(kx - 34, ky + 2, 70, 5);
+                ctx.fillStyle = '#e63b2c'; ctx.fillRect(kx - 34, ky - 2, 70, 2);
+                // Main temple hall behind stage + glowing lanterns
+                ctx.fillStyle = '#472a1c'; ctx.fillRect(kx - 28, ky - 22, 58, 22);
+                ctx.fillStyle = '#ffe39a';
+                for (let wx = kx - 20; wx <= kx + 18; wx += 12) ctx.fillRect(wx, ky - 14, 6, 8);
+                this.roof(ctx, kx + 1, ky - 22, 62, 18, 10, '#333642', '#5b6275', false);
+                // Blazing autumn momiji framing the wooden stage
+                this.tree(ctx, kx - 40, base - 24, 1.1, pal, 0, SEASON_DEFS.autumn.leaf);
+                this.tree(ctx, kx + 42, base - 20, 1.15, pal, 0, SEASON_DEFS.autumn.leaf);
+                // Grounded Fushimi Inari torii tunnel climbing stone steps on the central ridge
+                const stX = cx - 18, stY = base - 2;
                 for (let i = 9; i >= 0; i--) {
-                    const sc = 0.46 + i * 0.075;
-                    const px = cx - 56 + (9 - i) * 11, py = base - 4 - (9 - i) * 5.5;
-                    const pw = Math.max(2, Math.round(3 * sc)), ph = Math.round(34 * sc), span = Math.round(21 * sc);
+                    const sc = 0.50 + i * 0.055;
+                    const px = stX + (9 - i) * 9;
+                    const py = stY - (9 - i) * 6;
+                    // Stone step grounding each gate!
+                    ctx.fillStyle = '#666461'; ctx.fillRect(px - Math.round(18 * sc), py, Math.round(36 * sc), 5);
+                    ctx.fillStyle = '#87837f'; ctx.fillRect(px - Math.round(18 * sc), py, Math.round(36 * sc), 1);
+                    const pw = Math.max(2, Math.round(3.5 * sc)), ph = Math.round(34 * sc), span = Math.round(18 * sc);
                     ctx.fillStyle = pal.toriiShd; ctx.fillRect(px - span, py - ph, pw, ph); ctx.fillRect(px + span - pw, py - ph, pw, ph);
                     ctx.fillStyle = pal.torii; ctx.fillRect(px - span + 1, py - ph, Math.max(1, pw - 1), ph); ctx.fillRect(px + span - pw + 1, py - ph, Math.max(1, pw - 1), ph);
                     ctx.fillRect(px - span - 3, py - ph - 1, span * 2 + 6, Math.max(2, Math.round(3 * sc)));
                     ctx.fillRect(px - span, py - Math.round(ph * 0.72), span * 2, Math.max(1, Math.round(2.5 * sc)));
-                    ctx.fillStyle = '#26202c'; ctx.fillRect(px - span - 4, py - ph - 3, span * 2 + 8, 2);
+                    ctx.fillStyle = '#251e2b'; ctx.fillRect(px - span - 4, py - ph - 3, span * 2 + 8, 2);
                 }
-                this.pxDitherCircle(ctx, cx + 18, base - 54, 26, '#ffcf8a', 0.35);
+                this.pxDitherCircle(ctx, cx + 18, base - 64, 30, '#ffcf8a', 0.34);
             },
 
-            lmItsukushima(ctx, cx, base, pal, u) {
-                // Mount Misen forested backdrop
-                for (let r = 0; r < 100; r++) {
-                    const hw = Math.round(34 + Math.pow((100 - r) / 100, 1.35) * 150);
-                    const y = base - 6 - r;
-                    const sh = r > 20 && ((r + (hw >> 3)) % 7 < 2);
-                    ctx.fillStyle = kwMix(r < 62 ? '#3f9a62' : '#1f6b45', pal.haze, 0.34);
-                    ctx.fillRect(cx - 40 - hw, y, hw * 2, 1);
-                    ctx.fillStyle = kwMix('#1f6b45', pal.haze, 0.4);
-                    ctx.fillRect(cx - 40 + Math.round(hw * 0.25), y, Math.round(hw * 0.75), 1);
-                    if (sh) { ctx.fillStyle = kwMix('#14502f', pal.haze, 0.35); ctx.fillRect(cx - 40 - Math.round(hw * 0.5), y, Math.round(hw * 0.4), 1); }
+            lmItsukushima(ctx, cx, base, pal) {
+                // Natural multi-peak forested Mount Misen (never flat-topped!)
+                const leftP = cx - 95, rightP = cx + 45;
+                for (let x = Math.max(0, cx - 280); x < Math.min(this.w, cx + 250); x++) {
+                    const d1 = (x - leftP) / 140;
+                    const d2 = (x - rightP) / 120;
+                    const h1 = Math.max(0, (1 - d1 * d1) * 116);
+                    const h2 = Math.max(0, (1 - d2 * d2) * 82);
+                    const ridge = Math.round(Math.max(h1, h2) + Math.sin(x * 0.045) * 6 + Math.cos(x * 0.11) * 3);
+                    if (ridge <= 0) continue;
+                    const y = base + 4 - ridge;
+                    ctx.fillStyle = kwMix(ridge > 70 ? '#246b46' : '#358c5d', pal.haze, 0.30);
+                    ctx.fillRect(x, y, 1, ridge);
+                    if (x > leftP && x < leftP + 90) {
+                        ctx.fillStyle = kwMix('#184d33', pal.haze, 0.32);
+                        ctx.fillRect(x, y + 6, 1, Math.max(1, ridge - 6));
+                    }
+                    // Sunlit pine rim
+                    ctx.fillStyle = kwMix('#52b578', pal.haze, 0.34);
+                    ctx.fillRect(x, y, 1, 2);
                 }
-                this.hillBand(ctx, 0, base + 2, 36, 0.03, 0.4, kwMix('#2f8a62', pal.haze, 0.3), null, ['#1f6b45', '#3f9a62'], 2);
-                // shrine corridor on stilts (left) + pagoda (right)
-                const sx = cx - 150;
-                ctx.fillStyle = pal.torii; ctx.fillRect(sx, base - 14, 96, 4);
-                ctx.fillStyle = pal.toriiShd; ctx.fillRect(sx, base - 10, 96, 1);
-                for (let p = sx + 2; p < sx + 96; p += 8) { ctx.fillStyle = pal.torii; ctx.fillRect(p, base - 10, 2, 12); }
-                ctx.fillStyle = '#f4efe6'; ctx.fillRect(sx + 6, base - 26, 80, 12);
-                ctx.fillStyle = pal.roof; ctx.fillRect(sx, base - 29, 96, 4);
-                for (let p = sx + 8; p < sx + 84; p += 10) { ctx.fillStyle = pal.torii; ctx.fillRect(p, base - 25, 2, 11); }
-                this.pagoda(ctx, cx + 150, base - 6, 0.8, pal, false);
-                // The great floating torii gate standing in the sea
-                this.toriiBig(ctx, cx, base + 16, 1.28, pal);
-                // reflection ripples in the water below the gate
-                for (let ry = 0; ry < 38; ry += 2) {
-                    const d = Math.round(Math.sin(this.t * 1.8 + ry * 0.5) * 3);
-                    ctx.fillStyle = ry % 4 === 0 ? 'rgba(232,65,47,0.34)' : 'rgba(168,42,36,0.22)';
-                    ctx.fillRect(cx - 62 + d, base + 18 + ry, 8, 1); ctx.fillRect(cx + 54 + d, base + 18 + ry, 8, 1);
+                // Lush sakura shoreline grove framing the shrine
+                this.tree(ctx, cx - 188, base + 2, 0.9, pal, 0);
+                this.tree(ctx, cx - 50, base + 2, 0.72, pal, 0);
+                // Vermilion Itsukushima Shrine corridor on wooden stilts over the tide
+                const sx = cx - 182;
+                ctx.fillStyle = pal.torii; ctx.fillRect(sx, base - 14, 126, 4);
+                ctx.fillStyle = pal.toriiShd; ctx.fillRect(sx, base - 10, 126, 1);
+                for (let p = sx + 2; p < sx + 126; p += 10) { ctx.fillStyle = pal.torii; ctx.fillRect(p, base - 10, 3, 18); }
+                ctx.fillStyle = '#f4efe6'; ctx.fillRect(sx + 8, base - 30, 108, 16);
+                ctx.fillStyle = '#383f50'; ctx.fillRect(sx - 2, base - 34, 130, 5);
+                ctx.fillStyle = '#5c667d'; ctx.fillRect(sx - 2, base - 34, 130, 1);
+                for (let p = sx + 12; p < sx + 114; p += 12) { ctx.fillStyle = pal.torii; ctx.fillRect(p, base - 29, 2, 15); }
+                // Central gable pavilion
+                ctx.fillStyle = '#f4efe6'; ctx.fillRect(sx + 46, base - 46, 36, 14);
+                this.roof(ctx, sx + 64, base - 46, 42, 12, 6, '#383f50', '#64708a', false);
+                // 5-story hillside pagoda (right)
+                this.pagoda(ctx, cx + 158, base - 4, 0.88, pal, false);
+                // Authentic 6-pillar Ryōbu-torii floating in the bay!
+                this.ryobuTorii(ctx, cx + 6, base + 22, 1.32, pal);
+                // Shimmering vermilion pillar reflections
+                for (let ry = 0; ry < 46; ry += 2) {
+                    const d = Math.round(Math.sin(this.t * 1.9 + ry * 0.45) * 3);
+                    ctx.fillStyle = ry % 4 === 0 ? 'rgba(230,59,44,0.36)' : 'rgba(159,32,32,0.22)';
+                    ctx.fillRect(cx + 6 - 71 + d, base + 24 + ry, 10, 1);
+                    ctx.fillRect(cx + 6 + 62 + d, base + 24 + ry, 10, 1);
                 }
             },
 
             lmFuji(ctx, cx, base, pal) {
-                const mw = 430, mh = 190;
-                const steps = Math.round(mh * 0.9);
-                const lowCol = kwMix('#c2680f', pal.haze, 0.35), lowCol2 = kwMix('#8f4a14', pal.haze, 0.35);
+                // Dynamically clamped height so snow crown + kasagumo cloud ALWAYS sit cleanly inside frame!
+                const mh = Math.min(Math.round(this.h * 0.42), Math.max(120, base - 26));
+                const mw = Math.round(mh * 2.35);
+                const steps = Math.round(mh);
+                const lit = kwMix('#6180cc', pal.haze, 0.16);
+                const mid = kwMix('#4561ad', pal.haze, 0.16);
+                const shd = kwMix('#2c4180', pal.haze, 0.16);
                 for (let i = 0; i < steps; i++) {
                     const ratio = i / (steps - 1);
                     const rowY = Math.round(base - mh * (1 - ratio));
-                    const rowH = Math.max(1, Math.round(mh / steps) + 1);
-                    const halfW = Math.round((mw * 0.5) * (0.03 + Math.pow(ratio, 1.8) * 0.97));
+                    const halfW = Math.round((mw * 0.5) * (0.045 + Math.pow(ratio, 1.62) * 0.955));
                     const xL = cx - halfW;
-                    const lit = kwMix('#6d8bd0', pal.haze, 0.2), mid = kwMix('#4f6bb4', pal.haze, 0.2), shd = kwMix('#34498f', pal.haze, 0.2);
-                    ctx.fillStyle = lit; ctx.fillRect(xL, rowY, Math.round(halfW * 0.95), rowH);
-                    ctx.fillStyle = mid; ctx.fillRect(Math.round(cx - halfW * 0.05), rowY, Math.round(halfW * 0.45), rowH);
-                    ctx.fillStyle = shd; ctx.fillRect(Math.round(cx + halfW * 0.4), rowY, halfW - Math.round(halfW * 0.4), rowH);
-                    if (ratio > 0.7) {
-                        // autumn forest skirt at the foot of the mountain
-                        const k2 = Math.min(1, (ratio - 0.7) / 0.3);
-                        ctx.fillStyle = kwMix(kwMix('#4f6bb4', pal.haze, 0.3), (i & 1) ? lowCol : lowCol2, 0.55 + k2 * 0.4);
-                        ctx.fillRect(xL, rowY, halfW * 2, rowH);
-                        ctx.fillStyle = kwMix('#f59e0b', pal.haze, 0.3);
-                        for (let fx = xL + 3 + (i % 5); fx < xL + halfW * 2 - 3; fx += 7) ctx.fillRect(fx, rowY, 3, 1);
-                    }
-                    if (ratio < 0.4) {
-                        const jag = Math.sin(i * 1.4) * 3.5;
-                        if (ratio < 0.3 || jag > 0.2) {
-                            const snowW = Math.round(halfW * (ratio < 0.26 ? 1.0 : Math.max(0.2, 1.0 - (ratio - 0.26) * 5.0)));
-                            ctx.fillStyle = '#ffffff'; ctx.fillRect(cx - snowW, rowY, Math.round(snowW * 1.2), rowH);
-                            ctx.fillStyle = kwMix('#9ec2f0', pal.haze, 0.1); ctx.fillRect(cx + Math.round(snowW * 0.2), rowY, Math.max(1, snowW - Math.round(snowW * 0.2)), rowH);
+                    ctx.fillStyle = lit; ctx.fillRect(xL, rowY, Math.round(halfW * 0.94), 1);
+                    ctx.fillStyle = mid; ctx.fillRect(Math.round(cx - halfW * 0.06), rowY, Math.round(halfW * 0.46), 1);
+                    ctx.fillStyle = shd; ctx.fillRect(Math.round(cx + halfW * 0.4), rowY, Math.max(1, halfW - Math.round(halfW * 0.4)), 1);
+                    // Crisp snow ridges running down the summit
+                    if (ratio < 0.40) {
+                        const jag = Math.sin(i * 0.55) * 4 + Math.cos(i * 1.15) * 2;
+                        if (ratio < 0.30 || jag > 0.15) {
+                            const snowW = Math.round(halfW * (ratio < 0.25 ? 1.0 : Math.max(0.24, 1.0 - (ratio - 0.25) * 4.8)));
+                            ctx.fillStyle = '#ffffff'; ctx.fillRect(cx - snowW, rowY, Math.round(snowW * 1.18), 1);
+                            ctx.fillStyle = '#b4cdf0'; ctx.fillRect(cx + Math.round(snowW * 0.18), rowY, Math.max(1, snowW - Math.round(snowW * 0.18)), 1);
                         }
                     }
+                    // Organic ridge striations
+                    if (ratio > 0.38 && ratio < 0.85 && (i & 3) === 0) {
+                        ctx.fillStyle = kwMix('#8aa8e6', pal.haze, 0.2); ctx.fillRect(cx - Math.round(halfW * 0.45), rowY, 2, 1);
+                        ctx.fillStyle = shd; ctx.fillRect(cx + Math.round(halfW * 0.14), rowY, 3, 1);
+                    }
                 }
-                const drift = Math.round(Math.sin(this.t * 0.4) * 4);
-                this.pxEllipse(ctx, cx + drift, base - mh - 3, 54, 4, '#ffffff');
-                this.pxEllipse(ctx, cx + drift + 4, base - mh - 1, 40, 2, pal.cloud[2]);
-                this.pxDitherBand(ctx, 0, base - 26, this.w, 14, pal.haze, 0.34);
-                this.pxDitherBand(ctx, 0, base - 13, this.w, 13, pal.haze, 0.6);
-                // inverted reflection in the lake
-                for (let ry = 2; ry < 58; ry += 2) {
-                    const rw = Math.max(10, Math.round(230 - ry * 3.1));
-                    const d = Math.round(Math.sin(this.t * 2 + ry * 0.5) * 4);
-                    ctx.fillStyle = ry < 14 ? 'rgba(80,110,190,0.28)' : 'rgba(50,70,140,0.2)';
+                // Softly billowing autumn larch foothills replacing the old checkerboard triangle!
+                for (let x = Math.max(0, cx - Math.round(mw * 0.56)); x < Math.min(this.w, cx + Math.round(mw * 0.56)); x += 2) {
+                    const dist = Math.abs(x - cx) / (mw * 0.56);
+                    if (dist >= 1) continue;
+                    const hh = Math.round((1 - dist * dist) * 28 + Math.sin(x * 0.06) * 5 + Math.cos(x * 0.14) * 3);
+                    const fy = base - hh;
+                    ctx.fillStyle = kwMix('#a84d1a', pal.haze, 0.24); ctx.fillRect(x, fy, 2, hh);
+                    ctx.fillStyle = kwMix(Math.sin(x * 0.18) > 0 ? '#ea580c' : '#f59e0b', pal.haze, 0.22);
+                    ctx.fillRect(x, fy, 2, 3);
+                }
+                // Kasagumo lens cloud hovering above summit
+                const drift = Math.round(Math.sin(this.t * 0.4) * 5);
+                this.pxEllipse(ctx, cx + drift, base - mh - 5, Math.round(mw * 0.14), 5, '#ffffff');
+                this.pxEllipse(ctx, cx + drift + 4, base - mh - 3, Math.round(mw * 0.11), 3, pal.cloud[2]);
+                // Inverted Fuji reflection in Lake Kawaguchi
+                for (let ry = 4; ry < 64; ry += 2) {
+                    const rw = Math.max(12, Math.round(mw * 0.52 - ry * 3.0));
+                    const d = Math.round(Math.sin(this.t * 2.0 + ry * 0.42) * 4);
+                    ctx.fillStyle = ry < 18 ? 'rgba(85,115,190,0.28)' : 'rgba(55,80,150,0.2)';
                     ctx.fillRect(cx - Math.floor(rw / 2) + d, base + ry, rw, 1);
                 }
+                // Chureito 5-story pagoda perched on an autumn ridge on the right!
+                const px = cx + Math.round(mw * 0.36);
+                this.tree(ctx, px - 22, base - 4, 1.0, pal, 0, SEASON_DEFS.autumn.leaf);
+                this.pagoda(ctx, px, base - 6, 0.92, pal, false);
+                this.tree(ctx, px + 26, base - 2, 0.95, pal, 0, SEASON_DEFS.autumn.leaf);
             },
 
             lmShirakawa(ctx, cx, base, pal) {
-                const cols = [[-120, 70, 74], [-60, 54, 52], [58, 62, 58], [120, 74, 68]];
-                // glowing village on a snowy plateau
-                ctx.fillStyle = '#e8f1fa'; ctx.fillRect(cx - 170, base - 5, 340, 8);
-                ctx.fillStyle = '#c4d6ea'; ctx.fillRect(cx - 170, base, 340, 3);
-                [-110, -52, 6, 62, 118].forEach((dx, i) => {
-                    this.gassho(ctx, cx + dx, base - 2, 1.05 - (i % 2) * 0.12, pal, true);
+                // Snowy ridge plateau & iconic glowing village cluster
+                ctx.fillStyle = '#e6eef7'; ctx.fillRect(cx - 210, base - 6, 420, 10);
+                ctx.fillStyle = '#b9cce0'; ctx.fillRect(cx - 210, base + 1, 420, 3);
+                [-148, -74, 0, 74, 148].forEach((dx, i) => {
+                    this.gassho(ctx, cx + dx, base - 2, i === 2 ? 1.15 : (0.88 + (i % 2) * 0.12), pal, true);
                 });
+                // Snow-laden cedar trees between cottages
+                [-112, -38, 38, 112].forEach(dx => this.pine(ctx, cx + dx, base - 2, 0.95, pal));
+                // Gentle warm fireplace smoke plumes rising straight into the cold night
                 for (let i = 0; i < 4; i++) {
-                    const sx = cx - 100 + i * 64 + (i % 2) * 12;
-                    const rise = (this.t * 6 + i * 20) % 36;
-                    ctx.fillStyle = `rgba(230,236,250,${(0.5 - rise / 80).toFixed(2)})`;
-                    ctx.fillRect(sx, base - 60 - rise, 3, 3);
-                    ctx.fillRect(sx + 2, base - 66 - rise, 4, 3);
+                    const sx = cx - 140 + i * 94;
+                    const rise = (this.t * 7 + i * 19) % 44;
+                    const sw = Math.round(Math.sin(this.t * 0.8 + i) * 3);
+                    ctx.fillStyle = `rgba(220,232,248,${Math.max(0.08, 0.45 - rise / 100).toFixed(2)})`;
+                    ctx.fillRect(sx + sw, base - 74 - rise, 4, 3);
+                    ctx.fillRect(sx + sw + 2, base - 79 - rise, 5, 3);
                 }
             },
 
             lmFurano(ctx, cx, base, pal) {
-                // snowy Tokachi mountain range
-                const ridge = kwMix('#7f93c9', pal.haze, 0.5), snow = '#ffffff';
+                // Full-width craggy Tokachi mountain range with snow streaks & shaded facets
+                const ridge = kwMix('#6c84bd', pal.haze, 0.45);
+                const shd = kwMix('#4b6099', pal.haze, 0.45);
                 for (let x = 0; x < this.w; x += 2) {
-                    const hh = 40 + Math.round(Math.abs(Math.sin((x - cx) * 0.014) * 26 + Math.sin((x - cx) * 0.047) * 8));
-                    ctx.fillStyle = ridge; ctx.fillRect(x, base - hh, 2, hh);
-                    ctx.fillStyle = kwMix('#5c70b8', pal.haze, 0.45); if (Math.sin((x - cx) * 0.11 + hh * 0.2) > 0.25) ctx.fillRect(x, base - hh + Math.round(hh * 0.3), 2, Math.round(hh * 0.7));
-                    ctx.fillStyle = snow; ctx.fillRect(x, base - hh, 2, Math.round(hh * 0.3));
-                    ctx.fillStyle = kwMix('#b3c6ee', pal.haze, 0.2); if (((x >> 2) & 1) === 0) ctx.fillRect(x, base - hh + Math.round(hh * 0.3), 2, 3);
-                }
-                // big rolling lavender-striped hill
-                const hillTop = base - 2;
-                for (let r = 0; r < 90; r++) {
-                    const y = hillTop + r - 12;
-                    const hw = Math.round(380 * Math.sin(Math.min(1, (r + 14) / 70) * 1.4));
-                    for (let x = cx - hw; x < cx + hw; x += 6) {
-                        const band = Math.floor((x + r * 2.4) / 9) % 3;
-                        ctx.fillStyle = band === 0 ? '#9a6fd0' : (band === 1 ? '#b78ae6' : '#7ec26a');
-                        ctx.fillRect(x, y, 6, 1);
+                    const hh = 46 + Math.round(Math.abs(Math.sin((x - cx) * 0.013) * 30 + Math.sin((x - cx) * 0.044) * 10));
+                    ctx.fillStyle = ridge; ctx.fillRect(x, base - hh, 2, hh + 6);
+                    if (Math.sin((x - cx) * 0.09 + hh * 0.18) > 0.2) {
+                        ctx.fillStyle = shd; ctx.fillRect(x, base - hh + Math.round(hh * 0.34), 2, Math.round(hh * 0.66));
+                    }
+                    ctx.fillStyle = '#ffffff'; ctx.fillRect(x, base - hh, 2, Math.round(hh * 0.30));
+                    if (((x >> 2) & 1) === 0) {
+                        ctx.fillStyle = kwMix('#b4c8f0', pal.haze, 0.2); ctx.fillRect(x, base - hh + Math.round(hh * 0.30), 2, 4);
                     }
                 }
-                // lone tree on the crest
-                ctx.fillStyle = '#4a3a2a'; ctx.fillRect(cx + 70, base - 36, 3, 14);
-                this.pxEllipse(ctx, cx + 72, base - 44, 13, 9, '#15803d'); this.pxEllipse(ctx, cx + 70, base - 46, 10, 6, '#22c55e'); this.pxEllipse(ctx, cx + 68, base - 48, 5, 3, '#86efac');
+                // Sweeping multi-color Furano flower patchwork rolling hill (5 vibrant stripes!)
+                const stripes = ['#8b5cf6', '#a855f7', '#fbbf24', '#fb7185', '#4ade80'];
+                const hillTop = base - 10;
+                const hillBot = this.lay.nearBase + 2;
+                for (let y = hillTop; y < hillBot; y++) {
+                    const t = (y - hillTop) / Math.max(1, hillBot - hillTop);
+                    for (let x = 0; x < this.w; x += 4) {
+                        const curve = Math.sin((x - cx) * 0.008) * 10 * (1 - t);
+                        if (y < hillTop + 12 + curve) continue;
+                        const band = Math.floor(((x - cx) / (18 + t * 22)) + t * 2.5 + 40) % stripes.length;
+                        ctx.fillStyle = stripes[band];
+                        ctx.fillRect(x, y, 4, 1);
+                    }
+                }
+                // Grounded Hokkaido red-brick gambrel barn & cylindrical silo right on the hillside!
+                const bx = cx - 40, by = base + 24;
+                // White silo
+                ctx.fillStyle = '#eef2f6'; ctx.fillRect(bx + 42, by - 46, 16, 46);
+                ctx.fillStyle = '#cbd5e1'; ctx.fillRect(bx + 54, by - 46, 4, 46);
+                this.pxEllipse(ctx, bx + 50, by - 46, 8, 5, '#dc2626');
+                // Ground contact shadow beneath barn & silo
+                ctx.fillStyle = 'rgba(20, 50, 30, 0.28)'; ctx.fillRect(bx - 14, by - 1, 74, 3);
+                // Red barn body & white X-doors
+                ctx.fillStyle = '#b91c1c'; ctx.fillRect(bx - 12, by - 28, 52, 28);
+                ctx.fillStyle = '#991b1b'; ctx.fillRect(bx + 36, by - 28, 4, 28);
+                ctx.fillStyle = '#f8fafc'; ctx.fillRect(bx + 6, by - 16, 16, 16);
+                ctx.fillStyle = '#b91c1c'; ctx.fillRect(bx + 8, by - 14, 12, 12);
+                this.pxLine(ctx, bx + 8, by - 14, bx + 19, by - 3, '#f8fafc', 1);
+                this.pxLine(ctx, bx + 19, by - 14, bx + 8, by - 3, '#f8fafc', 1);
+                // Gambrel barn roof
+                this.roof(ctx, bx + 14, by - 28, 54, 18, 5, '#374151', '#6b7280', false);
+                // Grounded white-bark birch trees on the crest (never floating!)
+                ctx.fillStyle = 'rgba(20, 50, 30, 0.26)';
+                ctx.fillRect(cx + 104, by - 4, 12, 2); ctx.fillRect(cx + 123, by, 10, 2);
+                this.birch(ctx, cx + 110, by - 4, 1.0, 0);
+                this.birch(ctx, cx + 128, by, 0.85, 0);
             },
 
             landmark(ctx, pal, si, u) {
                 const st = pal.st, w = this.w, L = this.lay;
-                const x = Math.round(w * (1.0 - (u + JOURNEY_BLEND_SEC) / (JOURNEY_STOP_SEC + JOURNEY_BLEND_SEC * 2)) + (-this.smoothMX * 5));
-                const base = si === 3 ? L.horizon + 10 : (si === 4 ? L.horizon + 6 : L.midBase - 2);
+                const x = Math.round(w * (0.94 - ((u + JOURNEY_BLEND_SEC) / (JOURNEY_STOP_SEC + JOURNEY_BLEND_SEC * 2)) * 0.88) + (-this.smoothMX * 6));
+                const base = si === 3 ? L.horizon + 12 : (si === 4 ? L.horizon + 8 : L.midBase);
                 switch (st.landmark) {
                     case 'tokyo': this.lmTokyo(ctx, x, base, pal); break;
                     case 'osaka': this.lmOsaka(ctx, x, base, pal); break;
-                    case 'kyoto': this.lmKyoto(ctx, x, base, pal, u); break;
-                    case 'itsukushima': this.lmItsukushima(ctx, x, base, pal, u); break;
+                    case 'kyoto': this.lmKyoto(ctx, x, base, pal); break;
+                    case 'itsukushima': this.lmItsukushima(ctx, x, base, pal); break;
                     case 'fuji': this.lmFuji(ctx, x, base, pal); break;
                     case 'shirakawa': this.lmShirakawa(ctx, x, base, pal); break;
                     case 'furano': this.lmFurano(ctx, x, base, pal); break;
                 }
             },
 
-            // ======================= MID LAYER (parallax 0.12) =======================
+            // ======================= MID LAYER (parallax 0.14) =======================
             midLayer(ctx, pal, si) {
-                const st = pal.st, L = this.lay, camOff = this.camX * 0.12 + 1000 * si;
+                const st = pal.st, L = this.lay, camOff = this.camX * 0.14 + 1000 * si;
                 const base = L.midBase;
                 if (st.mid === 'city' || st.mid === 'cityMid') {
                     const tall = st.mid === 'city';
-                    this.cells(camOff, 26, (i, x) => {
+                    this.cells(camOff, 32, (i, x) => {
                         const r = kwHash(i * 3.17 + si * 57);
-                        const bh = Math.round((tall ? 30 : 18) + r * (tall ? 62 : 36));
-                        const bw = 22 + Math.floor(kwHash(i * 7.1) * 6);
+                        const bh = Math.round((tall ? 26 : 18) + r * (tall ? 46 : 36));
+                        const bw = 26 + Math.floor(kwHash(i * 7.1) * 10);
                         const c = pal.bld[Math.floor(kwHash(i * 1.9) * 4)];
-                        ctx.fillStyle = c; ctx.fillRect(x, base - bh, bw, bh + 4);
-                        ctx.fillStyle = kwMix(c, '#ffffff', 0.22); ctx.fillRect(x, base - bh, 2, bh + 4);
-                        ctx.fillStyle = kwMix(c, '#000000', 0.18); ctx.fillRect(x + bw - 2, base - bh, 2, bh + 4);
-                        for (let wy = base - bh + 4; wy < base - 4; wy += 7) for (let wx = x + 4; wx < x + bw - 4; wx += 5) {
-                            if (kwHash(i * 13 + wx * 0.7 + wy) > 0.42) { ctx.fillStyle = pal.lit ? '#ffe39a' : kwMix(c, '#ffffff', 0.45); ctx.fillRect(wx, wy, 2, 3); }
+                        ctx.fillStyle = c; ctx.fillRect(x, base - bh, bw, bh + 6);
+                        ctx.fillStyle = kwMix(c, '#ffffff', 0.24); ctx.fillRect(x, base - bh, 2, bh + 6);
+                        ctx.fillStyle = kwMix(c, '#000000', 0.2); ctx.fillRect(x + bw - 2, base - bh, 2, bh + 6);
+                        for (let wy = base - bh + 5; wy < base - 4; wy += 8) for (let wx = x + 4; wx < x + bw - 5; wx += 6) {
+                            if (kwHash(i * 13 + wx * 0.7 + wy) > 0.42) {
+                                ctx.fillStyle = pal.lit ? '#ffe39a' : kwMix(c, '#ffffff', 0.48);
+                                ctx.fillRect(wx, wy, 3, 4);
+                            }
                         }
-                        if (r > 0.7) { ctx.fillStyle = c; ctx.fillRect(x + Math.floor(bw / 2), base - bh - 8, 1, 8); }
+                        if (r > 0.68) { ctx.fillStyle = c; ctx.fillRect(x + Math.floor(bw / 2), base - bh - 10, 1, 10); }
                     });
                 } else if (st.mid === 'sea') {
-                    this.hillBand(ctx, camOff, L.horizon + 2, 20, 0.022, 0.5, kwMix(pal.sea.hill, pal.haze, 0.45), null, [kwMix(pal.sea.leaf[1], pal.haze, 0.4)], 2);
-                    this.hillBand(ctx, camOff * 1.4, L.horizon + 4, 11, 0.04, 2.1, kwMix(pal.sea.hill, pal.haze, 0.28), null, null, 2);
-                    // sailing boats gliding across the strait
+                    this.hillBand(ctx, camOff, L.horizon + 2, 24, 0.02, 0.5, kwMix('#3f966a', pal.haze, 0.44), null, [kwMix('#1f6b45', pal.haze, 0.4)], 2);
+                    this.hillBand(ctx, camOff * 1.4, L.horizon + 4, 14, 0.036, 2.1, kwMix('#2d7a55', pal.haze, 0.30), null, null, 2);
+                    // Distant sailboats gliding slowly right -> left with water shimmer
                     for (let b = 0; b < 3; b++) {
-                        const bx = Math.round(((this.t * (4 + b * 1.4) + b * 190) % (this.w + 60)) - 30);
-                        const by = L.horizon + 18 + b * 12;
-                        ctx.fillStyle = '#4a3a2a'; ctx.fillRect(bx - 7, by, 15, 2);
-                        ctx.fillStyle = '#ffffff'; for (let r = 0; r < 9; r++) ctx.fillRect(bx - 1 - Math.floor(r / 4), by - 2 - r, 2 + Math.floor(r / 3), 1);
+                        const bx = Math.round(this.w + 40 - ((this.t * (5 + b * 1.6) + b * 240) % (this.w + 80)));
+                        const by = L.horizon + 22 + b * 18;
+                        ctx.fillStyle = '#4a3a2a'; ctx.fillRect(bx - 9, by, 19, 3);
+                        ctx.fillStyle = '#ffffff';
+                        for (let r = 0; r < 12; r++) ctx.fillRect(bx - 1 - Math.floor(r / 4), by - 2 - r, 2 + Math.floor(r / 2.8), 1);
+                        ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fillRect(bx - 10, by + 4, 21, 1);
                     }
                 } else if (st.mid === 'lakeHills') {
-                    this.hillBand(ctx, camOff, base - 2, 30, 0.016, 0.9, pal.farMtn2, null, [kwMix(pal.sea.leaf[2], pal.haze, 0.4), kwMix(pal.sea.leaf[3], pal.haze, 0.4)], 2);
-                    this.hillBand(ctx, camOff * 1.5, base, 16, 0.03, 2.4, pal.midHill, null, [pal.sea.leaf[1], pal.sea.leaf[2], pal.sea.leaf[3]], 2);
+                    this.hillBand(ctx, camOff, base - 2, 34, 0.014, 0.9, pal.farMtn2, null, [kwMix(pal.sea.leaf[2], pal.haze, 0.38), kwMix(pal.sea.leaf[3], pal.haze, 0.38)], 2);
+                    this.hillBand(ctx, camOff * 1.5, base, 18, 0.028, 2.4, pal.midHill, null, [pal.sea.leaf[1], pal.sea.leaf[2], pal.sea.leaf[3]], 2);
                 } else if (st.mid === 'snowMountains') {
                     for (let x = 0; x < this.w; x += 2) {
-                        const wx = x + camOff * 0.6;
-                        const hh = 52 + Math.round(Math.abs(Math.sin(wx * 0.018) * 34 + Math.sin(wx * 0.045 + 1) * 10));
-                        ctx.fillStyle = kwMix('#7e93c8', pal.haze, 0.35); ctx.fillRect(x, base - hh, 2, hh);
+                        const wx = x + camOff * 0.55;
+                        const hh = 64 + Math.round(Math.abs(Math.sin(wx * 0.015) * 44 + Math.sin(wx * 0.042 + 1) * 14));
+                        ctx.fillStyle = kwMix('#6f87c2', pal.haze, 0.32); ctx.fillRect(x, base - hh, 2, hh + 6);
                         ctx.fillStyle = '#ffffff'; ctx.fillRect(x, base - hh, 2, Math.round(hh * 0.42));
-                        ctx.fillStyle = pal.snowShd; if (((x >> 1) & 1) === 0) ctx.fillRect(x, base - hh + Math.round(hh * 0.42), 2, 4);
+                        if (Math.sin(wx * 0.08) > 0.3) { ctx.fillStyle = pal.snowShd; ctx.fillRect(x, base - hh + Math.round(hh * 0.42), 2, Math.round(hh * 0.58)); }
                     }
-                    this.hillBand(ctx, camOff, base + 2, 20, 0.03, 1.0, '#e4eef8', '#ffffff', null, 2);
-                    for (let x = 0; x < this.w; x += 5) { const wx = x + camOff; if (kwHash(wx * 0.31) > 0.5) { ctx.fillStyle = '#17483c'; ctx.fillRect(x, base - 6, 3, 6); ctx.fillStyle = '#ffffff'; ctx.fillRect(x, base - 6, 3, 2); } }
+                    this.hillBand(ctx, camOff, base + 2, 24, 0.026, 1.0, '#d8e6f4', '#ffffff', null, 2);
                 } else if (st.mid === 'farmland') {
-                    this.hillBand(ctx, camOff, base - 4, 22, 0.014, 0.3, pal.farMtn2, null, null, 2);
-                    this.hillBand(ctx, camOff * 1.4, base + 2, 14, 0.026, 1.8, kwMix('#7ec26a', pal.haze, 0.22), null, null, 2);
-                    for (let x = 0; x < this.w; x += 6) {
-                        const wx = x + camOff * 1.4;
-                        const y = Math.round(base + 2 - 14 * (0.55 + 0.3 * Math.sin(wx * 0.026 + 1.8) + 0.15 * Math.sin(wx * 0.07 + 3)));
-                        const band = Math.floor(wx / 10) % 3;
-                        ctx.fillStyle = band === 0 ? '#a77bde' : (band === 1 ? '#c19df0' : '#8ccc78');
-                        ctx.fillRect(x, y + 1, 6, 6);
-                    }
+                    this.hillBand(ctx, camOff, base - 4, 24, 0.012, 0.3, pal.farMtn2, null, null, 2);
                 } else {
-                    // templeHills (Kyoto): layered maple-covered hills + distant pagoda silhouette
-                    this.hillBand(ctx, camOff, base - 2, 34, 0.017, 0.2, pal.farMtn2, null, [kwMix('#ea580c', pal.haze, 0.4), kwMix('#b91c1c', pal.haze, 0.4)], 2);
-                    this.hillBand(ctx, camOff * 1.5, base + 1, 18, 0.03, 2.0, pal.midHill, null, [pal.sea.leaf[2], pal.sea.leaf[3], pal.sea.leaf[1]], 2);
+                    // Kyoto autumn hills
+                    this.hillBand(ctx, camOff, base - 2, 38, 0.015, 0.2, pal.farMtn2, null, [kwMix('#ea580c', pal.haze, 0.38), kwMix('#b91c1c', pal.haze, 0.38)], 2);
+                    this.hillBand(ctx, camOff * 1.5, base + 1, 20, 0.028, 2.0, pal.midHill, null, [pal.sea.leaf[2], pal.sea.leaf[3], pal.sea.leaf[1]], 2);
                 }
             },
 
-            // ======================= NEAR LAYER (parallax 0.45) =======================
+            // ======================= NEAR LAYER (parallax 0.48) =======================
             nearLayer(ctx, pal, si) {
-                const st = pal.st, L = this.lay, camOff = this.camX * 0.45 + 777 * si;
+                const st = pal.st, L = this.lay, camOff = this.camX * 0.48 + 777 * si;
                 const base = L.nearBase;
                 const sway = Math.sin(this.t * 0.9) * (1.2 + this.windBoost);
-                const wallCols = ['#cdc4b0', '#bfc0c8', '#d8cdb9', '#aebab8'];
+                const wallCols = ['#d4cab5', '#c3c6cf', '#dfd5c2', '#b3c2c0'];
                 const roofCols = ['#4d5466', '#5b4f58', '#3f5a60', '#6a5b52'];
-                this.cells(camOff, 64, (i, x) => {
+
+                // Proper stone coastal seawall (ishigaki) for water stops so pines & lanterns stand on land!
+                if (st.near === 'seaside') {
+                    ctx.fillStyle = '#75808a'; ctx.fillRect(0, base - 10, this.w, 14);
+                    ctx.fillStyle = '#9aa5b0'; ctx.fillRect(0, base - 10, this.w, 2);
+                    for (let x = -(Math.round(camOff) % 14); x < this.w; x += 14) {
+                        ctx.fillStyle = '#535c66'; ctx.fillRect(x, base - 8, 1, 10);
+                        ctx.fillRect(x, base - 4, 14, 1);
+                    }
+                }
+
+                this.cells(camOff, 88, (i, x) => {
                     const r = kwHash(i * 5.31 + si * 91);
                     const r2 = kwHash(i * 2.77 + si * 13);
                     const ci = Math.floor(r2 * 4);
                     switch (st.near) {
                         case 'cityLow':
-                            if (r < 0.34) this.apartment(ctx, x, base, 34 + Math.floor(r2 * 10), 40 + Math.floor(r * 46), wallCols[ci], pal, i * 3);
-                            else if (r < 0.58) this.house(ctx, x + 6, base, 1.35, wallCols[ci], roofCols[ci], pal, i);
-                            else if (r < 0.84) this.tree(ctx, x + 28, base, 1.5, pal, sway);
-                            else { this.apartment(ctx, x, base, 28, 30, wallCols[ci], pal, i * 5); ctx.fillStyle = '#d6b84a'; ctx.fillRect(x + 4, base - 32, 20, 4); }
+                            if (r < 0.36) this.apartment(ctx, x, base, 48 + Math.floor(r2 * 14), 56 + Math.floor(r * 58), wallCols[ci], pal, i * 3, r2 > 0.45);
+                            else if (r < 0.62) this.house(ctx, x + 8, base, 1.45, wallCols[ci], roofCols[ci], pal);
+                            else this.tree(ctx, x + 40, base, 1.7, pal, sway);
                             break;
                         case 'shops':
-                            if (r < 0.62) {
-                                const bh = 34 + Math.floor(r * 34);
-                                this.apartment(ctx, x, base, 40, bh, wallCols[ci], pal, i * 3);
-                                ctx.fillStyle = ['#d9a441', '#4c9a8a', '#b9784f'][ci % 3]; ctx.fillRect(x + 3, base - 18, 34, 6);
-                                for (let l = 0; l < 4; l++) { ctx.fillStyle = '#d8412f'; ctx.fillRect(x + 5 + l * 9, base - 11, 5, 7); ctx.fillStyle = '#ffe9a6'; ctx.fillRect(x + 6 + l * 9, base - 9, 3, 3); }
-                            } else this.tree(ctx, x + 26, base, 1.55, pal, sway);
+                            if (r < 0.68) this.apartment(ctx, x + 2, base, 56, 46 + Math.floor(r * 42), wallCols[ci], pal, i * 3, true);
+                            else this.tree(ctx, x + 40, base, 1.75, pal, sway);
                             break;
                         case 'machiya':
-                            if (r < 0.62) this.machiya(ctx, x + 4, base, 1.5, pal);
-                            else this.tree(ctx, x + 24, base, 1.7, pal, sway, SEASON_DEFS.autumn.leaf);
+                            if (r < 0.66) this.machiya(ctx, x + 4, base, 1.55, pal, i);
+                            else this.tree(ctx, x + 38, base, 1.85, pal, sway, SEASON_DEFS.autumn.leaf);
                             break;
                         case 'seaside':
-                            if (r < 0.5) { this.pxEllipse(ctx, x + 28, base + 2, 26, 6, '#5d6a63'); this.pxEllipse(ctx, x + 24, base - 1, 18, 5, '#7b8a80'); this.pine(ctx, x + 26, base - 4, 1.5, pal); }
-                            else if (r < 0.76) { this.house(ctx, x + 8, base, 1.25, '#d9c9a6', '#5d5a66', pal, i); }
-                            else { ctx.fillStyle = '#8b9187'; ctx.fillRect(x + 28, base - 18, 5, 18); ctx.fillRect(x + 25, base - 22, 11, 4); ctx.fillStyle = '#ffd36b'; ctx.fillRect(x + 29, base - 17, 3, 4); }
+                            if (r < 0.45) this.kuromatsu(ctx, x + 38, base - 8, 1.35, pal);
+                            else if (r < 0.72) this.stoneLantern(ctx, x + 40, base - 8, 1.15, pal);
+                            else this.house(ctx, x + 12, base - 8, 1.3, '#dfd3b8', '#4f5566', pal);
                             break;
                         case 'pampas':
-                            if (r < 0.55) {
-                                for (let g = 0; g < 7; g++) { const gh = 14 + Math.floor(kwHash(i * 7 + g) * 12); const gs = Math.round(Math.sin(this.t * 1.5 + g + i) * 1.5); this.pxLine(ctx, x + g * 8, base, x + g * 8 + gs, base - gh, '#b78a2c', 1); ctx.fillStyle = '#f4e3a1'; ctx.fillRect(x + g * 8 + gs - 1, base - gh - 3, 3, 5); }
-                            } else this.tree(ctx, x + 26, base, 1.7, pal, sway, SEASON_DEFS.autumn.leaf);
+                            if (r < 0.56) {
+                                for (let g = 0; g < 11; g++) {
+                                    const gh = 18 + Math.floor(kwHash(i * 7 + g) * 18);
+                                    const gs = Math.round(Math.sin(this.t * 1.5 + g + i) * 2);
+                                    this.pxLine(ctx, x + g * 8, base, x + g * 8 + gs, base - gh, '#a87d28', 1);
+                                    ctx.fillStyle = '#f4e3a1'; ctx.fillRect(x + g * 8 + gs - 1, base - gh - 4, 3, 6);
+                                }
+                            } else this.tree(ctx, x + 38, base, 1.8, pal, sway, SEASON_DEFS.autumn.leaf);
                             break;
                         case 'gassho':
-                            if (r < 0.58) this.gassho(ctx, x + 28, base, 1.25 + (r2 > 0.6 ? 0.2 : 0), pal, true);
-                            else this.pine(ctx, x + 26, base, 1.7, pal);
-                            if (r > 0.3 && r < 0.58) { ctx.fillStyle = pal.woodDk; ctx.fillRect(x + 4, base - 6, 3, 6); ctx.fillRect(x + 4, base - 6, 20, 1); }
+                            if (r < 0.56) this.gassho(ctx, x + 42, base, 1.18 + (r2 > 0.6 ? 0.16 : 0), pal, true);
+                            else this.pine(ctx, x + 42, base, 1.8, pal);
                             break;
-                        case 'lavender': {
-                            for (let row = 0; row < 11; row++) {
-                                const y = base - 22 + row * 2;
-                                for (let sx = 0; sx < 64; sx += 8) { ctx.fillStyle = ((sx / 8 + row) % 2) ? '#9a6fd0' : '#b78ae6'; ctx.fillRect(x + sx, y, 8, 2); }
-                            }
-                            if (r < 0.18) { ctx.fillStyle = '#f1e7cf'; ctx.fillRect(x + 6, base - 24, 28, 18); ctx.fillStyle = '#3f8a5a'; this.roof(ctx, x + 20, base - 24, 28, 10, 3, '#3f8a5a', '#6bbf86', false); }
-                            else if (r < 0.42) this.tree(ctx, x + 30, base - 10, 1.4, pal, sway);
+                        case 'lavender':
+                            if (r < 0.25) this.birch(ctx, x + 42, base, 1.25, sway * 0.6);
                             break;
-                        }
                     }
                 });
             },
 
-            // ======================= TRACK, POLES & GROUND =======================
-            trainGeom() {
-                const L = this.lay || { rail: Math.round(this.h * 0.8) };
-                const carW = 60, gap = 2, carH = 24;
-                const cars = Math.max(3, Math.min(6, Math.floor((this.w * 0.78) / (carW + gap))));
-                const total = cars * (carW + gap) + 36;
-                return { carW, gap, carH, cars, total, x0: Math.round(this.w * 0.5 - total / 2 + 14), y: L.rail - carH - 2 };
-            },
-
+            // ======================= TRACK, POLES & GROUND (NO WHITE STREAKS!) =======================
             trackLayer(ctx, pal) {
-                const L = this.lay, w = this.w, h = this.h, sea = pal.sea;
-                // catenary poles + sagging wire behind the train
-                const span = 150, off = this.camX;
-                ctx.fillStyle = pal.ink;
-                this.cells(off, span, (i, x) => {
-                    ctx.fillStyle = pal.ink; ctx.fillRect(x, L.rail - 46, 2, 46); ctx.fillRect(x - 9, L.rail - 44, 20, 2);
-                    for (let d = 0; d < span; d += 3) { const sag = Math.round(Math.sin((d / span) * Math.PI) * 4); ctx.fillStyle = kwMix(pal.ink, pal.haze, 0.35); ctx.fillRect(x + d, L.rail - 40 + sag, 3, 1); }
+                const L = this.lay, w = this.w, h = this.h, sea = pal.sea, st = pal.st;
+                const g = this.trainGeom();
+                // Overhead catenary poles behind train + single contact wire meeting pantograph top!
+                const span = 180;
+                this.cells(this.camX, span, (i, x) => {
+                    ctx.fillStyle = pal.ink; ctx.fillRect(x, g.wireY - 10, 3, L.rail - (g.wireY - 10));
+                    ctx.fillRect(x - 12, g.wireY - 6, 26, 2);
+                    ctx.fillRect(x, g.wireY - 2, 12, 1);
                 });
-                // shoreline / field strip between the near scenery and the rails (parallax 0.8)
-                const st = pal.st;
-                const strip = st.ground === 'water' ? ['#d8c9a0', '#c2b185'] : (sea.snow ? ['#e6eef8', '#d3e0ee'] : (st.near === 'machiya' ? ['#9a8466', '#85704f'] : [kwMix(sea.grass[1], '#000000', 0.12), kwMix(sea.grass[0], '#000000', 0.05)]));
+                ctx.fillStyle = kwMix(pal.ink, pal.haze, 0.42);
+                ctx.fillRect(0, g.wireY, w, 1);
+
+                // Textured strip between nearBase and rail (NO bright white border!)
+                const strip = st.ground === 'water'
+                    ? ['#c7b78e', '#b09f76']
+                    : (sea.snow ? ['#cfdceb', '#bacce0'] : (st.near === 'machiya' ? ['#877153', '#705d43'] : [kwMix(sea.grass[1], '#000000', 0.16), kwMix(sea.grass[0], '#000000', 0.08)]));
                 ctx.fillStyle = strip[0]; ctx.fillRect(0, L.nearBase, w, L.rail - L.nearBase);
-                ctx.fillStyle = strip[1]; ctx.fillRect(0, L.nearBase + Math.round((L.rail - L.nearBase) * 0.5), w, L.rail - L.nearBase);
-                ctx.fillStyle = kwMix(strip[0], '#ffffff', 0.25); ctx.fillRect(0, L.nearBase, w, 1);
-                this.cells(this.camX * 0.8, 22, (i, x) => {
+                ctx.fillStyle = strip[1]; ctx.fillRect(0, L.nearBase + Math.round((L.rail - L.nearBase) * 0.52), w, L.rail - L.nearBase);
+                this.cells(this.camX * 0.85, 28, (i, x) => {
                     const r = kwHash(i * 6.1 + 40);
-                    const gy = L.nearBase + 3 + Math.floor(r * (L.rail - L.nearBase - 8));
-                    if (r > 0.55) { ctx.fillStyle = sea.snow ? '#ffffff' : (st.ground === 'water' ? '#a89a76' : sea.grass[2]); ctx.fillRect(x + 4, gy, 2, 3); ctx.fillRect(x + 7, gy + 1, 2, 2); }
-                    if (r < 0.12 && !sea.snow && st.ground !== 'water') { ctx.fillStyle = ['#ffe066', '#ff8fab', '#ffffff'][i & 1 ? 0 : (i & 2 ? 1 : 2)]; ctx.fillRect(x + 6, gy - 1, 2, 2); }
-                    if (r > 0.9) { ctx.fillStyle = kwMix(strip[0], '#000000', 0.25); ctx.fillRect(x + 3, gy + 1, 5, 3); ctx.fillStyle = kwMix(strip[0], '#ffffff', 0.3); ctx.fillRect(x + 3, gy + 1, 5, 1); }
+                    const gy = L.nearBase + 4 + Math.floor(r * Math.max(8, L.rail - L.nearBase - 12));
+                    if (r > 0.48) { ctx.fillStyle = sea.snow ? '#eef4fa' : (st.ground === 'water' ? '#918361' : sea.grass[2]); ctx.fillRect(x + 4, gy, 2, 4); ctx.fillRect(x + 8, gy + 1, 2, 3); }
+                    if (r < 0.18 && !sea.snow && st.ground !== 'water') { ctx.fillStyle = ['#ffe066', '#ff8fab', '#f0a8ff'][i & 1 ? 0 : (i & 2 ? 1 : 2)]; ctx.fillRect(x + 8, gy, 2, 2); }
                 });
-                // wooden fence posts along the line
-                this.cells(this.camX * 0.8, 34, (i, x) => { ctx.fillStyle = pal.woodDk; ctx.fillRect(x, L.nearBase - 3, 2, 9); if (sea.snow) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 1, L.nearBase - 4, 4, 2); } });
+                // Wooden trackside fence posts
+                this.cells(this.camX * 0.85, 42, (i, x) => {
+                    ctx.fillStyle = pal.woodDk; ctx.fillRect(x, L.nearBase - 3, 2, 11);
+                    if (sea.snow) { ctx.fillStyle = '#e8f1fa'; ctx.fillRect(x - 1, L.nearBase - 4, 4, 2); }
+                });
                 ctx.fillStyle = pal.wood; ctx.fillRect(0, L.nearBase + 1, w, 1);
-                // railway embankment slope + textured turf
-                const eb = sea.snow ? ['#dfe9f4', '#ffffff'] : [sea.grass[0], sea.grass[1]];
-                ctx.fillStyle = eb[0]; ctx.fillRect(0, L.rail + 2, w, h - L.rail);
-                ctx.fillStyle = kwMix(eb[0], '#000000', 0.18); ctx.fillRect(0, L.rail + Math.round((h - L.rail) * 0.55), w, h);
-                ctx.fillStyle = eb[1]; ctx.fillRect(0, L.rail + 2, w, 2);
-                for (let x = -((this.camX * 1.0) % 12); x < w; x += 12) {
-                    const gh = 2 + Math.floor(kwHash(Math.floor((x + this.camX) / 12)) * 4);
-                    ctx.fillStyle = sea.snow ? '#c4d6ea' : sea.grass[2]; ctx.fillRect(Math.round(x), L.rail + 6 + (Math.floor(x) % 5), 2, gh);
-                    ctx.fillStyle = sea.snow ? '#ffffff' : sea.grass[1]; ctx.fillRect(Math.round(x) + 5, L.rail + 12 + (Math.floor(x) % 7), 3, 1);
+
+                // Ballast bed + sleepers + steel rail top precisely at L.rail - 2
+                ctx.fillStyle = '#626873'; ctx.fillRect(0, L.rail - 2, w, 7);
+                ctx.fillStyle = '#787f8c'; ctx.fillRect(0, L.rail - 2, w, 1);
+                const so = Math.floor(this.camX) % 12;
+                for (let x = -so; x < w; x += 12) { ctx.fillStyle = '#473d38'; ctx.fillRect(Math.round(x), L.rail + 1, 6, 3); }
+                ctx.fillStyle = '#c4cbd6'; ctx.fillRect(0, L.rail - 2, w, 1);
+                ctx.fillStyle = '#8b93a0'; ctx.fillRect(0, L.rail - 1, w, 1);
+
+                // Natural embankment turf (NO harsh white line!)
+                const eb = sea.snow ? ['#b8cce0', '#d6e3f0'] : [sea.grass[0], kwMix(sea.grass[1], '#000000', 0.1)];
+                ctx.fillStyle = eb[0]; ctx.fillRect(0, L.rail + 5, w, h - L.rail);
+                ctx.fillStyle = kwMix(eb[0], '#000000', 0.18); ctx.fillRect(0, L.rail + Math.round((h - L.rail) * 0.56), w, h);
+                ctx.fillStyle = eb[1]; ctx.fillRect(0, L.rail + 5, w, 2);
+                for (let x = -((Math.floor(this.camX)) % 16); x < w; x += 16) {
+                    const gh = 3 + Math.floor(kwHash(Math.floor((x + this.camX) / 16)) * 4);
+                    ctx.fillStyle = sea.snow ? '#a0b8d1' : sea.grass[2]; ctx.fillRect(Math.round(x), L.rail + 9 + (Math.floor(x) % 6), 2, gh);
                 }
-                // ballast + sleepers + rails
-                ctx.fillStyle = '#6e7480'; ctx.fillRect(0, L.rail - 1, w, 5);
-                ctx.fillStyle = '#8a909b'; ctx.fillRect(0, L.rail - 1, w, 1);
-                const so = this.camX % 9;
-                for (let x = -so; x < w; x += 9) { ctx.fillStyle = '#4a3f3a'; ctx.fillRect(Math.round(x), L.rail + 1, 5, 3); }
-                ctx.fillStyle = '#d4d8e0'; ctx.fillRect(0, L.rail - 2, w, 1);
-                ctx.fillStyle = '#9aa1ad'; ctx.fillRect(0, L.rail - 1, w, 1);
             },
 
+            // ======================= SYMMETRIC SHINKANSEN (NOSE BOTH ENDS, ON RAILS!) =======================
             drawTrain(ctx, lit) {
                 const g = this.trainGeom();
-                const bob = Math.round(Math.sin(this.t * 6.5) * 0.5);
+                const bob = Math.round(Math.sin(this.t * 6.5) * 0.45);
                 const y = g.y + bob, x0 = g.x0;
-                const accent = '#1f78e0', gold = '#f7c948';
-                if (this.trainBoost > 0.7) {
-                    ctx.fillStyle = 'rgba(255,255,255,0.5)';
-                    for (let k = 1; k <= 6; k++) ctx.fillRect(x0 - k * 16 - 20, y + 3 + (k % 3) * 5, 14, 1);
+                const accent = '#1d72db', accent2 = '#0e4c9c', gold = '#f7c948';
+
+                // Subtle wheel-level air shimmer on boost (no harsh white streaks across background!)
+                if (this.trainBoost > 0.9) {
+                    ctx.fillStyle = 'rgba(220,240,255,0.28)';
+                    ctx.fillRect(x0 - g.noseLen - 26, g.wheelBottom - 2, 24, 1);
                 }
+
+                // Soft contact shadow along steel rail under train
+                ctx.fillStyle = 'rgba(15, 22, 36, 0.28)';
+                ctx.fillRect(x0 - g.noseLen + 4, g.wheelBottom - 1, g.total - 8, 2);
+
+                // LEFT TAIL AERODYNAMIC NOSE (red tail-light)
+                for (let r = 0; r < g.carH; r++) {
+                    const nl = Math.round(g.noseLen * Math.pow(Math.min(1, (r + 2) / 21), 0.55) * (r > 23 ? 1 - (r - 23) * 0.14 : 1));
+                    ctx.fillStyle = r < 18 ? '#f6f8fb' : '#dce3ed'; ctx.fillRect(x0 - nl, y + r, nl, 1);
+                    if (r === 17 || r === 18) { ctx.fillStyle = accent; ctx.fillRect(x0 - nl, y + r, nl, 1); }
+                    if (r === 19) { ctx.fillStyle = accent2; ctx.fillRect(x0 - nl, y + r, nl, 1); }
+                }
+                ctx.fillStyle = '#0f172a';
+                for (let r = 4; r < 12; r++) ctx.fillRect(x0 - Math.round(8 + r * 1.9), y + r, Math.round(7 + r * 1.2), 1);
+                ctx.fillStyle = '#ff4d6d'; ctx.fillRect(x0 - g.noseLen + 4, y + 21, 5, 3);
+
+                // PASSENGER CARS
                 for (let car = 0; car < g.cars; car++) {
                     const cx = x0 + car * (g.carW + g.gap);
-                    ctx.fillStyle = '#f6f8fb'; ctx.fillRect(cx, y, g.carW, 16);
-                    ctx.fillStyle = '#dfe5ee'; ctx.fillRect(cx, y + 16, g.carW, 7);
-                    ctx.fillStyle = '#ffffff'; ctx.fillRect(cx + 1, y, g.carW - 2, 1);
-                    ctx.fillStyle = accent; ctx.fillRect(cx, y + 13, g.carW, 2);
-                    ctx.fillStyle = gold; ctx.fillRect(cx, y + 15, g.carW, 1);
-                    ctx.fillStyle = '#9aa6b6'; ctx.fillRect(cx, y + 22, g.carW, 2);
-                    for (let wx = cx + 5; wx < cx + g.carW - 6; wx += 8) {
-                        ctx.fillStyle = lit ? '#ffe9a6' : '#6fbdf0'; ctx.fillRect(wx, y + 4, 5, 6);
-                        ctx.fillStyle = lit ? '#fff7d6' : '#b8e3fb'; ctx.fillRect(wx, y + 4, 5, 1);
+                    ctx.fillStyle = '#f6f8fb'; ctx.fillRect(cx, y, g.carW, 20);
+                    ctx.fillStyle = '#dce3ed'; ctx.fillRect(cx, y + 20, g.carW, g.carH - 20);
+                    ctx.fillStyle = '#ffffff'; ctx.fillRect(cx + 1, y, g.carW - 2, 2);
+                    ctx.fillStyle = accent; ctx.fillRect(cx, y + 17, g.carW, 2);
+                    ctx.fillStyle = accent2; ctx.fillRect(cx, y + 19, g.carW, 1);
+                    ctx.fillStyle = gold; ctx.fillRect(cx, y + 20, g.carW, 1);
+                    ctx.fillStyle = '#9aa6b6'; ctx.fillRect(cx, y + g.carH - 2, g.carW, 2);
+                    // Windows with subtle diagonal sky highlight
+                    for (let wx = cx + 6; wx < cx + g.carW - 8; wx += 11) {
+                        ctx.fillStyle = lit ? '#ffe6a3' : '#5fb4ed'; ctx.fillRect(wx, y + 5, 7, 8);
+                        ctx.fillStyle = lit ? '#fff8d9' : '#bce6fc'; ctx.fillRect(wx, y + 5, 7, 2);
                     }
-                    ctx.fillStyle = '#c3ccd9'; ctx.fillRect(cx + g.carW - 1, y + 2, 1, 20);
-                    ctx.fillStyle = '#2b2f3a'; ctx.fillRect(cx + 7, y + 23, 12, 3); ctx.fillRect(cx + g.carW - 19, y + 23, 12, 3);
-                    ctx.fillStyle = '#12151c'; ctx.fillRect(cx + 9, y + 25, 3, 2); ctx.fillRect(cx + 14, y + 25, 3, 2); ctx.fillRect(cx + g.carW - 17, y + 25, 3, 2); ctx.fillRect(cx + g.carW - 12, y + 25, 3, 2);
-                    if (car === 2 || (g.cars > 4 && car === 4)) {
-                        this.pxLine(ctx, cx + 22, y, cx + 29, y - 9, '#2b2f3a', 1); this.pxLine(ctx, cx + 36, y, cx + 29, y - 9, '#2b2f3a', 1);
-                        ctx.fillStyle = '#12151c'; ctx.fillRect(cx + 23, y - 10, 12, 2);
+                    // Car door seam
+                    ctx.fillStyle = '#bcc6d4'; ctx.fillRect(cx + g.carW - 2, y + 3, 1, g.carH - 6);
+                    // Bogies & wheels resting precisely on L.rail - 2!
+                    [cx + 11, cx + g.carW - 27].forEach(bx => {
+                        ctx.fillStyle = '#252a34'; ctx.fillRect(bx, y + g.carH, 16, 3);
+                        ctx.fillStyle = '#11151d';
+                        ctx.fillRect(bx + 2, g.wheelBottom - 3, 4, 3);
+                        ctx.fillRect(bx + 10, g.wheelBottom - 3, 4, 3);
+                    });
+                    // Car coupler diaphragm
+                    if (car < g.cars - 1) { ctx.fillStyle = '#252a34'; ctx.fillRect(cx + g.carW, y + 4, g.gap, g.carH - 6); }
+                    // Diamond pantograph extending exactly to g.wireY!
+                    if (car === (g.cars > 3 ? 2 : 1)) {
+                        const px = cx + Math.round(g.carW * 0.5);
+                        this.pxLine(ctx, px - 10, y, px, g.wireY + 1, '#2b2f3a', 1);
+                        this.pxLine(ctx, px + 10, y, px, g.wireY + 1, '#2b2f3a', 1);
+                        ctx.fillStyle = '#12151c'; ctx.fillRect(px - 8, g.wireY, 16, 2);
                     }
-                    if (car < g.cars - 1) { ctx.fillStyle = '#2b2f3a'; ctx.fillRect(cx + g.carW, y + 4, g.gap, 16); }
                 }
-                const nx = x0 + g.cars * (g.carW + g.gap) - 1;
-                for (let r = 0; r < 24; r++) {
-                    const nl = Math.round(36 * Math.pow(Math.min(1, (r + 2) / 17), 0.55) * (r > 18 ? 1 - (r - 18) * 0.17 : 1));
-                    ctx.fillStyle = r < 14 ? '#f6f8fb' : '#dfe5ee'; ctx.fillRect(nx, y + r, nl, 1);
-                    if (r === 13 || r === 14) { ctx.fillStyle = accent; ctx.fillRect(nx, y + r, nl, 1); }
-                    if (r === 15) { ctx.fillStyle = gold; ctx.fillRect(nx, y + r, nl, 1); }
+
+                // RIGHT LEAD AERODYNAMIC NOSE (glowing headlight)
+                const nx = x0 + g.cars * (g.carW + g.gap) - g.gap;
+                for (let r = 0; r < g.carH; r++) {
+                    const nl = Math.round(g.noseLen * Math.pow(Math.min(1, (r + 2) / 21), 0.55) * (r > 23 ? 1 - (r - 23) * 0.14 : 1));
+                    ctx.fillStyle = r < 18 ? '#f6f8fb' : '#dce3ed'; ctx.fillRect(nx, y + r, nl, 1);
+                    if (r === 17 || r === 18) { ctx.fillStyle = accent; ctx.fillRect(nx, y + r, nl, 1); }
+                    if (r === 19) { ctx.fillStyle = accent2; ctx.fillRect(nx, y + r, nl, 1); }
                 }
-                ctx.fillStyle = '#10151f';
-                for (let r = 3; r < 10; r++) ctx.fillRect(nx + 2, y + r, Math.round(6 + r * 1.6), 1);
-                ctx.fillStyle = '#fffbe0'; ctx.fillRect(nx + 31, y + 17, 4, 2);
+                ctx.fillStyle = '#0f172a';
+                for (let r = 4; r < 12; r++) ctx.fillRect(nx + 3, y + r, Math.round(7 + r * 1.9), 1);
+                ctx.fillStyle = '#fffbe0'; ctx.fillRect(nx + g.noseLen - 9, y + 21, 5, 3);
                 if (lit) {
-                    const bx = nx + 36;
-                    ctx.fillStyle = 'rgba(255,244,190,0.3)';
-                    for (let hx = 0; hx < 54; hx += 2) { const sp = Math.floor(hx * 0.2); ctx.fillRect(bx + hx, y + 16 - sp, 2, 4 + sp * 2); }
+                    const bx = nx + g.noseLen - 4;
+                    ctx.fillStyle = 'rgba(255,244,190,0.28)';
+                    for (let hx = 0; hx < 68; hx += 2) { const sp = Math.floor(hx * 0.22); ctx.fillRect(bx + hx, y + 21 - sp, 2, 4 + sp * 2); }
                 }
                 this.pantSparks.forEach(s => { ctx.fillStyle = s.life > 0.5 ? '#ffffff' : '#38bdf8'; ctx.fillRect(Math.round(s.x), Math.round(s.y), 2, 2); });
             },
 
-            // ======================= FOREGROUND OCCLUDERS (parallax 1.7) — may hide the train =======================
+            // ======================= FOREGROUND OCCLUDERS (parallax 1.75) =======================
             fgLayer(ctx, pal, si) {
-                const st = pal.st, L = this.lay, h = this.h, camOff = this.camX * 1.7 + 313 * si;
-                const sway = Math.sin(this.t * 0.9) * (1.5 + this.windBoost);
-                this.cells(camOff, 460, (i, x) => {
+                const st = pal.st, L = this.lay, h = this.h, camOff = this.camX * 1.75 + 313 * si;
+                const sway = Math.sin(this.t * 0.9) * (1.6 + this.windBoost);
+                this.cells(camOff, 640, (i, x) => {
                     const r = kwHash(i * 4.13 + si * 31), r2 = kwHash(i * 8.7 + si * 5);
-                    // slim utility pole in the very front
-                    if (r2 > 0.45) this.pole(ctx, x + 40 + Math.floor(r * 220), h + 4, L.rail - 150, pal);
+                    if (r2 > 0.35) this.pole(ctx, x + 60 + Math.floor(r * 220), h + 4, L.rail - 210, pal);
                     switch (st.fg) {
                         case 'city':
-                            if (r > 0.5) {
-                                const bw = 64 + Math.floor(r2 * 50), bh = Math.round(h * (0.52 + r2 * 0.2)), bx = x + 200 + Math.floor(r * 90);
-                                const c = kwMix('#2c3347', pal.haze, 0.06);
+                            if (r > 0.54) {
+                                const bw = 82 + Math.floor(r2 * 56), bh = Math.round(h * (0.50 + r2 * 0.18)), bx = x + 310;
+                                const c = '#252b3d';
                                 ctx.fillStyle = c; ctx.fillRect(bx, h - bh, bw, bh + 4);
-                                ctx.fillStyle = kwMix(c, '#ffffff', 0.12); ctx.fillRect(bx, h - bh, 3, bh + 4);
-                                ctx.fillStyle = kwMix(c, '#000000', 0.3); ctx.fillRect(bx - 2, h - bh - 3, bw + 4, 3);
-                                for (let wy = h - bh + 8; wy < h - 10; wy += 12) for (let wx = bx + 7; wx < bx + bw - 8; wx += 10) {
-                                    ctx.fillStyle = kwHash(i * 17 + wx + wy) > 0.5 ? '#ffd98a' : '#4a5470'; ctx.fillRect(wx, wy, 5, 7);
+                                ctx.fillStyle = '#38415c'; ctx.fillRect(bx, h - bh, 4, bh + 4);
+                                ctx.fillStyle = '#181c29'; ctx.fillRect(bx - 3, h - bh - 4, bw + 6, 4);
+                                for (let wy = h - bh + 12; wy < h - 14; wy += 16) {
+                                    ctx.fillStyle = '#1b2030'; ctx.fillRect(bx + 6, wy + 9, bw - 12, 2);
+                                    for (let wx = bx + 9; wx < bx + bw - 12; wx += 14) {
+                                        ctx.fillStyle = kwHash(i * 17 + wx + wy) > 0.48 ? '#ffd98a' : '#3d4763';
+                                        ctx.fillRect(wx, wy, 8, 8);
+                                    }
                                 }
                             }
                             break;
                         case 'maple':
                             if (r > 0.25) {
-                                const bx = x + 70 + Math.floor(r * 180);
-                                this.pxLine(ctx, bx, -4, bx + 36, 22, pal.sea.trunk, 4);
-                                this.pxLine(ctx, bx + 18, 10, bx - 14, 24, pal.sea.trunk, 2);
-                                [[0, 22, 26, 14], [32, 26, 22, 12], [-14, 26, 16, 10], [56, 18, 14, 8]].forEach(c => {
-                                    this.pxEllipse(ctx, bx + c[0] + sway, c[1] + 3, c[2], c[3], pal.sea.leaf[0]);
+                                const bx = x + 120 + Math.floor(r * 180);
+                                this.pxLine(ctx, bx, -6, bx + 54, 28, pal.sea.trunk, 6);
+                                this.pxLine(ctx, bx + 26, 12, bx - 22, 34, pal.sea.trunk, 3);
+                                [[0, 26, 36, 18], [44, 30, 30, 15], [-18, 34, 22, 13], [74, 22, 20, 11]].forEach(c => {
+                                    this.pxEllipse(ctx, bx + c[0] + sway, c[1] + 4, c[2], c[3], pal.sea.leaf[0]);
                                     this.pxEllipse(ctx, bx + c[0] + sway, c[1], c[2] * 0.88, c[3] * 0.85, pal.sea.leaf[2]);
-                                    this.pxEllipse(ctx, bx + c[0] + sway - 3, c[1] - 3, c[2] * 0.55, c[3] * 0.5, pal.sea.leaf[3]);
-                                    this.pxEllipse(ctx, bx + c[0] + sway - 5, c[1] - 5, c[2] * 0.25, c[3] * 0.22, pal.sea.leaf[4]);
+                                    this.pxEllipse(ctx, bx + c[0] + sway - 4, c[1] - 4, c[2] * 0.55, c[3] * 0.5, pal.sea.leaf[3]);
+                                    this.pxEllipse(ctx, bx + c[0] + sway - 7, c[1] - 7, c[2] * 0.25, c[3] * 0.22, pal.sea.leaf[4]);
                                 });
                             }
                             break;
                         case 'pine':
-                            if (r > 0.3) this.pine(ctx, x + 120 + Math.floor(r * 200), h + 8, 2.6, pal);
+                            if (r > 0.35) this.pine(ctx, x + 220 + Math.floor(r * 200), h + 12, 3.1, pal);
                             break;
                         case 'grass':
-                            for (let g = 0; g < 26; g++) { const gx = x + g * 18 + Math.floor(kwHash(i * 11 + g) * 10); const gh = 10 + Math.floor(kwHash(i * 3 + g) * 16); const gs = Math.round(Math.sin(this.t * 1.7 + g) * 2); this.pxLine(ctx, gx, h + 2, gx + gs, h - gh, g % 3 ? '#2f8a4a' : '#7ccf5c', 1); if (g % 4 === 0) { ctx.fillStyle = '#a77bde'; ctx.fillRect(gx + gs - 1, h - gh - 3, 3, 4); } }
+                            for (let g = 0; g < 32; g++) {
+                                const gx = x + g * 20 + Math.floor(kwHash(i * 11 + g) * 10);
+                                const gh = 14 + Math.floor(kwHash(i * 3 + g) * 20);
+                                const gs = Math.round(Math.sin(this.t * 1.7 + g) * 2);
+                                this.pxLine(ctx, gx, h + 2, gx + gs, h - gh, g % 3 ? '#26783f' : '#65c458', 2);
+                                if (g % 4 === 0) { ctx.fillStyle = '#a77bde'; ctx.fillRect(gx + gs - 1, h - gh - 4, 4, 5); }
+                            }
                             break;
-                    }
-                    if (st.fg === 'maple' || st.fg === 'city') {
-                        for (let g = 0; g < 10; g++) { const gx = x + g * 46 + Math.floor(kwHash(i * 5 + g) * 20); this.pxLine(ctx, gx, h + 2, gx + Math.round(Math.sin(this.t * 1.5 + g) * 2), h - 12 - Math.floor(kwHash(i + g) * 8), pal.sea.snow ? '#ffffff' : pal.sea.grass[1], 1); }
                     }
                 });
             },
@@ -19581,8 +20027,11 @@ CONVERSATION RULES:
                 this.particles.forEach((p, idx) => {
                     const x = Math.round(p.rx * w), y = Math.round(p.ry * h);
                     const c = sea.fall[idx % sea.fall.length];
-                    if (sea.snow) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, p.near ? 2 : 1, p.near ? 2 : 1); return; }
-                    if (sea === SEASON_DEFS.summer) { if (idx % 2 === 0) { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); } return; }
+                    if (sea.snow) { ctx.fillStyle = c; ctx.fillRect(x, y, p.near ? 2 : 1, p.near ? 2 : 1); return; }
+                    if (sea === SEASON_DEFS.summer) {
+                        if (idx % 3 === 0) { ctx.fillStyle = 'rgba(254, 240, 138, 0.5)'; ctx.fillRect(x, y, 1, 1); }
+                        return;
+                    }
                     ctx.fillStyle = c;
                     ctx.fillRect(x, y, p.near ? 3 : 2, 2);
                     if (p.near) ctx.fillRect(x + 1, y + 2, 2, 1);
@@ -19591,12 +20040,12 @@ CONVERSATION RULES:
                     this.fireflies.forEach(f => {
                         const g = 0.35 + 0.65 * Math.sin(this.t * 2.2 + f.phase); if (g < 0.4) return;
                         const fx = Math.round(f.rx * w + Math.sin(this.t + f.phase) * 8), fy = Math.round(f.ry * h + Math.cos(this.t * 0.8 + f.phase) * 5);
-                        this.pxDitherCircle(ctx, fx, fy, 4, '#fef08a', 0.5); ctx.fillStyle = '#ffffff'; ctx.fillRect(fx, fy, 1, 1);
+                        this.pxDitherCircle(ctx, fx, fy, 5, '#fef08a', 0.48);
+                        ctx.fillStyle = '#ffffff'; ctx.fillRect(fx, fy, 1, 1);
                     });
                 }
             },
 
-            // ======================= SCENE COMPOSITION =======================
             renderBack(ctx, si, u) {
                 const pal = this.getPal(si), st = pal.st, L = this.lay, w = this.w;
                 ctx.drawImage(this.buildBg(si), 0, 0);
@@ -19608,28 +20057,37 @@ CONVERSATION RULES:
                         const sx = Math.round(s.rx * w), sy = Math.round(s.ry * this.h);
                         if (s.sz === 2) { ctx.fillRect(sx - 1, sy, 3, 1); ctx.fillRect(sx, sy - 1, 1, 3); } else ctx.fillRect(sx, sy, 1, 1);
                     });
-                    this.shootingStars.forEach(s => { for (let k = 0; k < 9; k++) { ctx.fillStyle = k < 3 ? '#fffde7' : '#fbbf24'; ctx.fillRect(Math.round(s.x - k * 3), Math.round(s.y - k * 1.3), k < 3 ? 2 : 1, 1); } });
+                    this.shootingStars.forEach(s => {
+                        for (let k = 0; k < 10; k++) { ctx.fillStyle = k < 3 ? '#fffde7' : '#fbbf24'; ctx.fillRect(Math.round(s.x - k * 3), Math.round(s.y - k * 1.3), k < 3 ? 2 : 1, 1); }
+                    });
                 }
-                // sun / moon with Bayer-dithered halo
                 const sx = Math.round(w * st.sunX + pxSky), sy = Math.round(this.h * st.sunY + pySky);
-                const sr = st.sky === 'dusk' ? 28 : (st.sky === 'night' ? 13 : 19);
-                this.pxDitherCircle(ctx, sx, sy, sr + 22, pal.sun[2], 0.34);
-                this.pxDitherCircle(ctx, sx, sy, sr + 11, pal.sun[2], 0.6);
+                const sr = st.sky === 'dusk' ? 32 : (st.sky === 'night' ? 16 : 22);
+                this.pxDitherCircle(ctx, sx, sy, sr + 28, pal.sun[2], 0.32);
+                this.pxDitherCircle(ctx, sx, sy, sr + 14, pal.sun[2], 0.56);
                 this.pxCircle(ctx, sx, sy, sr, pal.sun[1]);
                 this.pxCircle(ctx, sx, sy, Math.floor(sr * 0.78), pal.sun[0]);
-                if (st.sky === 'night') this.pxCircle(ctx, sx - 5, sy - 3, sr, pal.sky[3]);
+                if (st.sky === 'night') this.pxCircle(ctx, sx - 6, sy - 3, sr, pal.sky[2]);
                 this.clouds.forEach(c => this.cloud(ctx, c.rx * w + pxSky * 2, c.ry * this.h + pySky, c.cw, c.ch, pal));
-                this.fireworks.forEach(f => { if (f.life <= 0.08) return; this.pxLine(ctx, f.px, f.py, f.x, f.y, f.color, f.life > 0.6 ? 2 : 1); ctx.fillStyle = f.life > 0.55 ? '#ffffff' : f.color; ctx.fillRect(Math.round(f.x), Math.round(f.y), 2, 2); });
+                this.fireworks.forEach(f => {
+                    if (f.life <= 0.08) return;
+                    this.pxLine(ctx, f.px, f.py, f.x, f.y, f.color, f.life > 0.6 ? 2 : 1);
+                    ctx.fillStyle = f.life > 0.55 ? '#ffffff' : f.color; ctx.fillRect(Math.round(f.x), Math.round(f.y), 2, 2);
+                });
                 if (!pal.sea.snow && !st.lit) {
-                    this.birds.forEach(b => { const fl = Math.round(Math.sin(this.t * 4.4 + b.phase) * 2); const bx = Math.round(b.rx * w), by = Math.round(b.ry * this.h); this.pxLine(ctx, bx - 4, by + fl, bx, by, pal.ink, 1); this.pxLine(ctx, bx, by, bx + 4, by + fl, pal.ink, 1); });
+                    this.birds.forEach(b => {
+                        const fl = Math.round(Math.sin(this.t * 4.4 + b.phase) * 2);
+                        const bx = Math.round(b.rx * w), by = Math.round(b.ry * this.h);
+                        this.pxLine(ctx, bx - 5, by + fl, bx, by, pal.ink, 1);
+                        this.pxLine(ctx, bx, by, bx + 5, by + fl, pal.ink, 1);
+                    });
                 }
-                const midFirst = st.mid === 'snowMountains' || st.mid === 'farmland' || st.mid === 'sea';
+                // Subtle horizon haze ONLY behind mountains/buildings — NEVER across nearLayer!
+                const midFirst = st.mid === 'snowMountains' || st.mid === 'farmland' || st.mid === 'sea' || st.mid === 'city' || st.mid === 'cityMid';
                 if (midFirst) this.midLayer(ctx, pal, si);
                 this.landmark(ctx, pal, si, u);
                 if (!midFirst) this.midLayer(ctx, pal, si);
                 this.nearLayer(ctx, pal, si);
-                // soft atmospheric haze ribbon separating far and near planes for depth
-                this.pxDitherBand(ctx, 0, L.midBase - 8, w, 10, pal.haze, 0.3);
                 this.trackLayer(ctx, pal);
             },
 
@@ -19665,7 +20123,6 @@ CONVERSATION RULES:
                     ctx.save(); ctx.globalAlpha = st.blend; ctx.drawImage(this.layer, 0, 0); ctx.restore();
                 }
 
-                // spirit lanterns carrying mastered words
                 const pal = this.getPal(st.blend < 0.5 ? st.i : st.next);
                 this.spiritLanterns.forEach(l => {
                     const lx = Math.round(l.x), ly = Math.round(l.y);
@@ -19680,24 +20137,27 @@ CONVERSATION RULES:
                     ctx.restore();
                 });
 
-                // journey caption (fades in at arrival) + progress dots
+                // Arrival caption & progress dots anchored bottom-left so sticky header never hides them!
                 const cap = JOURNEY_STOPS[st.i];
                 const ua = st.u;
                 const a = ua < 1 ? ua : (ua < 8 ? 1 : (ua < 10 ? (10 - ua) / 2 : 0));
                 if (a > 0.02) {
                     ctx.save();
                     ctx.globalAlpha = Math.min(1, a) * (1 - st.blend);
-                    ctx.fillStyle = 'rgba(10,14,32,0.55)'; ctx.fillRect(10, 10, 168, 30);
-                    ctx.fillStyle = '#ffffff'; ctx.fillRect(10, 10, 3, 30);
-                    ctx.font = 'bold 12px "DotGothic16", "Noto Sans JP", sans-serif'; ctx.textAlign = 'left';
-                    ctx.fillStyle = '#fff4c2'; ctx.fillText(`${cap.jp}  ${cap.name}`, 18, 24);
-                    ctx.font = '8px "DotGothic16", "Noto Sans JP", sans-serif';
-                    ctx.fillStyle = '#cfe7ff'; ctx.fillText(`${cap.seasonVi} · ${cap.place}`, 18, 35);
+                    const by = this.h - 46;
+                    ctx.fillStyle = 'rgba(10,14,32,0.62)'; ctx.fillRect(14, by, 212, 36);
+                    ctx.fillStyle = '#f7c948'; ctx.fillRect(14, by, 4, 36);
+                    ctx.font = 'bold 14px "DotGothic16", "Noto Sans JP", sans-serif'; ctx.textAlign = 'left';
+                    ctx.fillStyle = '#fff4c2'; ctx.fillText(`${cap.jp}  ${cap.name}`, 24, by + 16);
+                    ctx.font = '10px "DotGothic16", "Noto Sans JP", sans-serif';
+                    ctx.fillStyle = '#cfe7ff'; ctx.fillText(`${cap.seasonVi} · ${cap.place}`, 24, by + 29);
                     ctx.restore();
                 }
                 for (let i = 0; i < JOURNEY_STOPS.length; i++) {
-                    ctx.fillStyle = i === st.i ? '#ffffff' : 'rgba(255,255,255,0.35)';
-                    ctx.fillRect(this.w - 12 - (JOURNEY_STOPS.length - i) * 9, 8, i === st.i ? 6 : 4, i === st.i ? 6 : 4);
+                    const dx = this.w - 16 - (JOURNEY_STOPS.length - i) * 11;
+                    const dy = this.h - 16;
+                    ctx.fillStyle = i === st.i ? '#ffe48a' : 'rgba(255,255,255,0.38)';
+                    ctx.fillRect(dx, dy, i === st.i ? 6 : 4, i === st.i ? 6 : 4);
                 }
 
                 if (this.snapAlpha > 0 && this.snap) {
