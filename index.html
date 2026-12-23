@@ -7381,6 +7381,33 @@
             color: #065f46;
         }
 
+        .drill3-blanks .blank-char.typing-correct {
+            border-color: #34d399;
+            border-bottom-color: #10b981;
+            background: rgba(16, 185, 129, 0.2);
+            color: #059669;
+        }
+
+        .drill3-blanks .blank-char.typing-wrong {
+            border-color: #fda4af;
+            border-bottom-color: #f43f5e;
+            background: rgba(244, 63, 94, 0.18);
+            color: #e11d48;
+        }
+
+        .drill3-blanks .blank-char.active-typing {
+            border-color: #fbbf24;
+            border-bottom-color: #f59e0b;
+            background: rgba(251, 191, 36, 0.18);
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.45);
+        }
+
+        .drill3-blanks .blank-char span.pending-char {
+            font-size: 0.92rem;
+            color: #d97706;
+            text-shadow: none;
+        }
+
         .drill3-input.typing-ok {
             border-color: #10b981 !important;
             background: rgba(236, 253, 245, clamp(0.6, calc(var(--surface-alpha) + 0.14), 0.96)) !important;
@@ -8895,7 +8922,7 @@
 
         // Double consonant → っ
         function parseRomajiProgress(rawInput, targetHira = "") {
-            let s = rawInput.trim();
+            let s = String(rawInput || '').trim().replace(/đ/g, 'dd').replace(/Đ/g, 'DD');
             let convertedHira = '';
             let pendingRomaji = '';
             let i = 0;
@@ -8904,8 +8931,8 @@
 
             while (i < s.length) {
                 const charCode = s.charCodeAt(i);
-                // 1. Direct Hiragana (\u3040-\u309f)
-                if (charCode >= 0x3040 && charCode <= 0x309f) {
+                // 1. Direct Hiragana (\u3040-\u309f) or prolonged vowel mark 'ー'
+                if ((charCode >= 0x3040 && charCode <= 0x309f) || s[i] === 'ー') {
                     convertedHira += s[i];
                     i++;
                     hiraIdx++;
@@ -16856,7 +16883,7 @@ CONVERSATION RULES:
             } else {
                 const typedVal = document.getElementById('drill3-input-2')?.value || '';
                 if (typedVal) {
-                    displayEl.textContent = typedVal;
+                    displayEl.textContent = liveRomajiToHiragana(typedVal, false);
                     displayEl.className = 'drill3-hira-preview';
                 } else {
                     displayEl.textContent = '•'.repeat(Math.max(1, Math.min(8, w.hiragana.length))).split('').join(' ');
@@ -16946,9 +16973,11 @@ CONVERSATION RULES:
 
             inp1.value = '';
             inp1.readOnly = false;
+            inp1.dataset.prevLen = '0';
             inp1.classList.remove('typing-ok', 'typing-err');
             inp2.value = '';
             inp2.readOnly = false;
+            inp2.dataset.prevLen = '0';
             inp2.classList.remove('typing-ok', 'typing-err');
 
             renderDrill3BlankSlots(w);
@@ -17223,9 +17252,12 @@ CONVERSATION RULES:
             }
         }
 
-        function attachDrill3RomajiLiveInput(el, onAfterConvert = null) {
+        function attachDrill3RomajiLiveInput(el, onAfterConvert = null, onCompEnd = null) {
             if (!el) return;
             let composing = false;
+            const notifyLive = () => {
+                if (typeof onAfterConvert === 'function') onAfterConvert(el.value, true);
+            };
             const applyConvert = () => {
                 const prev = el.value;
                 const selStart = el.selectionStart !== null ? el.selectionStart : prev.length;
@@ -17238,12 +17270,22 @@ CONVERSATION RULES:
                         el.setSelectionRange(beforeCursor.length, beforeCursor.length);
                     } catch (e) {}
                 }
-                if (typeof onAfterConvert === 'function') onAfterConvert(el.value);
+                if (typeof onAfterConvert === 'function') onAfterConvert(el.value, false);
             };
             el.addEventListener('compositionstart', () => { composing = true; });
-            el.addEventListener('compositionend', () => { composing = false; applyConvert(); });
+            el.addEventListener('compositionupdate', () => {
+                queueMicrotask(() => notifyLive());
+            });
+            el.addEventListener('compositionend', () => {
+                composing = false;
+                applyConvert();
+                if (typeof onCompEnd === 'function') onCompEnd(el.value);
+            });
             el.addEventListener('input', (e) => {
-                if (composing || e.isComposing) return;
+                if (composing || e.isComposing) {
+                    notifyLive();
+                    return;
+                }
                 applyConvert();
             });
         }
@@ -17255,6 +17297,7 @@ CONVERSATION RULES:
             [1, 2].forEach(boxNum => {
                 const inp = document.getElementById(`drill3-input-${boxNum}`);
                 if (!inp) return;
+                let pendingSubmitOnCompEnd = false;
 
                 attachDrill3RomajiLiveInput(inp, (val) => {
                     const box = document.getElementById(`drill3-box-${boxNum}`);
@@ -17267,8 +17310,12 @@ CONVERSATION RULES:
                     box?.classList.remove('error');
                     const prog = updateDrill3BlanksFromInput(boxNum, val, w);
                     if (boxNum === 2) updateDrill3ReadingVisibility();
-                    if (val.length > 0 && typeof TypingSFX !== 'undefined') TypingSFX.playKey();
-                    if (val.length > 0 && typeof onMascotTypingHit === 'function') onMascotTypingHit(prog.isValid);
+                    const prevLen = Number(inp.dataset.prevLen || '0');
+                    if (val.length > prevLen) {
+                        if (typeof TypingSFX !== 'undefined') TypingSFX.playKey();
+                        if (typeof onMascotTypingHit === 'function') onMascotTypingHit(prog.isValid);
+                    }
+                    inp.dataset.prevLen = String(val.length);
 
                     const normalizedUser = normalizeDrill3Reading(liveRomajiToHiragana(val, true));
                     const normalizedTarget = normalizeDrill3Reading(w.hiragana);
@@ -17283,6 +17330,11 @@ CONVERSATION RULES:
                     } else if (fb && fb.classList.contains('ok') && !isDone) {
                         fb.textContent = '';
                         fb.className = 'drill3-fb';
+                    }
+                }, () => {
+                    if (pendingSubmitOnCompEnd) {
+                        pendingSubmitOnCompEnd = false;
+                        submitDrill3Box(boxNum);
                     }
                 });
 
@@ -17299,7 +17351,17 @@ CONVERSATION RULES:
 
                 inp.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter') {
-                        if (e.isComposing || e.keyCode === 229) return;
+                        if (e.isComposing || e.keyCode === 229) {
+                            const w = drill3Session.words[drill3Session.idx];
+                            if (!e.shiftKey && w && /[a-zA-ZđĐ]/.test(inp.value)) {
+                                const userClean = normalizeDrill3Reading(liveRomajiToHiragana(inp.value, true));
+                                const targetClean = normalizeDrill3Reading(w.hiragana);
+                                if (userClean && userClean === targetClean) {
+                                    pendingSubmitOnCompEnd = true;
+                                }
+                            }
+                            return;
+                        }
                         e.preventDefault();
                         e.stopPropagation();
                         if (e.shiftKey) {
@@ -17317,11 +17379,17 @@ CONVERSATION RULES:
         })();
 
         // ========== INPUT HANDLER ==========
-        document.getElementById('romaji-input').addEventListener('input', function () {
-            if (session.idx >= session.words.length || session.checked) return;
+        const romajiInputEl = document.getElementById('romaji-input');
+        const syncPracticeBlanks = () => {
+            if (!romajiInputEl || session.idx >= session.words.length || session.checked) return;
             const w = session.words[session.idx];
-            updateBlanksFromInput(this.value, w);
-        });
+            updateBlanksFromInput(romajiInputEl.value, w);
+        };
+        if (romajiInputEl) {
+            romajiInputEl.addEventListener('input', syncPracticeBlanks);
+            romajiInputEl.addEventListener('compositionupdate', () => queueMicrotask(syncPracticeBlanks));
+            romajiInputEl.addEventListener('compositionend', syncPracticeBlanks);
+        }
 
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' || e.key === 'Esc') {
