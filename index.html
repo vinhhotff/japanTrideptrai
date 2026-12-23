@@ -19639,22 +19639,22 @@ CONVERSATION RULES:
             },
 
             lmShirakawa(ctx, cx, base, pal) {
-                // Snowy ridge plateau & iconic glowing village cluster
+                // Snowy ridge plateau & iconic glowing village cluster with open snowy yards
                 ctx.fillStyle = '#e6eef7'; ctx.fillRect(cx - 280, base - 5, 560, 8);
                 ctx.fillStyle = '#b9cce0'; ctx.fillRect(cx - 280, base + 1, 560, 3);
-                [-210, -142, -74, 0, 74, 142, 210].forEach((dx, i) => {
-                    this.gassho(ctx, cx + dx, base - 2, i === 3 ? 0.82 : (0.64 + (i % 2) * 0.10), pal, true);
+                [-215, -105, -12, 96, 198].forEach((dx, i) => {
+                    this.gassho(ctx, cx + dx, base - 2, i === 2 ? 0.84 : (0.66 + (i % 2) * 0.08), pal, true);
                 });
-                [-176, -108, -38, 38, 108, 176].forEach(dx => this.pine(ctx, cx + dx, base - 2, 0.72, pal));
+                [-160, -58, 44, 148].forEach(dx => this.pine(ctx, cx + dx, base - 2, 0.72, pal));
                 // Gentle warm fireplace smoke plumes rising straight into the cold night
-                for (let i = 0; i < 4; i++) {
-                    const sx = cx - 140 + i * 94;
+                [-215, -105, 96, 198].forEach((dx, i) => {
+                    const sx = cx + dx;
                     const rise = (this.t * 7 + i * 19) % 44;
                     const sw = Math.round(Math.sin(this.t * 0.8 + i) * 3);
                     ctx.fillStyle = `rgba(220,232,248,${Math.max(0.08, 0.45 - rise / 100).toFixed(2)})`;
                     ctx.fillRect(sx + sw, base - 74 - rise, 4, 3);
                     ctx.fillRect(sx + sw + 2, base - 79 - rise, 5, 3);
-                }
+                });
             },
 
             lmFurano(ctx, cx, base, pal) {
@@ -19776,7 +19776,11 @@ CONVERSATION RULES:
                 }
             },
 
-            // ======================= NEAR LAYER (parallax 0.48) =======================
+            isNearPocket(i, si) {
+                return Math.sin(i * 0.72 + si * 1.7) > -0.05;
+            },
+
+            // ======================= NEAR LAYER (parallax 0.48, spaced natural pockets) =======================
             nearLayer(ctx, pal, si) {
                 const st = pal.st, L = this.lay, camOff = this.camX * 0.48 + 777 * si;
                 const base = L.nearBase;
@@ -19794,64 +19798,500 @@ CONVERSATION RULES:
                     }
                 }
 
-                this.cells(camOff, 58, (i, x) => {
+                this.cells(camOff, 104, (i, x) => {
+                    if (!this.isNearPocket(i, si)) {
+                        // Sparse scenic clearing: occasionally a tiny tuft of pampas or low shrub
+                        if (st.near === 'pampas' && kwHash(i * 3.7 + si) > 0.62) {
+                            for (let g = 0; g < 5; g++) {
+                                const gx = x + 36 + g * 6;
+                                const gh = 10 + Math.floor(kwHash(i * 7 + g) * 8);
+                                const gs = Math.round(Math.sin(this.t * 1.5 + g + i) * 1.5);
+                                this.pxLine(ctx, gx, base, gx + gs, base - gh, '#a87d28', 1);
+                                ctx.fillStyle = '#f4e3a1'; ctx.fillRect(gx + gs - 1, base - gh - 3, 2, 4);
+                            }
+                        }
+                        return;
+                    }
                     const r = kwHash(i * 5.31 + si * 91);
                     const r2 = kwHash(i * 2.77 + si * 13);
+                    const dx = Math.floor(r2 * 26);
+                    const sv = 0.88 + r * 0.22;
                     const ci = Math.floor(r2 * 4);
+                    const px = x + dx;
                     switch (st.near) {
                         case 'cityLow':
-                            if (r < 0.36) this.apartment(ctx, x, base, 30 + Math.floor(r2 * 10), 32 + Math.floor(r * 32), wallCols[ci], pal, i * 3, r2 > 0.45);
-                            else if (r < 0.64) this.house(ctx, x + 5, base, 1.0, wallCols[ci], roofCols[ci], pal);
-                            else this.tree(ctx, x + 26, base, 1.12, pal, sway);
+                            if (r < 0.36) this.apartment(ctx, px, base, 30 + Math.floor(r2 * 10), 30 + Math.floor(r * 30), wallCols[ci], pal, i * 3, r2 > 0.45);
+                            else if (r < 0.64) this.house(ctx, px + 8, base, sv, wallCols[ci], roofCols[ci], pal);
+                            else this.tree(ctx, px + 32, base, 1.0 + r * 0.2, pal, sway);
                             break;
                         case 'shops':
-                            if (r < 0.68) this.apartment(ctx, x + 2, base, 38, 30 + Math.floor(r * 28), wallCols[ci], pal, i * 3, true);
-                            else this.tree(ctx, x + 26, base, 1.15, pal, sway);
+                            if (r < 0.62) this.apartment(ctx, px + 4, base, 38, 28 + Math.floor(r * 28), wallCols[ci], pal, i * 3, true);
+                            else this.tree(ctx, px + 32, base, 1.08, pal, sway);
                             break;
                         case 'machiya':
-                            if (r < 0.66) this.machiya(ctx, x + 2, base, 1.05, pal, i);
-                            else this.tree(ctx, x + 26, base, 1.18, pal, sway, SEASON_DEFS.autumn.leaf);
+                            if (r < 0.64) this.machiya(ctx, px + 4, base, sv, pal, i);
+                            else this.tree(ctx, px + 32, base, 1.12, pal, sway, SEASON_DEFS.autumn.leaf);
                             break;
                         case 'seaside':
-                            if (r < 0.45) this.kuromatsu(ctx, x + 26, base - 8, 0.95, pal);
-                            else if (r < 0.72) this.stoneLantern(ctx, x + 26, base - 8, 0.85, pal);
-                            else this.house(ctx, x + 8, base - 8, 0.92, '#dfd3b8', '#4f5566', pal);
+                            if (r < 0.45) this.kuromatsu(ctx, px + 28, base - 8, 0.9 + r2 * 0.14, pal);
+                            else if (r < 0.72) this.stoneLantern(ctx, px + 28, base - 8, 0.85, pal);
+                            else this.house(ctx, px + 8, base - 8, 0.9, '#dfd3b8', '#4f5566', pal);
                             break;
                         case 'pampas':
                             if (r < 0.56) {
                                 for (let g = 0; g < 9; g++) {
                                     const gh = 12 + Math.floor(kwHash(i * 7 + g) * 12);
                                     const gs = Math.round(Math.sin(this.t * 1.5 + g + i) * 1.5);
-                                    this.pxLine(ctx, x + g * 6, base, x + g * 6 + gs, base - gh, '#a87d28', 1);
-                                    ctx.fillStyle = '#f4e3a1'; ctx.fillRect(x + g * 6 + gs - 1, base - gh - 3, 2, 4);
+                                    this.pxLine(ctx, px + g * 6, base, px + g * 6 + gs, base - gh, '#a87d28', 1);
+                                    ctx.fillStyle = '#f4e3a1'; ctx.fillRect(px + g * 6 + gs - 1, base - gh - 3, 2, 4);
                                 }
-                            } else this.tree(ctx, x + 26, base, 1.18, pal, sway, SEASON_DEFS.autumn.leaf);
+                            } else this.tree(ctx, px + 28, base, 1.12, pal, sway, SEASON_DEFS.autumn.leaf);
                             break;
                         case 'gassho':
-                            if (r < 0.56) this.gassho(ctx, x + 28, base, 0.78 + (r2 > 0.6 ? 0.12 : 0), pal, true);
-                            else this.pine(ctx, x + 28, base, 1.18, pal);
+                            if (r < 0.56) this.gassho(ctx, px + 34, base, 0.74 + (r2 > 0.6 ? 0.12 : 0), pal, true);
+                            else this.pine(ctx, px + 32, base, 1.1 + r2 * 0.14, pal);
                             break;
                         case 'lavender':
-                            if (r < 0.28) this.birch(ctx, x + 28, base, 0.9, sway * 0.5);
+                            if (r < 0.52) this.birch(ctx, px + 30, base, 0.85 + r2 * 0.16, sway * 0.5);
                             break;
                     }
                 });
             },
 
-            // ======================= TRACK, POLES & GROUND (NO WHITE STREAKS!) =======================
-            trackLayer(ctx, pal) {
-                const L = this.lay, w = this.w, h = this.h, sea = pal.sea, st = pal.st;
-                const g = this.trainGeom();
-                // Overhead catenary poles behind train + single contact wire meeting pantograph top!
-                const span = 140;
-                this.cells(this.camX, span, (i, x) => {
-                    ctx.fillStyle = pal.ink; ctx.fillRect(x, g.wireY - 8, 2, L.rail - (g.wireY - 8));
-                    ctx.fillRect(x - 9, g.wireY - 5, 20, 1);
-                    ctx.fillRect(x, g.wireY - 2, 9, 1);
-                });
-                ctx.fillStyle = kwMix(pal.ink, pal.haze, 0.42);
-                ctx.fillRect(0, g.wireY, w, 1);
+            // ======================= LIVING CHARACTER, ANIMAL & VIGNETTE HELPERS =======================
+            pxKid(ctx, x, base, shirtC, hatC, runPhase = 0, waveArm = false, randoseru = false) {
+                const rx = Math.round(x), by = Math.round(base);
+                const stride = Math.round(Math.sin(runPhase) * 2.2);
+                const bob = Math.abs(stride) > 1 ? -1 : 0;
+                // Contact shadow
+                ctx.fillStyle = 'rgba(15,24,38,0.22)'; ctx.fillRect(rx - 4, by - 1, 8, 2);
+                // Legs & shoes
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(rx - 2 + stride, by - 5, 2, 4);
+                ctx.fillRect(rx + 1 - stride, by - 5, 2, 4);
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(rx - 3 + stride, by - 2, 3, 2);
+                ctx.fillRect(rx + 1 - stride, by - 2, 3, 2);
+                // Optional school backpack (randoseru)
+                if (randoseru) {
+                    ctx.fillStyle = shirtC === '#e11d48' ? '#dc2626' : '#1d4ed8';
+                    ctx.fillRect(rx - 5, by - 10 + bob, 3, 5);
+                }
+                // Torso
+                ctx.fillStyle = shirtC; ctx.fillRect(rx - 3, by - 10 + bob, 6, 5);
+                // Arms
+                ctx.fillStyle = '#fcd5b5';
+                if (waveArm) {
+                    ctx.fillRect(rx + 3, by - 13 + bob, 2, 4);
+                    ctx.fillRect(rx - 4, by - 9 + bob, 2, 3);
+                } else {
+                    ctx.fillRect(rx - 4, by - 9 + bob, 1, 3);
+                    ctx.fillRect(rx + 3, by - 9 + bob, 1, 3);
+                }
+                // Head
+                ctx.fillStyle = '#fcd5b5'; ctx.fillRect(rx - 2, by - 14 + bob, 5, 4);
+                ctx.fillStyle = '#1e1b26'; ctx.fillRect(rx - 1, by - 12 + bob, 1, 1); ctx.fillRect(rx + 2, by - 12 + bob, 1, 1);
+                // Hat / hair
+                if (hatC === 'conical') {
+                    ctx.fillStyle = '#e5c16c'; ctx.fillRect(rx - 5, by - 14 + bob, 11, 1);
+                    ctx.fillStyle = '#f2d98d'; ctx.fillRect(rx - 3, by - 15 + bob, 7, 1);
+                    ctx.fillStyle = '#d4a64c'; ctx.fillRect(rx - 1, by - 16 + bob, 3, 1);
+                } else {
+                    ctx.fillStyle = hatC || '#2b1e19'; ctx.fillRect(rx - 3, by - 15 + bob, 7, 2);
+                    ctx.fillRect(rx - 2, by - 16 + bob, 5, 1);
+                    if (hatC && hatC !== '#2b1e19') ctx.fillRect(rx + 2, by - 14 + bob, 3, 1);
+                }
+            },
 
+            pxBuffalo(ctx, x, base, dir = 1, grazePhase = 0, rider = false) {
+                const rx = Math.round(x), by = Math.round(base);
+                const d = dir >= 0 ? 1 : -1;
+                const body = '#3b4252', hi = '#5a657a', shd = '#232933', horn = '#f8fafc';
+                const nod = Math.round(Math.sin(grazePhase) * 2);
+                const step = rider ? Math.round(Math.sin(grazePhase * 1.4) * 1.2) : 0;
+                // Contact shadow
+                ctx.fillStyle = 'rgba(15,24,38,0.24)'; ctx.fillRect(rx - 13, by - 1, 26, 2);
+                // Legs
+                ctx.fillStyle = shd;
+                ctx.fillRect(rx - 9 + step, by - 6, 3, 6);
+                ctx.fillRect(rx + 5 - step, by - 6, 3, 6);
+                ctx.fillStyle = body;
+                ctx.fillRect(rx - 6 - step, by - 6, 3, 6);
+                ctx.fillRect(rx + 8 + step, by - 6, 3, 6);
+                // Rounded torso
+                ctx.fillStyle = body; ctx.fillRect(rx - 11, by - 14, 22, 9);
+                ctx.fillStyle = hi; ctx.fillRect(rx - 10, by - 15, 20, 3);
+                ctx.fillStyle = shd; ctx.fillRect(rx - 11, by - 7, 22, 2);
+                // Swishing tail
+                const tx = rx - d * 12, sw = Math.round(Math.sin(grazePhase * 2.1));
+                this.pxLine(ctx, tx + d, by - 12, tx - d * 2, by - 7 + sw, shd, 1);
+                ctx.fillStyle = '#1e293b'; ctx.fillRect(tx - d * 2, by - 6 + sw, 2, 2);
+                // Neck & head dipping slightly to graze
+                const hx = rx + d * 13, hy = by - 13 + (rider ? 0 : Math.max(0, nod + 1));
+                ctx.fillStyle = body; ctx.fillRect(rx + d * 8, hy - 1, 7 * d, 6);
+                ctx.fillStyle = body; ctx.fillRect(hx - 3, hy - 2, 8, 6);
+                ctx.fillStyle = '#111827'; ctx.fillRect(hx + d * 3, hy + 1, 2, 2); // muzzle
+                ctx.fillStyle = '#ffffff'; ctx.fillRect(hx + d * 1, hy - 1, 1, 1); // crisp eye catchlight
+                // Signature wide curved water buffalo ivory horns
+                this.pxLine(ctx, hx - d * 1, hy - 2, hx - d * 6, hy - 6, horn, 1);
+                this.pxLine(ctx, hx - d * 6, hy - 6, hx - d * 3, hy - 9, '#e2e8f0', 1);
+                this.pxLine(ctx, hx + d * 1, hy - 2, hx - d * 2, hy - 8, horn, 1);
+                // Optional herd-boy riding on its back with conical hat, red scarf & bamboo flute
+                if (rider) {
+                    const ry = by - 14;
+                    ctx.fillStyle = '#1e293b'; ctx.fillRect(rx - 2, ry - 4, 5, 4);
+                    ctx.fillStyle = '#f59e0b'; ctx.fillRect(rx - 3, ry - 9, 6, 5);
+                    ctx.fillStyle = '#ef4444'; ctx.fillRect(rx - 3, ry - 9, 6, 2); // bright scarf accent
+                    ctx.fillStyle = '#fcd5b5'; ctx.fillRect(rx - 2, ry - 13, 4, 4);
+                    ctx.fillStyle = '#e5c16c'; ctx.fillRect(rx - 5, ry - 13, 11, 1);
+                    ctx.fillStyle = '#f2d98d'; ctx.fillRect(rx - 3, ry - 14, 7, 1);
+                    ctx.fillStyle = '#d4a64c'; ctx.fillRect(rx - 1, ry - 15, 3, 1);
+                    // Raised bamboo flute
+                    this.pxLine(ctx, rx + 2 * d, ry - 10, rx + 7 * d, ry - 12, '#fde68a', 1);
+                }
+            },
+
+            pxKite(ctx, handX, handY, kx, ky, color, tailC, phase = 0) {
+                const bx = Math.round(kx + Math.sin(this.t * 1.9 + phase) * 4);
+                const by = Math.round(ky + Math.cos(this.t * 2.4 + phase) * 3);
+                // Crisp pixel kite string
+                this.pxLine(ctx, handX, handY, bx, by + 6, 'rgba(255,255,255,0.78)', 1);
+                // Classic 2-tone quadrant diamond yakko kite
+                for (let dy = -7; dy <= 7; dy++) {
+                    const hw = Math.max(0, 7 - Math.abs(dy));
+                    ctx.fillStyle = dy < 0 ? color : tailC;
+                    ctx.fillRect(bx - hw, by + dy, hw + 1, 1);
+                    ctx.fillStyle = dy < 0 ? '#ffffff' : color;
+                    ctx.fillRect(bx + 1, by + dy, hw, 1);
+                }
+                // Cross bamboo frame
+                ctx.fillStyle = '#78350f';
+                ctx.fillRect(bx - 6, by, 13, 1);
+                ctx.fillRect(bx, by - 6, 1, 13);
+                // Flowing sine-wave segmented tail
+                for (let k = 1; k <= 8; k++) {
+                    const tx = bx - k * 2 + Math.round(Math.sin(this.t * 4.5 + phase + k * 0.7) * 2.2);
+                    const ty = by + 7 + k * 2;
+                    ctx.fillStyle = k % 2 === 0 ? tailC : '#ffffff';
+                    ctx.fillRect(tx, ty, 2, 2);
+                }
+            },
+
+            vignetteLayer(ctx, pal, si) {
+                const L = this.lay, st = pal.st, sea = pal.sea;
+                const camOff = this.camX * 0.48 + 777 * si;
+                // Positioned above catenary wire (wireY = 546) & Shinkansen roof (y = 555)
+                const base = L.nearBase + 20;
+                const pools = {
+                    0: ['buffaloKite', 'fumikiri', 'cyclistsDog', 'redBridgeCreek', 'yataiFestival'],
+                    1: ['buffaloKite', 'yataiFestival', 'fumikiri', 'cyclistsDog', 'fisherHeron'],
+                    2: ['buffaloKite', 'miyajimaDeer', 'yataiFestival', 'redBridgeCreek', 'paddyKakashi'],
+                    3: ['miyajimaDeer', 'fisherHeron', 'redBridgeCreek', 'cyclistsDog'],
+                    4: ['buffaloKite', 'paddyKakashi', 'fisherHeron', 'redBridgeCreek', 'cyclistsDog'],
+                    5: ['yukidarumaOnsen', 'yukidarumaOnsen', 'fumikiri', 'cyclistsDog'],
+                    6: ['buffaloKite', 'hokkaidoFarm', 'paddyKakashi', 'cyclistsDog', 'redBridgeCreek']
+                };
+                const pool = pools[si] || pools[0];
+                const cellW = 380;
+
+                this.cells(camOff, cellW, (vi, x) => {
+                    const r = kwHash(vi * 9.17 + si * 37);
+                    const vx = x + 190 + Math.round((r - 0.5) * 32);
+                    let kind = pool[Math.abs(Math.floor(r * pool.length + vi)) % pool.length];
+                    if (si !== 3 && si !== 5 && Math.abs(vi) % 3 === 0) kind = 'buffaloKite';
+                    if (si === 5 && Math.abs(vi) % 2 === 1) kind = 'yukidarumaOnsen';
+
+                    switch (kind) {
+                        case 'buffaloKite': {
+                            // Trẻ em chăn trâu thả diều (kids herding water buffalo & flying kites!)
+                            this.pxBuffalo(ctx, vx - 28, base, 1, this.t + vi, true);
+                            if (r > 0.32) this.pxBuffalo(ctx, vx + 36, base + 2, -1, this.t * 0.9 + vi + 2, false);
+                            const runX = vx + Math.round(Math.sin(this.t * 0.8 + vi) * 14);
+                            this.pxKid(ctx, runX - 2, base + 4, '#ef4444', 'conical', this.t * 6 + vi, true);
+                            this.pxKite(ctx, runX + 2, base - 9, runX - 38, base - 76 - Math.round((r * 16)), '#f43f5e', '#fde047', vi);
+                            this.pxKid(ctx, vx + 16, base + 5, '#3b82f6', '#fbbf24', this.t * 4.5 + vi + 1, true);
+                            this.pxKite(ctx, vx + 20, base - 8, vx + 48, base - 64 - Math.round(((1 - r) * 14)), '#38bdf8', '#fb7185', vi + 2.1);
+                            break;
+                        }
+                        case 'fumikiri': {
+                            // Railroad crossing road, crossbuck, blinking red lights, schoolkids & white kei-truck
+                            ctx.fillStyle = '#64748b'; ctx.fillRect(vx - 26, L.nearBase, 52, L.rail - L.nearBase);
+                            ctx.fillStyle = '#e2e8f0'; ctx.fillRect(vx - 1, L.nearBase + 2, 2, 8); ctx.fillRect(vx - 1, L.nearBase + 16, 2, 8);
+                            // Yellow/black striped lowered barrier posts
+                            [vx - 22, vx + 20].forEach((px, idx) => {
+                                ctx.fillStyle = '#1e293b'; ctx.fillRect(px, base - 26, 3, 28);
+                                ctx.fillStyle = '#facc15'; ctx.fillRect(px, base - 20, 3, 4); ctx.fillRect(px, base - 10, 3, 4);
+                                // Crossbuck X sign
+                                this.pxLine(ctx, px - 4, base - 30, px + 6, base - 22, '#f8fafc', 2);
+                                this.pxLine(ctx, px + 6, base - 30, px - 4, base - 22, '#f8fafc', 2);
+                                // Blinking red warning lights
+                                const blink = Math.floor(this.t * 4) % 2 === idx;
+                                this.pxCircle(ctx, px - 2, base - 17, 2, blink ? '#ff2a4d' : '#4a1c24');
+                                if (blink) this.pxDitherCircle(ctx, px - 2, base - 17, 6, '#ff4d6d', 0.5);
+                            });
+                            // Lowered striped gate boom
+                            for (let bx = vx - 20; bx < vx + 20; bx += 4) {
+                                ctx.fillStyle = ((bx - vx) & 4) ? '#facc15' : '#0f172a';
+                                ctx.fillRect(bx, base - 11, 4, 2);
+                            }
+                            // Waiting schoolkids with randoseru + white kei-truck
+                            this.pxKid(ctx, vx - 34, base + 2, '#e11d48', '#facc15', 0, false, true);
+                            this.pxKid(ctx, vx - 43, base + 3, '#1e3a8a', '#facc15', 0, false, true);
+                            const tx = vx + 30;
+                            ctx.fillStyle = '#f8fafc'; ctx.fillRect(tx, base - 11, 14, 9); ctx.fillRect(tx + 14, base - 7, 14, 5);
+                            ctx.fillStyle = '#bae6fd'; ctx.fillRect(tx + 2, base - 10, 6, 4);
+                            ctx.fillStyle = '#1e293b'; ctx.fillRect(tx + 2, base - 2, 4, 3); ctx.fillRect(tx + 20, base - 2, 4, 3);
+                            ctx.fillStyle = '#fde047'; ctx.fillRect(tx, base - 5, 2, 2);
+                            break;
+                        }
+                        case 'cyclistsDog': {
+                            // Dirt path + 2 cyclists + trotting Shiba Inu
+                            ctx.fillStyle = sea.snow ? '#cbd5e1' : '#b89f72';
+                            ctx.fillRect(vx - 54, base + 2, 108, 4);
+                            const move = Math.round(((this.t * 14 + vi * 37) % 80) - 40);
+                            const cx = vx + move;
+                            [[0, '#0ea5e9'], [-26, '#f43f5e']].forEach(([off, col], idx) => {
+                                const bx = cx + off;
+                                this.pxCircle(ctx, bx - 5, base - 2, 3, '#1e293b');
+                                this.pxCircle(ctx, bx + 5, base - 2, 3, '#1e293b');
+                                this.pxLine(ctx, bx - 5, base - 2, bx, base - 7, col, 1);
+                                this.pxLine(ctx, bx + 5, base - 2, bx, base - 7, col, 1);
+                                ctx.fillStyle = col; ctx.fillRect(bx - 2, base - 13, 5, 6);
+                                ctx.fillStyle = '#fcd5b5'; ctx.fillRect(bx - 1, base - 17, 4, 4);
+                                ctx.fillStyle = idx ? '#fbbf24' : '#f8fafc'; ctx.fillRect(bx - 2, base - 18, 5, 2);
+                            });
+                            // Shiba Inu trotting right behind
+                            const dx = cx - 40, dy = base + 1;
+                            const hop = Math.abs(Math.round(Math.sin(this.t * 9 + vi)));
+                            ctx.fillStyle = '#d97706'; ctx.fillRect(dx - 4, dy - 6 - hop, 8, 4);
+                            ctx.fillRect(dx + 3, dy - 8 - hop, 4, 4);
+                            ctx.fillStyle = '#fef3c7'; ctx.fillRect(dx - 2, dy - 3 - hop, 5, 2);
+                            ctx.fillStyle = '#d97706'; ctx.fillRect(dx - 5, dy - 8 - hop, 2, 2); // curled tail
+                            ctx.fillRect(dx - 3, dy - 2 - hop, 1, 2); ctx.fillRect(dx + 2, dy - 2 - hop, 1, 2);
+                            break;
+                        }
+                        case 'paddyKakashi': {
+                            // Terraced flooded rice paddy + farmer in sugegasa + scarecrow kakashi with crow
+                            ctx.fillStyle = '#8b6f47'; ctx.fillRect(vx - 46, base - 8, 92, 18);
+                            ctx.fillStyle = pal.sky[4]; ctx.fillRect(vx - 43, base - 6, 86, 14);
+                            for (let gx = vx - 40; gx <= vx + 38; gx += 6) {
+                                ctx.fillStyle = st.season === 'autumn' ? '#eab308' : '#22c55e';
+                                ctx.fillRect(gx, base - 4, 2, 4); ctx.fillRect(gx + 2, base + 2, 2, 4);
+                            }
+                            // Scarecrow kakashi
+                            const kx = vx + 22;
+                            ctx.fillStyle = '#78350f'; ctx.fillRect(kx, base - 22, 2, 22); ctx.fillRect(kx - 8, base - 16, 18, 2);
+                            ctx.fillStyle = '#2563eb'; ctx.fillRect(kx - 4, base - 16, 10, 9);
+                            ctx.fillStyle = '#e5c16c'; ctx.fillRect(kx - 5, base - 22, 12, 2); ctx.fillRect(kx - 3, base - 24, 8, 2);
+                            ctx.fillStyle = '#0f172a'; ctx.fillRect(kx + 7, base - 19, 3, 2); // crow perched on arm
+                            // Farmer tending rice
+                            this.pxKid(ctx, vx - 18, base + 1, '#3b82f6', 'conical', this.t * 2 + vi, false);
+                            break;
+                        }
+                        case 'yataiFestival': {
+                            // Wooden ramen/takoyaki cart with red chōchin lanterns, steam & yukata visitors
+                            const yx = vx - 18;
+                            ctx.fillStyle = '#5c3824'; ctx.fillRect(yx, base - 18, 36, 16);
+                            ctx.fillStyle = '#ffe39a'; ctx.fillRect(yx + 4, base - 15, 28, 7);
+                            // Striped awning
+                            for (let ax = yx - 3; ax < yx + 39; ax += 4) {
+                                ctx.fillStyle = ((ax - yx) & 4) ? '#dc2626' : '#fef2f2';
+                                ctx.fillRect(ax, base - 23, 4, 5);
+                            }
+                            // Cart wheels
+                            this.pxCircle(ctx, yx + 7, base - 1, 3, '#1e293b');
+                            this.pxCircle(ctx, yx + 29, base - 1, 3, '#1e293b');
+                            // Hanging glowing red chōchin lanterns
+                            [yx + 2, yx + 34].forEach(lx => {
+                                this.pxDitherCircle(ctx, lx, base - 14, 7, '#ff9a3d', 0.42);
+                                ctx.fillStyle = '#ef4444'; ctx.fillRect(lx - 2, base - 16, 4, 5);
+                            });
+                            // Animated steam puffs
+                            for (let s = 0; s < 3; s++) {
+                                const rise = Math.round((this.t * 9 + s * 7) % 16);
+                                ctx.fillStyle = 'rgba(255,255,255,0.65)';
+                                ctx.fillRect(yx + 12 + s * 5, base - 24 - rise, 3, 2);
+                            }
+                            // 2 yukata visitors
+                            this.pxKid(ctx, yx - 10, base + 2, '#ec4899', '#2b1e19', 0, false);
+                            this.pxKid(ctx, yx + 44, base + 2, '#6366f1', '#2b1e19', 0, true);
+                            break;
+                        }
+                        case 'fisherHeron': {
+                            // Shallow water patch, wooden jetty, angler with bamboo rod, white heron & 3 ducks
+                            ctx.fillStyle = '#3b82b6'; ctx.fillRect(vx - 44, base - 4, 88, 12);
+                            ctx.fillStyle = '#7dd3fc'; ctx.fillRect(vx - 40, base - 3, 24, 1); ctx.fillRect(vx + 6, base + 3, 30, 1);
+                            ctx.fillStyle = '#78350f'; ctx.fillRect(vx - 42, base - 7, 30, 3);
+                            ctx.fillRect(vx - 38, base - 4, 2, 6); ctx.fillRect(vx - 18, base - 4, 2, 6);
+                            // Seated angler + bamboo rod + red bobber
+                            this.pxKid(ctx, vx - 20, base - 7, '#15803d', 'conical', 0, false);
+                            this.pxLine(ctx, vx - 16, base - 14, vx + 4, base - 22, '#a16207', 1);
+                            this.pxLine(ctx, vx + 4, base - 22, vx + 4, base + 1, 'rgba(255,255,255,0.7)', 1);
+                            ctx.fillStyle = '#ef4444'; ctx.fillRect(vx + 3, base + Math.round(Math.sin(this.t * 3 + vi)), 2, 2);
+                            // White heron on one leg
+                            const hx = vx + 28;
+                            ctx.fillStyle = '#f8fafc'; ctx.fillRect(hx, base - 12, 5, 4); ctx.fillRect(hx + 3, base - 18, 2, 6); ctx.fillRect(hx + 4, base - 18, 3, 2);
+                            ctx.fillStyle = '#f59e0b'; ctx.fillRect(hx + 7, base - 17, 3, 1);
+                            ctx.fillStyle = '#334155'; ctx.fillRect(hx + 2, base - 8, 1, 6);
+                            // 3 tiny swimming ducks
+                            for (let d = 0; d < 3; d++) {
+                                const dx = vx - 2 + d * 10 + Math.round(Math.sin(this.t + d + vi) * 3);
+                                ctx.fillStyle = '#fef08a'; ctx.fillRect(dx, base + 2, 4, 2); ctx.fillRect(dx + 3, base, 2, 2);
+                            }
+                            break;
+                        }
+                        case 'miyajimaDeer': {
+                            // Stone tōrō lantern + antlered stag, doe & spotted fawn
+                            this.stoneLantern(ctx, vx - 2, base + 2, 0.72, pal);
+                            const drawDeer = (dx, sc, stag, fawn) => {
+                                const nod = Math.round(Math.sin(this.t * 1.4 + dx * 0.1));
+                                const c = '#b47440', sh = '#8a5228';
+                                ctx.fillStyle = sh; ctx.fillRect(dx - Math.round(5 * sc), base - Math.round(6 * sc), 2, Math.round(6 * sc));
+                                ctx.fillRect(dx + Math.round(3 * sc), base - Math.round(6 * sc), 2, Math.round(6 * sc));
+                                ctx.fillStyle = c; ctx.fillRect(dx - Math.round(6 * sc), base - Math.round(11 * sc), Math.round(12 * sc), Math.round(6 * sc));
+                                ctx.fillRect(dx + Math.round(4 * sc), base - Math.round(15 * sc) + nod, Math.round(3 * sc), Math.round(6 * sc));
+                                ctx.fillRect(dx + Math.round(4 * sc), base - Math.round(16 * sc) + nod, Math.round(6 * sc), Math.round(3 * sc));
+                                if (fawn) { ctx.fillStyle = '#fef3c7'; ctx.fillRect(dx - 2, base - 7, 1, 1); ctx.fillRect(dx + 1, base - 8, 1, 1); }
+                                if (stag) {
+                                    ctx.fillStyle = '#e5d3b3';
+                                    this.pxLine(ctx, dx + 5, base - 16 + nod, dx + 3, base - 22 + nod, '#e5d3b3', 1);
+                                    this.pxLine(ctx, dx + 6, base - 16 + nod, dx + 9, base - 21 + nod, '#e5d3b3', 1);
+                                }
+                            };
+                            drawDeer(vx - 26, 1.0, true, false);
+                            drawDeer(vx + 22, 0.85, false, false);
+                            drawDeer(vx + 38, 0.62, false, true);
+                            break;
+                        }
+                        case 'redBridgeCreek': {
+                            // Sparkling winding creek + vermilion arched taiko-bashi footbridge + strollers
+                            ctx.fillStyle = sea.snow ? '#60a5fa' : '#3898c9';
+                            ctx.fillRect(vx - 16, L.nearBase, 32, L.rail - L.nearBase);
+                            for (let sy = L.nearBase + 4; sy < L.rail - 2; sy += 8) {
+                                ctx.fillStyle = '#bae6fd';
+                                ctx.fillRect(vx - 10 + Math.round(Math.sin(this.t * 2 + sy) * 3), sy, 8, 1);
+                            }
+                            for (let bx = -24; bx <= 24; bx++) {
+                                const arch = Math.round((1 - (bx / 24) * (bx / 24)) * 12);
+                                ctx.fillStyle = '#6b422a'; ctx.fillRect(vx + bx, base - 2 - arch, 1, 4);
+                                ctx.fillStyle = '#dc2626'; ctx.fillRect(vx + bx, base - 8 - arch, 1, 2);
+                                if (bx % 8 === 0) ctx.fillRect(vx + bx, base - 8 - arch, 2, 7);
+                            }
+                            // Stroller + pastel parasol
+                            this.pxKid(ctx, vx - 6, base - 13, '#ec4899', '#2b1e19', 0, false);
+                            if (!sea.snow) { this.pxEllipse(ctx, vx - 6, base - 30, 7, 3, '#fbcfe8'); ctx.fillStyle = '#78350f'; ctx.fillRect(vx - 6, base - 27, 1, 8); }
+                            this.pxKid(ctx, vx + 8, base - 12, '#3b82f6', '#2b1e19', 0, false);
+                            break;
+                        }
+                        case 'yukidarumaOnsen': {
+                            if (vi % 2 === 0) {
+                                // Kids building a cute 2-tier snowman (yukidaruma)
+                                this.pxCircle(ctx, vx, base - 4, 8, '#ffffff');
+                                this.pxCircle(ctx, vx, base - 15, 5, '#f8fafc');
+                                ctx.fillStyle = '#dc2626'; ctx.fillRect(vx - 4, base - 23, 8, 5); // bucket hat
+                                ctx.fillStyle = '#f97316'; ctx.fillRect(vx + 2, base - 15, 4, 1); // carrot nose
+                                ctx.fillStyle = '#0f172a'; ctx.fillRect(vx - 2, base - 16, 1, 1); ctx.fillRect(vx + 1, base - 16, 1, 1);
+                                ctx.fillStyle = '#dc2626'; ctx.fillRect(vx - 5, base - 10, 10, 2); // scarf
+                                this.pxKid(ctx, vx - 18, base + 2, '#ef4444', '#1d4ed8', this.t * 3, true);
+                                this.pxKid(ctx, vx + 18, base + 2, '#22c55e', '#f59e0b', this.t * 2.5, false);
+                            } else {
+                                // Steaming turquoise rock Onsen with 2 soaking snow monkeys!
+                                this.pxEllipse(ctx, vx, base - 2, 34, 10, '#64748b');
+                                this.pxEllipse(ctx, vx, base - 1, 28, 7, '#2dd4bf');
+                                this.pxEllipse(ctx, vx - 6, base - 2, 16, 3, '#99f6e4');
+                                [-10, 10].forEach(ox => {
+                                    ctx.fillStyle = '#9ca3af'; ctx.fillRect(vx + ox - 3, base - 9, 6, 5);
+                                    ctx.fillStyle = '#fda4af'; ctx.fillRect(vx + ox - 2, base - 8, 4, 3);
+                                    ctx.fillStyle = '#1e293b'; ctx.fillRect(vx + ox - 1, base - 7, 1, 1); ctx.fillRect(vx + ox + 1, base - 7, 1, 1);
+                                });
+                                for (let s = 0; s < 4; s++) {
+                                    const rise = Math.round((this.t * 8 + s * 6) % 20);
+                                    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+                                    ctx.fillRect(vx - 18 + s * 11, base - 10 - rise, 5, 3);
+                                }
+                            }
+                            break;
+                        }
+                        case 'hokkaidoFarm': {
+                            // White wooden fence, red tractor + 3 Holstein dairy cows
+                            ctx.fillStyle = '#f8fafc';
+                            ctx.fillRect(vx - 54, base - 8, 108, 2);
+                            ctx.fillRect(vx - 54, base - 3, 108, 2);
+                            for (let fx = vx - 52; fx <= vx + 52; fx += 16) ctx.fillRect(fx, base - 12, 2, 13);
+                            // Red tractor
+                            const tx = vx - 34;
+                            ctx.fillStyle = '#dc2626'; ctx.fillRect(tx, base - 12, 18, 8); ctx.fillRect(tx + 2, base - 20, 10, 8);
+                            ctx.fillStyle = '#bae6fd'; ctx.fillRect(tx + 4, base - 18, 6, 5);
+                            this.pxCircle(ctx, tx + 4, base - 3, 5, '#1e293b');
+                            this.pxCircle(ctx, tx + 16, base - 1, 3, '#1e293b');
+                            ctx.fillStyle = '#475569'; ctx.fillRect(tx + 15, base - 18, 2, 6);
+                            ctx.fillStyle = 'rgba(241,245,249,0.7)'; ctx.fillRect(tx + 14, base - 22 - Math.round((this.t * 7) % 8), 4, 3);
+                            // 3 Holstein black-and-white dairy cows
+                            [4, 24, 42].forEach((ox, idx) => {
+                                const cx = vx + ox, nod = Math.round(Math.sin(this.t + idx) * 1.5);
+                                ctx.fillStyle = '#f8fafc'; ctx.fillRect(cx - 7, base - 10, 14, 7);
+                                ctx.fillStyle = '#0f172a'; ctx.fillRect(cx - 4, base - 10, 5, 4); ctx.fillRect(cx + 3, base - 7, 3, 3);
+                                ctx.fillRect(cx - 6, base - 3, 2, 4); ctx.fillRect(cx + 4, base - 3, 2, 4);
+                                ctx.fillStyle = '#f8fafc'; ctx.fillRect(cx + 7, base - 11 + nod, 4, 5);
+                                ctx.fillStyle = '#fda4af'; ctx.fillRect(cx + 9, base - 8 + nod, 2, 2);
+                            });
+                            break;
+                        }
+                    }
+                });
+            },
+
+            skySurpriseLayer(ctx, pal, si) {
+                const w = this.w, h = this.h;
+                // Hot-air balloons floating gently over Furano (6) and Fuji (4)
+                if (si === 4 || si === 6) {
+                    const balloons = si === 6
+                        ? [[0.36, 0.23, '#f43f5e', '#fde047', 1.0], [0.72, 0.19, '#f97316', '#fef08a', 0.84]]
+                        : [[0.18, 0.24, '#e11d48', '#fef08a', 0.88]];
+                    balloons.forEach(([rx, ry, c1, c2, sc], idx) => {
+                        const bx = Math.round(((rx * w - this.t * (2.6 + idx * 0.8)) % (w + 80) + w + 80) % (w + 80) - 40);
+                        const by = Math.round(ry * h + Math.sin(this.t * 0.9 + idx * 2) * 6);
+                        const r = Math.round(11 * sc);
+                        this.pxCircle(ctx, bx, by, r, c1);
+                        for (let dy = -r; dy <= r; dy++) {
+                            const hw = Math.floor(Math.sqrt(Math.max(0, r * r - dy * dy)) * 0.45);
+                            ctx.fillStyle = c2; ctx.fillRect(bx - hw, by + dy, hw * 2 + 1, 1);
+                        }
+                        ctx.fillStyle = c1; ctx.fillRect(bx - Math.round(4 * sc), by + r - 1, Math.round(8 * sc), 3);
+                        ctx.fillStyle = '#78350f';
+                        ctx.fillRect(bx - 3, by + r + 5, 6, 4);
+                        ctx.fillRect(bx - 2, by + r + 2, 1, 3); ctx.fillRect(bx + 2, by + r + 2, 1, 3);
+                    });
+                }
+                // High-altitude distant airliner with fading pixel contrail in Tokyo (0) and Osaka (1)
+                if (si === 0 || si === 1) {
+                    const px = Math.round(((this.t * 16 + si * 280) % (w + 360)) - 180);
+                    const py = Math.round(h * (si === 0 ? 0.14 : 0.12));
+                    for (let k = 1; k <= 26; k++) {
+                        ctx.fillStyle = `rgba(255,255,255,${Math.max(0.05, 0.56 - k * 0.02).toFixed(2)})`;
+                        ctx.fillRect(px - k * 3, py, 3, k < 10 ? 1 : 2);
+                    }
+                    ctx.fillStyle = '#f8fafc'; ctx.fillRect(px, py - 1, 9, 2);
+                    ctx.fillStyle = '#cbd5e1'; ctx.fillRect(px + 2, py + 1, 3, 2); ctx.fillRect(px, py - 3, 2, 2);
+                }
+                // V-flock of white cranes (tsuru) gliding over Itsukushima sunrise (3) & Kyoto dusk (2)
+                if (si === 2 || si === 3) {
+                    const leadX = Math.round(w + 60 - ((this.t * 14 + si * 210) % (w + 180)));
+                    const leadY = Math.round(h * (si === 3 ? 0.24 : 0.20));
+                    [[0, 0], [16, -7], [16, 7], [32, -13], [32, 13]].forEach(([ox, oy], idx) => {
+                        const fl = Math.round(Math.sin(this.t * 3.6 + idx * 0.7) * 3);
+                        const cx = leadX + ox, cy = leadY + oy;
+                        ctx.fillStyle = '#fffdf8'; ctx.fillRect(cx - 4, cy, 8, 2);
+                        this.pxLine(ctx, cx - 1, cy, cx + 3, cy - 3 + fl, '#fffdf8', 1);
+                        this.pxLine(ctx, cx - 1, cy + 1, cx + 3, cy + 4 - fl, '#e2e8f0', 1);
+                        ctx.fillStyle = '#ef4444'; ctx.fillRect(cx - 5, cy, 1, 1); // red-crowned crane spot
+                    });
+                }
+            },
+
+            // ======================= TRACK, POLES & GROUND (SPLIT SO VIGNETTES SIT BEHIND POLES!) =======================
+            trackGroundLayer(ctx, pal) {
+                const L = this.lay, w = this.w, sea = pal.sea, st = pal.st;
                 // Textured strip between nearBase and rail (NO bright white border!)
                 const strip = st.ground === 'water'
                     ? ['#c7b78e', '#b09f76']
@@ -19870,6 +20310,20 @@ CONVERSATION RULES:
                     if (sea.snow) { ctx.fillStyle = '#e8f1fa'; ctx.fillRect(x - 1, L.nearBase - 3, 4, 1); }
                 });
                 ctx.fillStyle = pal.wood; ctx.fillRect(0, L.nearBase + 1, w, 1);
+            },
+
+            trackRailLayer(ctx, pal) {
+                const L = this.lay, w = this.w, h = this.h, sea = pal.sea;
+                const g = this.trainGeom();
+                // Overhead catenary poles behind train + single contact wire meeting pantograph top!
+                const span = 140;
+                this.cells(this.camX, span, (i, x) => {
+                    ctx.fillStyle = pal.ink; ctx.fillRect(x, g.wireY - 8, 2, L.rail - (g.wireY - 8));
+                    ctx.fillRect(x - 9, g.wireY - 5, 20, 1);
+                    ctx.fillRect(x, g.wireY - 2, 9, 1);
+                });
+                ctx.fillStyle = kwMix(pal.ink, pal.haze, 0.42);
+                ctx.fillRect(0, g.wireY, w, 1);
 
                 // Ballast bed + sleepers + steel rail top precisely at L.rail - 2
                 ctx.fillStyle = '#626873'; ctx.fillRect(0, L.rail - 2, w, 5);
@@ -20068,6 +20522,7 @@ CONVERSATION RULES:
                 this.pxCircle(ctx, sx, sy, Math.floor(sr * 0.78), pal.sun[0]);
                 if (st.sky === 'night') this.pxCircle(ctx, sx - 6, sy - 3, sr, pal.sky[2]);
                 this.clouds.forEach(c => this.cloud(ctx, c.rx * w + pxSky * 2, c.ry * this.h + pySky, c.cw, c.ch, pal));
+                this.skySurpriseLayer(ctx, pal, si);
                 this.fireworks.forEach(f => {
                     if (f.life <= 0.08) return;
                     this.pxLine(ctx, f.px, f.py, f.x, f.y, f.color, f.life > 0.6 ? 2 : 1);
@@ -20087,7 +20542,9 @@ CONVERSATION RULES:
                 this.landmark(ctx, pal, si, u);
                 if (!midFirst) this.midLayer(ctx, pal, si);
                 this.nearLayer(ctx, pal, si);
-                this.trackLayer(ctx, pal);
+                this.trackGroundLayer(ctx, pal);
+                this.vignetteLayer(ctx, pal, si);
+                this.trackRailLayer(ctx, pal);
             },
 
             renderFront(ctx, si) {
