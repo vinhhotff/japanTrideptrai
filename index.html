@@ -7181,6 +7181,507 @@
             pointer-events: none;
             opacity: 0.85;
         }
+
+        /* ========== GLASS TRANSPARENCY, 2-BOX DRILL3, DRAGGABLE DOCK, HIDEABLE ARENA & RESPONSIVE ========== */
+        :root {
+            --surface-alpha: 0.74;
+            --surface-blur: 6px;
+            --modal-backdrop-alpha: 0.18;
+        }
+
+        header {
+            background: rgba(255, 255, 255, clamp(0.32, calc(var(--surface-alpha) + 0.08), 0.96)) !important;
+            backdrop-filter: blur(calc(var(--surface-blur) + 2px)) saturate(1.16) !important;
+            -webkit-backdrop-filter: blur(calc(var(--surface-blur) + 2px)) saturate(1.16) !important;
+            transition: background 0.2s ease, backdrop-filter 0.2s ease;
+        }
+
+        .word-card,
+        .drill3-arena,
+        .mascot-portrait-card,
+        .stat-card,
+        .panel,
+        .session-setup,
+        .pixel-buddy-bar,
+        .drill3-subpanel,
+        .drill3-table-wrap,
+        .drill3-mode-row,
+        .drill3-filter-bar,
+        .kp-modal-card,
+        .study-dock {
+            background: rgba(255, 255, 255, var(--surface-alpha)) !important;
+            backdrop-filter: blur(var(--surface-blur)) saturate(1.14);
+            -webkit-backdrop-filter: blur(var(--surface-blur)) saturate(1.14);
+            transition: background 0.2s ease, backdrop-filter 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+        }
+
+        .word-card,
+        .drill3-arena,
+        .session-setup,
+        .pixel-buddy-bar,
+        .kp-modal-card {
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+        }
+
+        .kp-modal-backdrop {
+            background: rgba(39, 35, 67, var(--modal-backdrop-alpha)) !important;
+            backdrop-filter: blur(calc(var(--surface-blur) * 0.6)) !important;
+            -webkit-backdrop-filter: blur(calc(var(--surface-blur) * 0.6)) !important;
+            transition: background 0.2s ease, backdrop-filter 0.2s ease;
+        }
+
+        .kp-modal-head {
+            background: rgba(255, 255, 255, clamp(0.26, calc(var(--surface-alpha) * 0.92), 0.96)) !important;
+        }
+
+        .kana-cell {
+            background: rgba(255, 255, 255, clamp(0.28, calc(var(--surface-alpha) + 0.04), 0.95)) !important;
+        }
+
+        .romaji-input,
+        .drill3-input {
+            background: rgba(255, 255, 255, clamp(0.56, calc(var(--surface-alpha) + 0.14), 0.97)) !important;
+            text-shadow: none;
+        }
+
+        .pixel-speech {
+            background: rgba(255, 255, 255, clamp(0.5, calc(var(--surface-alpha) + 0.12), 0.96)) !important;
+        }
+
+        /* Floating Meaning Ribbon (no separate box!) */
+        .drill3-meaning-ribbon {
+            text-align: center;
+            padding: 12px 10px 6px;
+            margin: 6px 0 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+        }
+
+        .drill3-meaning-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Pixelify Sans', 'DotGothic16', monospace;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent-dark);
+        }
+
+        .drill3-meaning-ribbon .drill3-meaning-main {
+            font-size: clamp(1.28rem, 2.5vw, 1.85rem);
+            line-height: 1.28;
+            font-weight: 900;
+            color: var(--ink);
+            text-shadow: 0 2px 10px rgba(255, 255, 255, 0.92), 0 1px 0 rgba(255, 255, 255, 0.95);
+            margin: 0;
+            word-break: break-word;
+        }
+
+        #drill3-status-3 {
+            display: none;
+            font-size: 0.72rem;
+            padding: 2px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1.5px solid var(--border);
+            color: var(--text2);
+            font-weight: 800;
+        }
+
+        #drill3-status-3.is-masked {
+            display: inline-flex;
+        }
+
+        /* 2 Equal Side-by-Side Boxes (Kanji & Hiragana) */
+        .drill3-boxes-grid {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 18px !important;
+            align-items: stretch !important;
+            margin-bottom: 14px;
+        }
+
+        .drill3-box {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 236px;
+            padding: 20px 18px;
+            backdrop-filter: blur(calc(var(--surface-blur) * 0.5));
+            -webkit-backdrop-filter: blur(calc(var(--surface-blur) * 0.5));
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        #drill3-box-1 {
+            background: rgba(255, 244, 249, clamp(0.28, var(--surface-alpha), 0.92)) !important;
+        }
+
+        #drill3-box-2 {
+            background: rgba(240, 249, 255, clamp(0.28, var(--surface-alpha), 0.92)) !important;
+        }
+
+        .drill3-box.active {
+            background: rgba(255, 255, 255, clamp(0.45, calc(var(--surface-alpha) + 0.1), 0.96)) !important;
+        }
+
+        .drill3-box.done {
+            background: rgba(236, 253, 245, clamp(0.46, calc(var(--surface-alpha) + 0.08), 0.94)) !important;
+        }
+
+        .drill3-box.error {
+            background: rgba(255, 241, 242, clamp(0.46, calc(var(--surface-alpha) + 0.1), 0.95)) !important;
+        }
+
+        .drill3-box-body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 92px;
+        }
+
+        /* Per-character Hiragana tiles inside Drill 3 boxes (same feel as Practice) */
+        .drill3-blanks {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            min-height: 44px;
+            margin: 8px 0 10px;
+        }
+
+        .drill3-blanks .blank-char {
+            width: 34px;
+            height: 40px;
+            font-size: 1.12rem;
+            border-radius: 10px;
+            border-width: 2.5px;
+            background: rgba(255, 255, 255, clamp(0.45, calc(var(--surface-alpha) + 0.12), 0.95));
+            transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+        }
+
+        .drill3-blanks .blank-char.small-kana {
+            width: 26px;
+            height: 32px;
+            font-size: 0.9rem;
+        }
+
+        .drill3-blanks .blank-char.correct {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.22);
+            color: #065f46;
+        }
+
+        .drill3-input.typing-ok {
+            border-color: #10b981 !important;
+            background: rgba(236, 253, 245, clamp(0.6, calc(var(--surface-alpha) + 0.14), 0.96)) !important;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22), 0 0 12px rgba(16, 185, 129, 0.22) !important;
+        }
+
+        .drill3-input.typing-err {
+            border-color: #f43f5e !important;
+            background: rgba(255, 241, 242, clamp(0.62, calc(var(--surface-alpha) + 0.14), 0.97)) !important;
+            box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.28), 0 0 12px rgba(244, 63, 94, 0.24) !important;
+        }
+
+        /* Slim Phrase Strip below the 2 boxes */
+        .drill3-phrase-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 9px 14px;
+            margin: 4px 0 14px;
+            border-radius: 14px;
+            border: 2px dashed var(--border);
+            background: rgba(255, 255, 255, clamp(0.28, calc(var(--surface-alpha) * 0.72), 0.86));
+        }
+
+        .drill3-phrase-strip-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            min-width: 0;
+        }
+
+        .drill3-phrase-strip-label {
+            font-family: 'Pixelify Sans', 'DotGothic16', monospace;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--accent-dark);
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .drill3-phrase-strip .drill3-phrase-text {
+            font-size: 0.98rem;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        /* Draggable Study Dock & Transparency Slider */
+        .study-dock {
+            transition: width 0.2s ease, padding 0.2s ease, box-shadow 0.18s ease, background 0.2s ease;
+        }
+
+        .study-dock.dragging {
+            transition: none !important;
+            opacity: 0.95;
+            box-shadow: 9px 9px 0 var(--border-ink) !important;
+        }
+
+        .study-dock-head {
+            cursor: grab !important;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+
+        .study-dock.dragging .study-dock-head {
+            cursor: grabbing !important;
+        }
+
+        .dock-head-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dock-grip {
+            width: 12px;
+            height: 14px;
+            flex-shrink: 0;
+            opacity: 0.6;
+        }
+
+        .dock-alpha-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border-top: 2px dashed var(--border);
+            padding-top: 8px;
+        }
+
+        .dock-alpha-val {
+            font-family: 'Pixelify Sans', monospace;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--accent-dark);
+            min-width: 30px;
+            text-align: right;
+        }
+
+        /* Smooth Hide/Show Arena */
+        #pixel-buddy-bar,
+        #content-practice,
+        #content-drill3 {
+            transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        body.arena-hidden #pixel-buddy-bar,
+        body.arena-hidden #content-practice,
+        body.arena-hidden #content-drill3 {
+            opacity: 0 !important;
+            transform: translateY(16px) scale(0.985) !important;
+            pointer-events: none !important;
+        }
+
+        .arena-restore-pill {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1250;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            font-family: 'Pixelify Sans', 'DotGothic16', monospace;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--ink);
+            background: rgba(255, 255, 255, clamp(0.66, calc(var(--surface-alpha) + 0.14), 0.95));
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 3px solid var(--border-ink);
+            border-radius: 999px;
+            box-shadow: 0 4px 0 var(--border-ink), 0 12px 26px rgba(0, 0, 0, 0.18);
+            cursor: pointer;
+            transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease;
+        }
+
+        .arena-restore-pill:hover {
+            background: rgba(255, 255, 255, 0.96);
+            transform: translateX(-50%) translateY(-2px);
+        }
+
+        body.arena-hidden .arena-restore-pill {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            pointer-events: auto;
+        }
+
+        .arena-hide-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            font-family: 'Pixelify Sans', 'Nunito', monospace;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--ink);
+            background: rgba(255, 255, 255, 0.78);
+            border: 2px solid var(--border-ink);
+            border-radius: 10px;
+            box-shadow: 0 2px 0 var(--border-ink);
+            cursor: pointer;
+            transition: transform 0.12s ease, background 0.12s ease;
+        }
+
+        .arena-hide-btn:hover {
+            background: var(--card2);
+            transform: translateY(-1px);
+        }
+
+        .setup-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .setup-top-row .arena-hide-btn {
+            position: absolute;
+            right: 0;
+            top: 0;
+        }
+
+        /* Smooth Responsive Layout */
+        @media (max-width: 1080px) {
+            .drill3-arena {
+                padding: 20px;
+            }
+            .drill3-box {
+                padding: 18px 15px;
+                min-height: 220px;
+            }
+        }
+
+        @media (max-width: 820px) {
+            .pixel-buddy-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .pixel-buddy-right {
+                justify-content: flex-start;
+                flex-wrap: wrap;
+            }
+            .nav-tabs {
+                gap: 6px !important;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .nav-tab {
+                padding: 7px 12px !important;
+                font-size: 0.82rem !important;
+            }
+            .header-inner {
+                padding: 12px 0 13px !important;
+                gap: 12px !important;
+            }
+            .setup-top-row .arena-hide-btn {
+                position: static;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .drill3-boxes-grid {
+                grid-template-columns: 1fr !important;
+                gap: 14px !important;
+            }
+            .drill3-box {
+                min-height: auto;
+                padding: 16px 14px;
+            }
+            .drill3-meaning-ribbon {
+                padding: 8px 6px 4px;
+                margin: 4px 0 12px;
+            }
+            .drill3-phrase-strip {
+                padding: 8px 12px;
+                gap: 8px;
+            }
+            .drill3-top-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .drill3-top-right {
+                justify-content: flex-start;
+            }
+            .practice-layout {
+                gap: 14px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .container {
+                padding-left: 10px !important;
+                padding-right: 10px !important;
+            }
+            .word-card,
+            .drill3-arena,
+            .session-setup {
+                padding: 14px 12px !important;
+                border-radius: 18px !important;
+            }
+            .drill3-blanks .blank-char {
+                width: 28px;
+                height: 34px;
+                font-size: 0.98rem;
+                border-radius: 8px;
+            }
+            .drill3-blanks .blank-char.small-kana {
+                width: 22px;
+                height: 28px;
+                font-size: 0.82rem;
+            }
+            .drill3-arena-actions {
+                gap: 6px;
+            }
+            .drill3-arena-actions .drill3-btn {
+                flex: 1 1 calc(50% - 6px);
+                justify-content: center;
+                font-size: 0.78rem;
+                padding: 7px 8px;
+            }
+            .study-dock {
+                width: min(244px, calc(100vw - 20px));
+            }
+            .arena-restore-pill {
+                bottom: 14px;
+                font-size: 0.82rem;
+                padding: 8px 15px;
+                max-width: calc(100vw - 24px);
+                white-space: nowrap;
+            }
+        }
     </style>
 </head>
 
@@ -7245,6 +7746,8 @@
                 <div class="theme-picker-wrap" id="theme-swatch-bar" title="Chọn giao diện màu sắc"></div>
                 <button type="button" class="pixel-switch-btn" id="btn-ui-style" onclick="cycleUiStyle()" title="Đổi kiểu nét viền Comic / 8-Bit / Mềm">Nét: Comic</button>
                 <button type="button" class="pixel-switch-btn" id="btn-world-scene" onclick="cycleWorldScene()" title="Đổi khung cảnh nền Nhật Bản động">Cảnh: Bình minh</button>
+                <button type="button" class="pixel-switch-btn" id="btn-glass-alpha" onclick="cycleSurfaceAlpha()" title="Chỉnh độ trong suốt thẻ &amp; modal để ngắm background">Kính: 74%</button>
+                <button type="button" class="pixel-switch-btn" id="btn-hide-arena" onclick="toggleArenaVisibility()" title="Ẩn tạm khung luyện gõ để ngắm toàn cảnh background">Ẩn khung</button>
                 <button type="button" class="pixel-switch-btn" onclick="cyclePixelBuddyPet()">Đổi Pet</button>
             </div>
         </div>
@@ -7252,7 +7755,10 @@
         <!-- PRACTICE TAB -->
         <div class="tab-content active" id="content-practice">
             <div id="session-setup-view" class="session-setup">
-                <h2>Bắt đầu luyện tập</h2>
+                <div class="setup-top-row">
+                    <h2>Bắt đầu luyện tập</h2>
+                    <button type="button" class="arena-hide-btn" onclick="toggleArenaVisibility()" title="Ẩn giao diện luyện gõ để ngắm nền">Ẩn khung</button>
+                </div>
                 <p>Gõ đúng cách đọc (romaji → hiragana) của từ hiển thị. Nhấn <strong>Enter</strong> để kiểm tra, nhấn
                     <strong>Enter</strong> lần nữa để từ tiếp theo.
                 </p>
@@ -7310,6 +7816,7 @@
                                     </div>
                                     <button type="button" class="sfx-toggle-btn on" id="practice-sfx-btn" onclick="toggleTypingSfx()" title="Bật / tắt âm phím 8-bit">Âm phím: Bật</button>
                                     <button type="button" class="sfx-toggle-btn" onclick="openKanaCheatModal()" title="Xem bảng tra Hiragana / Romaji">Bảng Kana</button>
+                                    <button type="button" class="arena-hide-btn" onclick="toggleArenaVisibility()" title="Ẩn giao diện luyện gõ để ngắm nền">Ẩn khung</button>
                                 </div>
                             </div>
                             <div class="word-parts-info" id="word-parts-info"></div>
@@ -7768,6 +8275,7 @@
                             </div>
                             <button type="button" class="drill3-btn" id="btn-drill3-due-review" onclick="startDrill3DueReview()">Ôn từ cần nhớ</button>
                             <button type="button" class="drill3-btn drill3-btn-primary" onclick="startDrill3Practice()">Bắt đầu luyện tập</button>
+                            <button type="button" class="arena-hide-btn" onclick="toggleArenaVisibility()" title="Ẩn giao diện Gõ 3 Ô để ngắm nền">Ẩn khung</button>
                         </div>
                     </div>
 
@@ -7918,6 +8426,7 @@
                             <button type="button" class="sfx-toggle-btn on" id="drill3-mascot-toggle-btn" onclick="toggleDrill3Mascot()" title="Ẩn / hiện nhân vật 3D đồng hành">Nhân vật 3D</button>
                             <button type="button" class="sfx-toggle-btn" onclick="openKanaCheatModal()" title="Xem bảng tra Hiragana / Romaji">Bảng Kana</button>
                             <button type="button" class="drill3-btn" style="padding:5px 11px;" onclick="playDrill3Audio()" title="Nghe phát âm (F2)">Nghe (F2)</button>
+                            <button type="button" class="arena-hide-btn" onclick="toggleArenaVisibility()" title="Ẩn giao diện Gõ 3 Ô để ngắm nền">Ẩn khung</button>
                         </div>
                     </div>
 
@@ -7934,14 +8443,23 @@
                                         <span class="drill3-retry-badge" id="drill3-retry-badge" style="display:none;">ÔN LẠI</span>
                                         <span class="drill3-count-badge" id="drill3-mode-tag" style="font-size:0.74rem;">Gõ lặp 2 lần</span>
                                     </div>
-                                    <span style="font-size:0.8rem; color:var(--text3);">Gõ Romaji tự động đổi sang Hiragana &middot; Chỉ dùng bàn phím</span>
+                                    <span style="font-size:0.8rem; color:var(--text3);">Gõ Romaji tự ra Hiragana &amp; kiểm tra từng chữ &middot; Chỉ dùng bàn phím</span>
+                                </div>
+
+                                <!-- FLOATING MEANING TEXT (NO SEPARATE BOX) -->
+                                <div class="drill3-meaning-ribbon" id="drill3-meaning-ribbon">
+                                    <span class="drill3-meaning-eyebrow">
+                                        <span>Nghĩa</span>
+                                        <span id="drill3-status-3">Chỉ hiển thị</span>
+                                    </span>
+                                    <div class="drill3-meaning-main" id="drill3-meaning-text">Giải phóng</div>
                                 </div>
 
                                 <div class="drill3-boxes-grid">
                                     <!-- BOX 1: KANJI · LẦN 1 -->
                                     <div class="drill3-box active" id="drill3-box-1">
                                         <div class="drill3-box-head">
-                                            <span class="drill3-box-label">1. KANJI · LẦN 1</span>
+                                            <span class="drill3-box-label">1. KANJI &middot; LẦN 1</span>
                                             <span class="drill3-box-status" id="drill3-status-1">Đang gõ</span>
                                         </div>
                                         <div class="drill3-box-body">
@@ -7950,6 +8468,7 @@
                                             <span class="drill3-hanviet-badge" id="drill3-hv-text">GIẢI PHÓNG</span>
                                         </div>
                                         <div>
+                                            <div class="drill3-blanks hira-blanks" id="drill3-blanks-1"></div>
                                             <input type="text" class="drill3-input" id="drill3-input-1"
                                                 placeholder="Gõ romaji → tự ra hiragana..."
                                                 autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
@@ -7960,7 +8479,7 @@
                                     <!-- BOX 2: HIRAGANA · LẦN 2 -->
                                     <div class="drill3-box" id="drill3-box-2">
                                         <div class="drill3-box-head">
-                                            <span class="drill3-box-label">2. HIRAGANA · LẦN 2</span>
+                                            <span class="drill3-box-label">2. HIRAGANA &middot; LẦN 2</span>
                                             <span class="drill3-box-status" id="drill3-status-2">Chờ lượt</span>
                                         </div>
                                         <div class="drill3-box-body">
@@ -7968,30 +8487,22 @@
                                             <span style="font-size:0.78rem; color:var(--text3);" id="drill3-hira-subhint">Lặp lại cách đọc lần 2 để nhớ sâu</span>
                                         </div>
                                         <div>
+                                            <div class="drill3-blanks hira-blanks" id="drill3-blanks-2"></div>
                                             <input type="text" class="drill3-input" id="drill3-input-2"
                                                 placeholder="Gõ lại lần 2 (romaji → hiragana)..."
                                                 autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
                                             <div class="drill3-fb" id="drill3-fb-2"></div>
                                         </div>
                                     </div>
+                                </div>
 
-                                    <!-- BOX 3: NGHĨA (CHỈ HIỂN THỊ) -->
-                                    <div class="drill3-box" id="drill3-box-3">
-                                        <div class="drill3-box-head">
-                                            <span class="drill3-box-label">3. NGHĨA</span>
-                                            <span class="drill3-box-status" id="drill3-status-3">Chỉ hiển thị</span>
-                                        </div>
-                                        <div class="drill3-box-body">
-                                            <div class="drill3-meaning-main" id="drill3-meaning-text">Giải phóng</div>
-                                        </div>
-                                        <div class="drill3-phrase-box" id="drill3-phrase-wrap">
-                                            <div class="drill3-phrase-head">
-                                                <span>Cụm nhớ nhanh</span>
-                                                <button type="button" class="drill3-icon-btn" style="opacity:1; padding:2px 8px; font-size:0.74rem; font-weight:800;" onclick="playDrill3PhraseAudio()" title="Nghe cụm nhớ nhanh (F3)">Nghe (F3)</button>
-                                            </div>
-                                            <div class="drill3-phrase-text" id="drill3-phrase-text">残業から解放される</div>
-                                        </div>
+                                <!-- SLIM PHRASE STRIP BELOW THE 2 BOXES -->
+                                <div class="drill3-phrase-strip" id="drill3-phrase-wrap">
+                                    <div class="drill3-phrase-strip-left">
+                                        <span class="drill3-phrase-strip-label">Cụm nhớ nhanh</span>
+                                        <span class="drill3-phrase-text" id="drill3-phrase-text">残業から解放される</span>
                                     </div>
+                                    <button type="button" class="drill3-icon-btn" style="opacity:1; padding:3px 10px; font-size:0.74rem; font-weight:800;" onclick="playDrill3PhraseAudio()" title="Nghe cụm nhớ nhanh (F3)">Nghe (F3)</button>
                                 </div>
 
                                 <div class="drill3-arena-actions">
@@ -8293,10 +8804,20 @@
         </div>
     </div>
 
-    <!-- FLOATING STUDY DOCK (POMODORO + AMBIENT LO-FI / RAIN / 8-BIT) -->
+    <!-- FLOATING STUDY DOCK (POMODORO + AMBIENT LO-FI / RAIN / 8-BIT + GLASS ALPHA) -->
     <div class="study-dock collapsed" id="study-dock">
-        <div class="study-dock-head" onclick="toggleStudyDock()">
-            <span id="study-dock-title">Tiện ích học</span>
+        <div class="study-dock-head" id="study-dock-head" title="Kéo để di chuyển · Nhấn để mở/thu gọn">
+            <span class="dock-head-left">
+                <svg class="dock-grip" viewBox="0 0 10 14" shape-rendering="crispEdges" aria-hidden="true">
+                    <rect x="1" y="1" width="2.5" height="2.5" fill="currentColor"/>
+                    <rect x="6" y="1" width="2.5" height="2.5" fill="currentColor"/>
+                    <rect x="1" y="5.7" width="2.5" height="2.5" fill="currentColor"/>
+                    <rect x="6" y="5.7" width="2.5" height="2.5" fill="currentColor"/>
+                    <rect x="1" y="10.4" width="2.5" height="2.5" fill="currentColor"/>
+                    <rect x="6" y="10.4" width="2.5" height="2.5" fill="currentColor"/>
+                </svg>
+                <span id="study-dock-title">Tiện ích học</span>
+            </span>
             <span id="study-dock-mini-time" style="color:var(--accent-dark);">25:00</span>
         </div>
         <div class="study-dock-body">
@@ -8321,8 +8842,18 @@
                 <span style="font-size:0.7rem; font-weight:800; color:var(--text3);">Âm lượng</span>
                 <input type="range" min="0" max="100" value="35" style="flex:1; accent-color:var(--accent);" oninput="AmbientAudioEngine.setVolume(this.value / 100)">
             </div>
+            <div class="dock-alpha-row" title="Chỉnh độ trong suốt các khung &amp; modal để nhìn rõ background">
+                <span style="font-size:0.7rem; font-weight:800; color:var(--text3); white-space:nowrap;">Độ đục kính</span>
+                <input type="range" id="dock-alpha-slider" min="20" max="96" value="74" style="flex:1; accent-color:var(--accent);" oninput="setSurfaceAlpha(this.value / 100)">
+                <span class="dock-alpha-val" id="dock-alpha-val">74%</span>
+            </div>
         </div>
     </div>
+
+    <!-- RESTORE PILL WHEN ARENA IS HIDDEN -->
+    <button type="button" class="arena-restore-pill" id="arena-restore-pill" onclick="toggleArenaVisibility(false)">
+        Hiện giao diện luyện gõ
+    </button>
 
     <script>
         // ========== ROMAJI → HIRAGANA ==========
@@ -8659,6 +9190,9 @@
 
         // ========== TABS ==========
         function switchTab(tab) {
+            if (document.body.classList.contains('arena-hidden')) {
+                toggleArenaVisibility(false);
+            }
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
             const targetContent = document.getElementById('content-' + tab);
@@ -16220,22 +16754,95 @@ CONVERSATION RULES:
                 if (hvEl) hvEl.classList.add('drill3-box-hidden-mask');
                 if (meanEl) meanEl.classList.add('drill3-box-hidden-mask');
                 if (phraseWrap) phraseWrap.classList.add('drill3-box-hidden-mask');
-                if (st3) st3.textContent = 'Ẩn đến khi xong ô 1';
+                if (st3) {
+                    st3.textContent = 'Ẩn đến khi xong ô 1';
+                    st3.classList.add('is-masked');
+                }
             } else if (mode === 'recall' && !revealed) {
                 if (kanjiEl) kanjiEl.style.display = '';
                 if (audioBtn) audioBtn.style.display = 'none';
                 if (hvEl) hvEl.classList.add('drill3-box-hidden-mask');
                 if (meanEl) meanEl.classList.add('drill3-box-hidden-mask');
                 if (phraseWrap) phraseWrap.classList.add('drill3-box-hidden-mask');
-                if (st3) st3.textContent = 'Ẩn đến khi xong ô 1';
+                if (st3) {
+                    st3.textContent = 'Ẩn đến khi xong ô 1';
+                    st3.classList.add('is-masked');
+                }
             } else {
                 if (kanjiEl) kanjiEl.style.display = '';
                 if (audioBtn) audioBtn.style.display = 'none';
                 if (hvEl) hvEl.classList.remove('drill3-box-hidden-mask');
                 if (meanEl) meanEl.classList.remove('drill3-box-hidden-mask');
                 if (phraseWrap) phraseWrap.classList.remove('drill3-box-hidden-mask');
-                if (st3) st3.textContent = 'Chỉ hiển thị';
+                if (st3) {
+                    st3.textContent = '';
+                    st3.classList.remove('is-masked');
+                }
             }
+        }
+
+        function buildDrill3BlanksHtml(hiraTarget) {
+            const hiraObj = hiraTarget || '';
+            let html = '';
+            for (let i = 0; i < hiraObj.length; i++) {
+                const ch = escapeHtml(hiraObj[i]);
+                if (i + 1 < hiraObj.length && /[ぁぃぅぇぉゃゅょゎ]/.test(hiraObj[i + 1])) {
+                    const ch2 = escapeHtml(hiraObj[i + 1]);
+                    html += `<div class="blank-group"><span class="blank-char" data-hint="${ch}"></span><span class="blank-char small-kana" data-hint="${ch2}"></span></div>`;
+                    i++;
+                } else {
+                    html += `<div class="blank-group"><span class="blank-char" data-hint="${ch}"></span></div>`;
+                }
+            }
+            return html;
+        }
+
+        function renderDrill3BlankSlots(w) {
+            const target = normalizeDrill3Reading((w && w.hiragana) || '');
+            const markup = buildDrill3BlanksHtml(target);
+            [1, 2].forEach(num => {
+                const el = document.getElementById(`drill3-blanks-${num}`);
+                if (el) el.innerHTML = markup;
+            });
+        }
+
+        function updateDrill3BlanksFromInput(boxNum, value, w) {
+            const target = normalizeDrill3Reading((w && w.hiragana) || '');
+            const { convertedHira: hira, pendingRomaji, isValid } = parseRomajiProgress(value || '', target);
+            const container = document.getElementById(`drill3-blanks-${boxNum}`);
+            const inp = document.getElementById(`drill3-input-${boxNum}`);
+
+            let hasMismatch = false;
+            if (container) {
+                const tiles = container.querySelectorAll('.blank-char');
+                for (let i = 0; i < tiles.length; i++) {
+                    const b = tiles[i];
+                    if (i < hira.length) {
+                        const isCharOk = hira[i] === target[i];
+                        if (!isCharOk) hasMismatch = true;
+                        if (b.textContent !== hira[i]) b.textContent = hira[i];
+                        b.className = isCharOk
+                            ? (b.classList.contains('small-kana') ? 'blank-char small-kana filled typing-correct' : 'blank-char filled typing-correct')
+                            : (b.classList.contains('small-kana') ? 'blank-char small-kana filled typing-wrong' : 'blank-char filled typing-wrong');
+                    } else if (i === hira.length && pendingRomaji) {
+                        b.innerHTML = `<span class="pending-char">${escapeHtml(pendingRomaji)}</span>`;
+                        b.className = b.classList.contains('small-kana') ? 'blank-char small-kana active-typing' : 'blank-char active-typing';
+                    } else {
+                        if (b.textContent !== '') b.textContent = '';
+                        b.className = b.classList.contains('small-kana') ? 'blank-char small-kana' : 'blank-char';
+                    }
+                }
+                if (hira.length > target.length) hasMismatch = true;
+            }
+
+            const allValid = isValid && !hasMismatch;
+            if (inp) {
+                inp.classList.remove('typing-ok', 'typing-err');
+                if ((value || '').trim().length > 0) {
+                    inp.classList.add(allValid ? 'typing-ok' : 'typing-err');
+                }
+            }
+            return { hira, pendingRomaji, isValid: allValid };
         }
 
         function updateDrill3ReadingVisibility() {
@@ -16339,9 +16946,12 @@ CONVERSATION RULES:
 
             inp1.value = '';
             inp1.readOnly = false;
+            inp1.classList.remove('typing-ok', 'typing-err');
             inp2.value = '';
             inp2.readOnly = false;
+            inp2.classList.remove('typing-ok', 'typing-err');
 
+            renderDrill3BlankSlots(w);
             applyDrill3RevealState();
             updateDrill3ReadingVisibility();
             updateDrill3StatsUI();
@@ -16463,6 +17073,14 @@ CONVERSATION RULES:
                 box.classList.remove('active', 'error');
                 box.classList.add('done');
                 inp.readOnly = true;
+                inp.classList.remove('typing-ok', 'typing-err');
+                const doneTiles = document.querySelectorAll(`#drill3-blanks-${boxNum} .blank-char`);
+                doneTiles.forEach((b, i) => {
+                    if (i < targetClean.length) b.textContent = targetClean[i];
+                    b.className = b.classList.contains('small-kana')
+                        ? 'blank-char small-kana filled correct'
+                        : 'blank-char filled correct';
+                });
                 st.textContent = 'Hoàn thành';
                 fb.textContent = 'Chính xác!';
                 fb.className = 'drill3-fb ok';
@@ -16528,6 +17146,7 @@ CONVERSATION RULES:
                 if (typeof TypingSFX !== 'undefined') TypingSFX.playWrong();
                 if (typeof onMascotWordWrong === 'function') onMascotWordWrong();
                 else if (typeof onPixelBuddyWrong === 'function') onPixelBuddyWrong();
+                updateDrill3BlanksFromInput(boxNum, finalHira, w);
                 box.classList.remove('error');
                 void box.offsetWidth;
                 box.classList.add('error');
@@ -16646,9 +17265,10 @@ CONVERSATION RULES:
                     if (isDone) return;
 
                     box?.classList.remove('error');
+                    const prog = updateDrill3BlanksFromInput(boxNum, val, w);
                     if (boxNum === 2) updateDrill3ReadingVisibility();
                     if (val.length > 0 && typeof TypingSFX !== 'undefined') TypingSFX.playKey();
-                    if (val.length > 0 && typeof onMascotTypingHit === 'function') onMascotTypingHit(true);
+                    if (val.length > 0 && typeof onMascotTypingHit === 'function') onMascotTypingHit(prog.isValid);
 
                     const normalizedUser = normalizeDrill3Reading(liveRomajiToHiragana(val, true));
                     const normalizedTarget = normalizeDrill3Reading(w.hiragana);
@@ -17569,11 +18189,156 @@ CONVERSATION RULES:
         };
 
         function toggleStudyDock() {
-            document.getElementById('study-dock')?.classList.toggle('collapsed');
+            const dock = document.getElementById('study-dock');
+            if (!dock) return;
+            dock.classList.toggle('collapsed');
+            if (typeof clampStudyDockToViewport === 'function') {
+                requestAnimationFrame(() => clampStudyDockToViewport());
+            }
+        }
+
+        function setSurfaceAlpha(alpha) {
+            const num = Number(alpha);
+            const clamped = Math.max(0.20, Math.min(0.96, Number.isFinite(num) ? num : 0.74));
+            const pct = Math.round(clamped * 100);
+            const blurPx = clamped >= 0.9 ? 2 : clamped >= 0.68 ? 6 : clamped >= 0.45 ? 8 : 10;
+            const modalBackdropAlpha = Math.max(0.06, Math.min(0.45, clamped * 0.28)).toFixed(2);
+            const root = document.documentElement;
+            root.style.setProperty('--surface-alpha', clamped.toFixed(2));
+            root.style.setProperty('--surface-blur', `${blurPx}px`);
+            root.style.setProperty('--modal-backdrop-alpha', modalBackdropAlpha);
+            try { localStorage.setItem('kanapop_surface_alpha', clamped.toFixed(2)); } catch (e) {}
+
+            const btn = document.getElementById('btn-glass-alpha');
+            if (btn) btn.textContent = `Kính: ${pct}%`;
+            const slider = document.getElementById('dock-alpha-slider');
+            if (slider) slider.value = String(pct);
+            const valEl = document.getElementById('dock-alpha-val');
+            if (valEl) valEl.textContent = `${pct}%`;
+        }
+
+        function cycleSurfaceAlpha() {
+            const presets = [0.90, 0.74, 0.56, 0.38, 0.24];
+            const cur = parseFloat(localStorage.getItem('kanapop_surface_alpha') || '0.74');
+            let nextIdx = presets.findIndex(p => p < cur - 0.04);
+            if (nextIdx === -1) nextIdx = 0;
+            setSurfaceAlpha(presets[nextIdx]);
+        }
+
+        function toggleArenaVisibility(forceState) {
+            const body = document.body;
+            if (!body) return;
+            const shouldHide = typeof forceState === 'boolean' ? forceState : !body.classList.contains('arena-hidden');
+            body.classList.toggle('arena-hidden', shouldHide);
+            const btn = document.getElementById('btn-hide-arena');
+            if (btn) btn.textContent = shouldHide ? 'Hiện khung' : 'Ẩn khung';
+        }
+
+        function clampStudyDockToViewport(savePos = false) {
+            const dock = document.getElementById('study-dock');
+            if (!dock || !dock.style.left) return;
+            const rect = dock.getBoundingClientRect();
+            const margin = 8;
+            const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
+            const maxTop = Math.max(margin, window.innerHeight - rect.height - margin);
+            const left = Math.max(margin, Math.min(maxLeft, parseFloat(dock.style.left) || rect.left));
+            const top = Math.max(margin, Math.min(maxTop, parseFloat(dock.style.top) || rect.top));
+            dock.style.left = `${left}px`;
+            dock.style.top = `${top}px`;
+            dock.style.right = 'auto';
+            dock.style.bottom = 'auto';
+            if (savePos) {
+                try { localStorage.setItem('kanapop_study_dock_pos', JSON.stringify({ left, top })); } catch (e) {}
+            }
+        }
+
+        function initDraggableStudyDock() {
+            const dock = document.getElementById('study-dock');
+            const head = document.getElementById('study-dock-head');
+            if (!dock || !head || dock.dataset.dragInit === '1') return;
+            dock.dataset.dragInit = '1';
+
+            try {
+                const rawPos = localStorage.getItem('kanapop_study_dock_pos');
+                if (rawPos) {
+                    const pos = JSON.parse(rawPos);
+                    if (pos && Number.isFinite(pos.left) && Number.isFinite(pos.top)) {
+                        dock.style.left = `${pos.left}px`;
+                        dock.style.top = `${pos.top}px`;
+                        dock.style.right = 'auto';
+                        dock.style.bottom = 'auto';
+                        clampStudyDockToViewport(false);
+                    }
+                }
+            } catch (e) {}
+
+            let dragging = false;
+            let moved = false;
+            let startX = 0;
+            let startY = 0;
+            let origLeft = 0;
+            let origTop = 0;
+
+            const getPoint = (e) => (e.touches && e.touches[0]) ? e.touches[0] : (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0] : e;
+
+            const onStart = (e) => {
+                if (e.type === 'mousedown' && e.button !== 0) return;
+                const pt = getPoint(e);
+                const rect = dock.getBoundingClientRect();
+                dragging = true;
+                moved = false;
+                startX = pt.clientX;
+                startY = pt.clientY;
+                origLeft = rect.left;
+                origTop = rect.top;
+                dock.style.left = `${origLeft}px`;
+                dock.style.top = `${origTop}px`;
+                dock.style.right = 'auto';
+                dock.style.bottom = 'auto';
+                dock.classList.add('dragging');
+            };
+
+            const onMove = (e) => {
+                if (!dragging) return;
+                const pt = getPoint(e);
+                const dx = pt.clientX - startX;
+                const dy = pt.clientY - startY;
+                if (!moved && Math.hypot(dx, dy) > 5) moved = true;
+                if (moved) {
+                    if (e.cancelable) e.preventDefault();
+                    const rect = dock.getBoundingClientRect();
+                    const margin = 8;
+                    const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
+                    const maxTop = Math.max(margin, window.innerHeight - rect.height - margin);
+                    dock.style.left = `${Math.max(margin, Math.min(maxLeft, origLeft + dx))}px`;
+                    dock.style.top = `${Math.max(margin, Math.min(maxTop, origTop + dy))}px`;
+                }
+            };
+
+            const onEnd = () => {
+                if (!dragging) return;
+                dragging = false;
+                dock.classList.remove('dragging');
+                if (moved) {
+                    clampStudyDockToViewport(true);
+                } else {
+                    toggleStudyDock();
+                }
+            };
+
+            head.addEventListener('mousedown', onStart);
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onEnd);
+            head.addEventListener('touchstart', onStart, { passive: true });
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onEnd);
+            window.addEventListener('touchcancel', onEnd);
+            window.addEventListener('resize', () => clampStudyDockToViewport(false));
         }
 
         function initStudyDock() {
             PomodoroTimer.render();
+            initDraggableStudyDock();
         }
 
         function openKanaCheatModal() {
@@ -18733,6 +19498,7 @@ CONVERSATION RULES:
         loadTtsSettings();
         applyAppTheme(localStorage.getItem('kanapop_theme') || 'sakura');
         applyUiStyle(localStorage.getItem('kanapop_ui_style') || 'comic');
+        setSurfaceAlpha(parseFloat(localStorage.getItem('kanapop_surface_alpha') || '0.74'));
         KanaWorldEngine.init();
         applyWorldScene(localStorage.getItem('kanapop_world_scene') || 'sakura');
         initPixelBuddy();
