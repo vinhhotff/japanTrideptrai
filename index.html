@@ -8000,6 +8000,300 @@
                 white-space: nowrap;
             }
         }
+
+        /* ========== DECLUTTERED SINGLE-ROW HEADER, POPOVERS, 2-STAGE SWITCHER & PURE STANDBY ========== */
+        .header-inner {
+            padding: 10px 0 !important;
+            gap: 12px !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+        }
+        .header-brand-cluster {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .logo p { display: none !important; }
+        .logo h1 { font-size: 1.25rem !important; margin: 0 !important; }
+        .logo-icon { width: 36px !important; height: 36px !important; border-radius: 10px !important; }
+
+        /* Compact pet badge merged straight into header (no stacked second bar!) */
+        #pixel-buddy-bar.header-pet-pill {
+            margin: 0 !important;
+            padding: 3px 9px 3px 4px !important;
+            width: auto !important;
+            max-width: none !important;
+            background: rgba(255, 255, 255, 0.72) !important;
+            border: 2px solid var(--border-ink) !important;
+            border-radius: 999px !important;
+            box-shadow: 0 2px 0 rgba(39, 35, 67, 0.16) !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 7px !important;
+            flex-wrap: nowrap !important;
+            cursor: pointer;
+        }
+        #pixel-buddy-bar.header-pet-pill::after { display: none !important; }
+        #pixel-buddy-bar.header-pet-pill .pixel-pet-frame {
+            width: 30px !important;
+            height: 30px !important;
+            border-radius: 50% !important;
+            box-shadow: none !important;
+        }
+        #pixel-buddy-bar.header-pet-pill #pixel-buddy-canvas {
+            width: 22px !important;
+            height: 22px !important;
+        }
+        .header-pet-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .header-pet-meta .pixel-lv-badge {
+            font-size: 0.68rem !important;
+            padding: 0 5px !important;
+            line-height: 1.3 !important;
+            white-space: nowrap;
+        }
+        .header-pet-meta .pixel-xp-track {
+            width: 44px !important;
+            height: 5px !important;
+        }
+        .nav-tabs {
+            gap: 6px !important;
+            flex-wrap: nowrap !important;
+            justify-content: center;
+        }
+        .nav-tab {
+            padding: 7px 14px !important;
+            font-size: 0.84rem !important;
+            white-space: nowrap;
+        }
+        .header-actions-cluster {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-shrink: 0;
+        }
+        .header-action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 2px solid var(--border-ink);
+            background: rgba(255, 255, 255, 0.86);
+            color: var(--ink);
+            font-family: 'Pixelify Sans', 'Nunito', monospace;
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 2px 0 rgba(39, 35, 67, 0.16);
+            white-space: nowrap;
+            transition: transform 0.12s ease, background 0.15s ease;
+        }
+        .header-action-btn:hover {
+            background: #ffffff;
+            transform: translateY(-1px);
+        }
+        .header-action-btn.primary-pill {
+            background: var(--accent);
+            color: #ffffff;
+        }
+        .header-action-btn.primary-pill:hover {
+            filter: brightness(1.06);
+        }
+        .popover-anchor {
+            position: relative;
+            display: inline-flex;
+        }
+        .kp-popover {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            width: 288px;
+            max-width: calc(100vw - 24px);
+            padding: 13px;
+            border-radius: 16px;
+            border: 2.5px solid var(--border-ink);
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(16px) saturate(1.18);
+            -webkit-backdrop-filter: blur(16px) saturate(1.18);
+            box-shadow: 0 12px 32px rgba(20, 22, 48, 0.24), 0 4px 0 var(--border-ink);
+            z-index: 1500;
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            color: var(--ink);
+            text-align: left;
+        }
+        .kp-popover.open {
+            display: flex;
+            animation: drill3RevealPop 0.16s ease;
+        }
+        .kp-pop-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .kp-pop-label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text3);
+        }
+        .kp-pop-divider {
+            height: 1.5px;
+            background: var(--border);
+            width: 100%;
+            opacity: 0.7;
+        }
+        #appearance-popover .theme-picker-wrap {
+            flex-wrap: wrap !important;
+            gap: 6px !important;
+            width: 100%;
+            justify-content: flex-start;
+        }
+        #appearance-popover .pixel-switch-btn {
+            font-size: 0.75rem !important;
+            padding: 5px 10px !important;
+        }
+        .kp-pop-check {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--ink);
+            cursor: pointer;
+            padding: 3px 2px;
+        }
+        .kp-pop-check input {
+            accent-color: var(--accent);
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+
+        /* Slim unified bar inside Drill 3 practice + prominent 1. Ôn từ <-> 2. Luyện tập switch */
+        .drill3-slim-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, var(--surface-alpha));
+            backdrop-filter: blur(var(--surface-blur)) saturate(1.14);
+            -webkit-backdrop-filter: blur(var(--surface-blur)) saturate(1.14);
+            border: 2.5px solid var(--border-ink);
+            box-shadow: 0 3px 0 rgba(39, 35, 67, 0.14);
+        }
+        .drill3-stage-switch {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px;
+            border-radius: 999px;
+            border: 2px solid var(--border-ink);
+            background: rgba(255, 255, 255, 0.65);
+            gap: 3px;
+        }
+        .drill3-stage-tab {
+            border: none;
+            background: transparent;
+            color: var(--text2);
+            font-family: 'Pixelify Sans', 'Nunito', monospace;
+            font-size: 0.8rem;
+            font-weight: 800;
+            padding: 5px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+        }
+        .drill3-stage-tab:hover { color: var(--ink); }
+        .drill3-stage-tab.active {
+            background: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 2px 0 rgba(39, 35, 67, 0.2);
+        }
+        .drill3-manage-compact-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, var(--surface-alpha));
+            backdrop-filter: blur(var(--surface-blur)) saturate(1.14);
+            -webkit-backdrop-filter: blur(var(--surface-blur)) saturate(1.14);
+            border: 2.5px solid var(--border-ink);
+            box-shadow: 0 4px 0 rgba(39, 35, 67, 0.14);
+        }
+        .drill3-tools-drawer {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .drill3-tools-drawer.open {
+            display: flex;
+            animation: drill3RevealPop 0.18s ease;
+        }
+        #content-drill3 { padding-top: 12px !important; }
+        #content-practice { padding-top: 12px !important; }
+        .drill3-arena { padding: 16px 18px !important; }
+        .drill3-box { min-height: 204px !important; padding: 14px 16px !important; gap: 10px !important; }
+        .drill3-progress-track { margin-bottom: 10px !important; }
+        #practice-view .quick-voice-bar {
+            border: none !important;
+            background: transparent !important;
+            padding: 0 !important;
+            box-shadow: none !important;
+            gap: 6px !important;
+        }
+        #quick-voicevox-speaker { max-width: 150px; }
+
+        /* Pure macOS Sonoma Standby Lock Screen: hover-only controls */
+        .standby-date-line {
+            pointer-events: auto;
+            cursor: pointer;
+            transition: opacity 0.18s ease;
+        }
+        .standby-date-line:hover { opacity: 0.84; }
+        .standby-hero-time {
+            pointer-events: auto;
+            cursor: pointer;
+            font-size: clamp(5rem, 11.5vw, 7.8rem) !important;
+            transition: transform 0.18s ease;
+        }
+        .standby-hero-time:active { transform: scale(0.985); }
+        #standby-lock-overlay .standby-ctrl-row {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-4px);
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+        #standby-lock-overlay .standby-top-stack:hover .standby-ctrl-row,
+        #standby-lock-overlay .standby-top-stack:focus-within .standby-ctrl-row {
+            opacity: 0.92;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 980px) {
+            .header-inner { flex-wrap: wrap !important; justify-content: center !important; }
+            .drill3-slim-bar { justify-content: center; }
+        }
     </style>
 </head>
 
@@ -8007,24 +8301,34 @@
     <header>
         <div class="container">
             <div class="header-inner">
-                <div class="logo">
-                    <div class="logo-icon">
-                        <svg width="26" height="26" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-                            <rect x="6" y="1" width="4" height="3" fill="#ffe4ee"/>
-                            <rect x="5" y="2" width="6" height="2" fill="#ffc2d4"/>
-                            <rect x="1" y="5" width="4" height="4" fill="#ffe4ee"/>
-                            <rect x="11" y="5" width="4" height="4" fill="#ffe4ee"/>
-                            <rect x="3" y="10" width="4" height="4" fill="#ffe4ee"/>
-                            <rect x="9" y="10" width="4" height="4" fill="#ffe4ee"/>
-                            <rect x="5" y="4" width="6" height="7" fill="#fff5f9"/>
-                            <rect x="4" y="5" width="8" height="5" fill="#fff5f9"/>
-                            <rect x="6" y="6" width="4" height="3" fill="#fbbf24"/>
-                            <rect x="7" y="7" width="2" height="1" fill="#ffffff"/>
-                        </svg>
-                    </div>
-                    <div>
+                <div class="header-brand-cluster">
+                    <div class="logo">
+                        <div class="logo-icon">
+                            <svg width="22" height="22" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                                <rect x="6" y="1" width="4" height="3" fill="#ffe4ee"/>
+                                <rect x="5" y="2" width="6" height="2" fill="#ffc2d4"/>
+                                <rect x="1" y="5" width="4" height="4" fill="#ffe4ee"/>
+                                <rect x="11" y="5" width="4" height="4" fill="#ffe4ee"/>
+                                <rect x="3" y="10" width="4" height="4" fill="#ffe4ee"/>
+                                <rect x="9" y="10" width="4" height="4" fill="#ffe4ee"/>
+                                <rect x="5" y="4" width="6" height="7" fill="#fff5f9"/>
+                                <rect x="4" y="5" width="8" height="5" fill="#fff5f9"/>
+                                <rect x="6" y="6" width="4" height="3" fill="#fbbf24"/>
+                                <rect x="7" y="7" width="2" height="1" fill="#ffffff"/>
+                            </svg>
+                        </div>
                         <h1 class="pixel-font" style="letter-spacing: 0.4px;">KanaPop</h1>
-                        <p>Luyện gõ tiếng Nhật &middot; Kanji &middot; Hiragana &middot; VOICEVOX</p>
+                    </div>
+                    <div class="header-pet-pill" id="pixel-buddy-bar" onclick="onPixelBuddyClick()" title="Nhấn vào Pet Pixel để tương tác">
+                        <div class="pixel-pet-frame" id="pixel-pet-frame">
+                            <canvas id="pixel-buddy-canvas" width="24" height="24"></canvas>
+                        </div>
+                        <div class="header-pet-meta">
+                            <span class="pixel-lv-badge" id="pixel-lv-badge">LV.1</span>
+                            <div class="pixel-xp-track">
+                                <div class="pixel-xp-fill" id="pixel-xp-fill"></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="nav-tabs">
@@ -8034,48 +8338,51 @@
                     <button class="nav-tab" onclick="switchTab('sheet')" id="tab-sheet">Bảng từ</button>
                     <button class="nav-tab" onclick="switchTab('settings')" id="tab-settings">Cài đặt</button>
                 </div>
+                <div class="header-actions-cluster">
+                    <button type="button" class="header-action-btn primary-pill" id="btn-hide-arena" onclick="toggleArenaVisibility()" title="Mở màn hình chờ đồng hồ học tập &amp; đếm ngược">
+                        <span>Màn chờ</span>
+                        <span id="header-standby-time" style="display:none; opacity:0.9; font-variant-numeric:tabular-nums;">25:00</span>
+                    </button>
+                    <div class="popover-anchor">
+                        <button type="button" class="header-action-btn" id="btn-appearance-toggle" onclick="togglePopoverMenu('appearance-popover', event)">Giao diện ▾</button>
+                        <div class="kp-popover" id="appearance-popover">
+                            <div class="kp-pop-row">
+                                <div style="display:flex; flex-direction:column; gap:2px;">
+                                    <div style="display:flex; align-items:center; gap:6px;">
+                                        <span class="pixel-pet-name" id="pixel-pet-name" style="font-size:0.86rem;">Shiba Pixel</span>
+                                        <span class="pixel-rank-label" id="pixel-rank-label" style="font-size:0.72rem;">Tập sự</span>
+                                    </div>
+                                    <span class="pixel-xp-text" id="pixel-xp-text" style="font-size:0.72rem;">0 / 100 EXP</span>
+                                </div>
+                                <button type="button" class="pixel-switch-btn" onclick="cyclePixelBuddyPet()">Đổi Pet</button>
+                            </div>
+                            <span class="pixel-speech" id="pixel-pet-speech" style="font-size:0.74rem; padding:4px 8px;">Sẵn sàng luyện gõ để tăng EXP</span>
+                            <div class="kp-pop-divider"></div>
+                            <span class="kp-pop-label">Màu sắc giao diện</span>
+                            <div class="theme-picker-wrap" id="theme-swatch-bar" title="Chọn giao diện màu sắc"></div>
+                            <div class="kp-pop-divider"></div>
+                            <div class="kp-pop-row">
+                                <button type="button" class="pixel-switch-btn" id="btn-ui-style" onclick="cycleUiStyle()" title="Đổi kiểu nét viền Comic / 8-Bit / Mềm">Nét: Comic</button>
+                                <button type="button" class="pixel-switch-btn" id="btn-world-scene" onclick="cycleWorldScene()" title="Đổi khung cảnh nền Nhật Bản động">Chặng 1/7</button>
+                            </div>
+                            <div class="kp-pop-row" title="Chỉnh độ trong suốt các khung &amp; modal để nhìn rõ background">
+                                <button type="button" class="pixel-switch-btn" id="btn-glass-alpha" onclick="cycleSurfaceAlpha()">Kính: 74%</button>
+                                <input type="range" id="dock-alpha-slider" min="20" max="96" value="74" style="flex:1; accent-color:var(--accent);" oninput="setSurfaceAlpha(this.value / 100)">
+                                <span id="dock-alpha-val" style="font-size:0.72rem; font-weight:800; min-width:30px; text-align:right;">74%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </header>
 
     <div class="container">
-        <!-- PIXEL-ART STUDY BUDDY BAR -->
-        <div class="pixel-buddy-bar" id="pixel-buddy-bar">
-            <div class="pixel-buddy-left">
-                <div class="pixel-pet-frame" id="pixel-pet-frame" onclick="onPixelBuddyClick()" title="Nhấn vào Pet Pixel để tương tác">
-                    <canvas id="pixel-buddy-canvas" width="24" height="24"></canvas>
-                </div>
-                <div class="pixel-buddy-meta">
-                    <div class="pixel-buddy-title-row">
-                        <span class="pixel-pet-name" id="pixel-pet-name">Shiba Pixel</span>
-                        <span class="pixel-lv-badge" id="pixel-lv-badge">LV.1</span>
-                        <span class="pixel-rank-label" id="pixel-rank-label">Tập sự</span>
-                    </div>
-                    <div class="pixel-xp-row">
-                        <div class="pixel-xp-track">
-                            <div class="pixel-xp-fill" id="pixel-xp-fill"></div>
-                        </div>
-                        <span class="pixel-xp-text" id="pixel-xp-text">0 / 100 EXP</span>
-                    </div>
-                </div>
-            </div>
-            <div class="pixel-buddy-right">
-                <span class="pixel-speech" id="pixel-pet-speech">Sẵn sàng luyện gõ để tăng EXP</span>
-                <div class="theme-picker-wrap" id="theme-swatch-bar" title="Chọn giao diện màu sắc"></div>
-                <button type="button" class="pixel-switch-btn" id="btn-ui-style" onclick="cycleUiStyle()" title="Đổi kiểu nét viền Comic / 8-Bit / Mềm">Nét: Comic</button>
-                <button type="button" class="pixel-switch-btn" id="btn-world-scene" onclick="cycleWorldScene()" title="Đổi khung cảnh nền Nhật Bản động">Cảnh: Bình minh</button>
-                <button type="button" class="pixel-switch-btn" id="btn-glass-alpha" onclick="cycleSurfaceAlpha()" title="Chỉnh độ trong suốt thẻ &amp; modal để ngắm background">Kính: 74%</button>
-                <button type="button" class="pixel-switch-btn" id="btn-hide-arena" onclick="toggleArenaVisibility()" title="Mở màn hình chờ đồng hồ học tập &amp; đếm ngược">Màn hình chờ</button>
-                <button type="button" class="pixel-switch-btn" onclick="cyclePixelBuddyPet()">Đổi Pet</button>
-            </div>
-        </div>
-
         <!-- PRACTICE TAB -->
         <div class="tab-content active" id="content-practice">
             <div id="session-setup-view" class="session-setup">
                 <div class="setup-top-row">
                     <h2>Bắt đầu luyện tập</h2>
-                    <button type="button" class="arena-hide-btn" onclick="toggleArenaVisibility()" title="Mở màn hình chờ đồng hồ học tập &amp; đếm ngược">Màn hình chờ</button>
                 </div>
                 <p>Gõ đúng cách đọc (romaji → hiragana) của từ hiển thị. Nhấn <strong>Enter</strong> để kiểm tra, nhấn
                     <strong>Enter</strong> lần nữa để từ tiếp theo.
@@ -8122,19 +8429,23 @@
                                     <div class="word-index" id="word-index">1 / 10</div>
                                     <div id="combo-badge" class="combo-pill" style="display:none;">COMBO x0</div>
                                 </div>
-                                <!-- Quick VOICEVOX Speaker Switcher & Volume Control -->
+                                <!-- Compact VOICEVOX Speaker Switcher & Options Popover -->
                                 <div class="quick-voice-bar">
-                                    <span style="font-size: 0.78rem; color: var(--text2); font-weight: 800;">Giọng:</span>
-                                    <select id="quick-voicevox-speaker" class="form-input" onchange="onQuickVoicevoxChange(this.value)">
-                                    </select>
+                                    <select id="quick-voicevox-speaker" class="form-input" onchange="onQuickVoicevoxChange(this.value)"></select>
                                     <button type="button" class="btn btn-hint" style="padding: 2px 10px; font-size: 0.76rem; height: 30px; border-radius: 10px;" onclick="replayCurrentWordAudio()" title="Nghe lại với giọng này">Nghe</button>
-                                    <div style="display: flex; align-items: center; gap: 5px; border-left: 2px solid var(--border); padding-left: 8px; margin-left: 2px;" title="Chỉnh âm lượng phát âm">
-                                        <input type="range" id="quick-volume-slider" min="0" max="100" value="80" style="width: 58px; height: 5px; accent-color: var(--accent); cursor: pointer;" oninput="onTtsVolumeChange(this.value)" title="Âm lượng: 80%">
-                                        <span id="quick-volume-label" style="font-size: 0.74rem; color: var(--text2); font-weight: 800; min-width: 30px;">80%</span>
+                                    <button type="button" class="sfx-toggle-btn on" id="practice-sfx-btn" onclick="toggleTypingSfx()" title="Đổi kiểu âm phím: Cream / 8-Bit / Tắt">Âm: Cream</button>
+                                    <div class="popover-anchor">
+                                        <button type="button" class="sfx-toggle-btn" onclick="togglePopoverMenu('practice-opts-popover', event)" title="Âm lượng &amp; Bảng Kana">⚙ ▾</button>
+                                        <div class="kp-popover" id="practice-opts-popover" style="width:236px;">
+                                            <span class="kp-pop-label">Âm lượng phát âm</span>
+                                            <div class="kp-pop-row">
+                                                <input type="range" id="quick-volume-slider" min="0" max="100" value="80" style="flex:1; accent-color:var(--accent); cursor:pointer;" oninput="onTtsVolumeChange(this.value)" title="Âm lượng: 80%">
+                                                <span id="quick-volume-label" style="font-size:0.76rem; font-weight:800; min-width:32px; text-align:right;">80%</span>
+                                            </div>
+                                            <div class="kp-pop-divider"></div>
+                                            <button type="button" class="drill3-btn" style="width:100%; justify-content:center;" onclick="openKanaCheatModal()">Bảng tra Kana / Romaji</button>
+                                        </div>
                                     </div>
-                                    <button type="button" class="sfx-toggle-btn on" id="practice-sfx-btn" onclick="toggleTypingSfx()" title="Bật / tắt âm phím 8-bit">Âm phím: Bật</button>
-                                    <button type="button" class="sfx-toggle-btn" onclick="openKanaCheatModal()" title="Xem bảng tra Hiragana / Romaji">Bảng Kana</button>
-                                    <button type="button" class="arena-hide-btn" onclick="toggleArenaVisibility()" title="Mở màn hình chờ đồng hồ học tập &amp; đếm ngược">Màn hình chờ</button>
                                 </div>
                             </div>
                             <div class="word-parts-info" id="word-parts-info"></div>
@@ -8580,46 +8891,60 @@
             <div class="drill3-shell">
                 <!-- SUB-VIEW A: MANAGE / TABLE VIEW -->
                 <div id="drill3-manage-view">
-                    <div class="drill3-header-bar">
-                        <div class="drill3-title-group">
-                            <h2>Gõ 3 Ô (Lặp 2 Lần)</h2>
+                    <div class="drill3-manage-compact-bar">
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; flex:1; min-width:220px;">
+                            <h2 style="margin:0; font-size:1.15rem;">Gõ 3 Ô</h2>
                             <span class="drill3-count-badge" id="drill3-count-badge">0 từ</span>
-                            <span class="drill3-srs-summary" id="drill3-srs-summary">Đã thuộc: 0 &middot; Cần ôn: 0</span>
+                            <input type="text" id="drill3-search" class="form-input" placeholder="Tìm nhanh từ vựng..." style="width:210px; max-width:100%; padding:6px 10px; font-size:0.84rem;" oninput="renderDrill3ManageView()">
                         </div>
-                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="drill3-btn" onclick="startDrill3InStage('review')">1. Ôn từ</button>
+                            <button type="button" class="drill3-btn drill3-btn-primary" onclick="startDrill3InStage('practice')">2. Luyện tập</button>
+                            <button type="button" id="btn-drill3-practice-selected" class="drill3-btn drill3-btn-primary" style="display:none; padding:6px 12px;" onclick="startDrill3InStage('practice')">Luyện đã chọn (0)</button>
+                            <button type="button" class="drill3-btn" id="btn-drill3-tools-toggle" onclick="toggleDrill3ToolsDrawer()">Công cụ &amp; Lọc ▾</button>
+                        </div>
+                    </div>
+
+                    <div class="drill3-tools-drawer" id="drill3-tools-drawer">
+                        <div class="drill3-mode-row" style="margin-bottom:0;">
+                            <div class="drill3-mode-group" role="group" aria-label="Chế độ nhớ">
+                                <button type="button" class="drill3-mode-btn active" id="drill3-mode-std" onclick="setDrill3RecallMode('standard')">Gõ lặp 2 lần</button>
+                                <button type="button" class="drill3-mode-btn" id="drill3-mode-recall" onclick="setDrill3RecallMode('recall')">Phản xạ Kanji</button>
+                                <button type="button" class="drill3-mode-btn" id="drill3-mode-audio" onclick="setDrill3RecallMode('audio')">Nghe &amp; Gõ</button>
+                            </div>
                             <div class="drill3-order-group" role="group" aria-label="Thứ tự luyện tập">
                                 <button type="button" class="drill3-order-btn active" id="drill3-order-seq" onclick="setDrill3Order('order')">Theo thứ tự</button>
                                 <button type="button" class="drill3-order-btn" id="drill3-order-rand" onclick="setDrill3Order('random')">Ngẫu nhiên</button>
                             </div>
-                            <button type="button" class="drill3-btn" onclick="startDrill3QuickReview()">Ôn từ trước</button>
+                            <div class="drill3-srs-pills" role="group" aria-label="Lọc theo mức độ thuộc">
+                                <button type="button" class="drill3-srs-pill active" id="drill3-srs-all" onclick="setDrill3SrsFilter('all')">Tất cả</button>
+                                <button type="button" class="drill3-srs-pill" id="drill3-srs-due" onclick="setDrill3SrsFilter('due')">Cần ôn ngay</button>
+                                <button type="button" class="drill3-srs-pill" id="drill3-srs-wrong" onclick="setDrill3SrsFilter('wrong')">Hay sai</button>
+                                <button type="button" class="drill3-srs-pill" id="drill3-srs-unmastered" onclick="setDrill3SrsFilter('unmastered')">Chưa thuộc</button>
+                            </div>
+                            <span class="drill3-srs-summary" id="drill3-srs-summary">Đã thuộc: 0 &middot; Cần ôn: 0</span>
                             <button type="button" class="drill3-btn" id="btn-drill3-due-review" onclick="startDrill3DueReview()">Ôn từ cần nhớ</button>
-                            <button type="button" class="drill3-btn drill3-btn-primary" onclick="startDrill3Practice()">Bắt đầu luyện tập</button>
-                            <button type="button" class="drill3-btn" onclick="transferDrill3ToMainPractice('manage')" title="Đưa danh sách từ đang chọn sang tab Luyện gõ 1 ô">Qua Luyện gõ →</button>
-                            <button type="button" class="arena-hide-btn" onclick="toggleArenaVisibility()" title="Mở màn hình chờ đồng hồ học tập &amp; đếm ngược">Màn hình chờ</button>
                         </div>
-                    </div>
 
-                    <div class="drill3-mode-row">
-                        <div class="drill3-mode-group" role="group" aria-label="Chế độ nhớ">
-                            <span style="font-size:0.76rem; color:var(--text3); font-weight:800; text-transform:uppercase; margin-right:4px;">Chế độ học:</span>
-                            <button type="button" class="drill3-mode-btn active" id="drill3-mode-std" onclick="setDrill3RecallMode('standard')">Gõ lặp 2 lần</button>
-                            <button type="button" class="drill3-mode-btn" id="drill3-mode-recall" onclick="setDrill3RecallMode('recall')">Phản xạ Kanji</button>
-                            <button type="button" class="drill3-mode-btn" id="drill3-mode-audio" onclick="setDrill3RecallMode('audio')">Nghe &amp; Gõ</button>
+                        <div class="drill3-filter-bar" style="margin-bottom:0;">
+                            <div class="drill3-range-wrap">
+                                <span style="font-size:0.78rem; color:var(--text3); font-weight:700; text-transform:uppercase;">Chọn phạm vi:</span>
+                                <input type="number" id="drill3-range-from" class="form-input" placeholder="Từ" style="width:66px; padding:6px 8px; text-align:center;">
+                                <span style="color:var(--text3); font-weight:700;">→</span>
+                                <input type="number" id="drill3-range-to" class="form-input" placeholder="Đến" style="width:66px; padding:6px 8px; text-align:center;">
+                                <button type="button" class="drill3-btn" style="padding:6px 12px;" onclick="selectDrill3Range()">Chọn</button>
+                                <button type="button" class="drill3-btn" style="padding:6px 12px;" onclick="selectAllDrill3()">Chọn tất cả</button>
+                                <button type="button" class="drill3-btn" style="padding:6px 12px;" onclick="clearDrill3Selection()">Bỏ chọn</button>
+                            </div>
+                            <div class="drill3-toolbar" style="margin-bottom:0;">
+                                <button type="button" class="drill3-btn" onclick="toggleDrill3Subpanel('drill3-paste-panel')">Dán bảng từ</button>
+                                <button type="button" class="drill3-btn" onclick="toggleDrill3Subpanel('drill3-import-jp-panel')">Lấy từ kho</button>
+                                <button type="button" class="drill3-btn" onclick="toggleDrill3Subpanel('drill3-add-panel')">Thêm 1 từ</button>
+                                <button type="button" class="drill3-btn" onclick="transferDrill3ToMainPractice('manage')">Qua Luyện gõ 1 ô →</button>
+                                <button type="button" class="drill3-btn" onclick="exportDrill3Json()">Xuất JSON</button>
+                                <button type="button" class="drill3-btn drill3-btn-danger" onclick="clearAllDrill3Vocab()">Xóa tất cả</button>
+                            </div>
                         </div>
-                        <div class="drill3-srs-pills" role="group" aria-label="Lọc theo mức độ thuộc">
-                            <button type="button" class="drill3-srs-pill active" id="drill3-srs-all" onclick="setDrill3SrsFilter('all')">Tất cả</button>
-                            <button type="button" class="drill3-srs-pill" id="drill3-srs-due" onclick="setDrill3SrsFilter('due')">Cần ôn ngay</button>
-                            <button type="button" class="drill3-srs-pill" id="drill3-srs-wrong" onclick="setDrill3SrsFilter('wrong')">Hay sai</button>
-                            <button type="button" class="drill3-srs-pill" id="drill3-srs-unmastered" onclick="setDrill3SrsFilter('unmastered')">Chưa thuộc</button>
-                        </div>
-                    </div>
-
-                    <div class="drill3-toolbar">
-                        <button type="button" class="drill3-btn" onclick="toggleDrill3Subpanel('drill3-paste-panel')">Dán bảng từ vựng</button>
-                        <button type="button" class="drill3-btn" onclick="toggleDrill3Subpanel('drill3-import-jp-panel')">Lấy từ kho Từ vựng</button>
-                        <button type="button" class="drill3-btn" onclick="toggleDrill3Subpanel('drill3-add-panel')">Thêm 1 từ</button>
-                        <button type="button" class="drill3-btn" onclick="exportDrill3Json()">Xuất JSON</button>
-                        <button type="button" class="drill3-btn drill3-btn-danger" onclick="clearAllDrill3Vocab()">Xóa tất cả</button>
                     </div>
 
                     <!-- Paste Table Subpanel -->
@@ -8696,90 +9021,47 @@
                         </div>
                     </div>
 
-                    <!-- Filter & Selection Bar -->
-                    <div class="drill3-filter-bar">
-                        <div class="drill3-range-wrap">
-                            <span style="font-size:0.78rem; color:var(--text3); font-weight:700; text-transform:uppercase;">Chọn phạm vi:</span>
-                            <input type="number" id="drill3-range-from" class="form-input" placeholder="Từ" style="width:66px; padding:6px 8px; text-align:center;">
-                            <span style="color:var(--text3); font-weight:700;">→</span>
-                            <input type="number" id="drill3-range-to" class="form-input" placeholder="Đến" style="width:66px; padding:6px 8px; text-align:center;">
-                            <button type="button" class="drill3-btn" style="padding:6px 12px;" onclick="selectDrill3Range()">Chọn</button>
-                            <button type="button" class="drill3-btn" style="padding:6px 12px;" onclick="selectAllDrill3()">Chọn tất cả</button>
-                            <button type="button" class="drill3-btn" style="padding:6px 12px;" onclick="clearDrill3Selection()">Bỏ chọn</button>
-                            <button type="button" id="btn-drill3-practice-selected" class="drill3-btn drill3-btn-primary" style="display:none; padding:6px 14px;" onclick="startDrill3Practice()">Luyện từ đã chọn (0)</button>
-                        </div>
-                        <input type="text" id="drill3-search" class="form-input" placeholder="Tìm kanji, hiragana, Hán Việt, nghĩa..." style="width:270px; max-width:100%;" oninput="renderDrill3ManageView()">
-                    </div>
-
                     <!-- Table Container -->
                     <div id="drill3-table-container"></div>
                 </div>
 
-                <!-- SUB-VIEW A2: QUICK REVIEW BEFORE PRACTICE -->
-                <div id="drill3-review-view" style="display:none;">
-                    <div class="drill3-top-bar">
-                        <div class="drill3-top-left">
-                            <button type="button" class="drill3-btn" onclick="exitDrill3QuickReview()" title="Quay lại bảng (Esc)">← Quay lại bảng (Esc)</button>
-                            <span class="drill3-counter" id="drill3-rev-counter">1 / 10</span>
-                        </div>
-                        <div class="drill3-top-right">
-                            <button type="button" class="drill3-btn" style="padding:5px 11px;" onclick="playDrill3ReviewAudio()" title="Nghe phát âm (F2)">Nghe (F2)</button>
-                            <button type="button" class="drill3-btn" style="padding:5px 11px;" onclick="transferDrill3ToMainPractice('review')" title="Chuyển bộ từ đang ôn sang tab Luyện gõ 1 ô">Qua Luyện gõ 1 ô →</button>
-                            <button type="button" class="drill3-btn drill3-btn-primary" style="padding:6px 14px;" onclick="startDrill3PracticeFromReview()">Đã ôn xong → Bắt đầu Luyện tập (Enter)</button>
-                        </div>
-                    </div>
-                    <div class="drill3-review-card">
-                        <span class="drill3-word-num" id="drill3-rev-num">TỪ #41</span>
-                        <div class="drill3-review-kanji" id="drill3-rev-kanji">解放</div>
-                        <div class="drill3-review-hira" id="drill3-rev-hira">かいほう</div>
-                        <span class="drill3-hanviet-badge" id="drill3-rev-hv">GIẢI PHÓNG</span>
-                        <div class="drill3-review-meaning" id="drill3-rev-meaning">Giải phóng</div>
-                        <div class="drill3-review-phrase" id="drill3-rev-phrase">残業から解放される</div>
-                        <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:8px;">
-                            <button type="button" class="drill3-btn" onclick="drill3ReviewStep(-1)">← Từ trước (←)</button>
-                            <button type="button" class="drill3-btn" onclick="playDrill3ReviewAudio()">Nghe lại (F2)</button>
-                            <button type="button" class="drill3-btn" onclick="drill3ReviewStep(1)">Từ tiếp theo (Space / →) →</button>
-                        </div>
-                        <div style="margin-top:8px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
-                            <button type="button" class="drill3-btn drill3-btn-primary" style="padding:9px 20px;" onclick="startDrill3PracticeFromReview()">Đã ôn xong → Vào Gõ 3 Ô (Enter)</button>
-                            <button type="button" class="drill3-btn" style="padding:9px 16px;" onclick="transferDrill3ToMainPractice('review')">Chuyển sang Luyện gõ 1 ô →</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- SUB-VIEW B: 3-BOX PRACTICE ARENA -->
+                <!-- SUB-VIEW B: UNIFIED 2-STAGE (1. ÔN TỪ <-> 2. LUYỆN TẬP) -->
                 <div id="drill3-practice-view" style="display:none;">
-                    <div class="drill3-top-bar">
-                        <div class="drill3-top-left">
-                            <button type="button" class="drill3-btn" onclick="exitDrill3Practice()" title="Quay lại bảng (Esc)">← Quay lại bảng (Esc)</button>
+                    <div class="drill3-slim-bar">
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="drill3-btn" style="padding:5px 10px;" onclick="exitDrill3Practice()" title="Quay lại bảng (Esc)">← Bảng</button>
                             <span class="drill3-counter" id="drill3-counter">1 / 10</span>
                             <span id="drill3-combo" class="combo-pill" style="display:none;">Chuỗi x0</span>
-                            <span class="drill3-stat-pill ok" id="drill3-stat-ok">Đúng: 0</span>
-                            <span class="drill3-stat-pill skip" id="drill3-stat-skip">Bỏ qua: 0</span>
                         </div>
-                        <div class="drill3-top-right">
-                            <label class="drill3-toggle-label">
-                                <input type="checkbox" id="drill3-auto-audio" checked>
-                                <span>Tự phát âm</span>
-                            </label>
-                            <label class="drill3-toggle-label" title="Tự phát lại cụm nhớ nhanh khi hoàn thành cả 2 ô">
-                                <input type="checkbox" id="drill3-auto-phrase">
-                                <span>Đọc cụm ví dụ</span>
-                            </label>
-                            <label class="drill3-toggle-label" title="Tự động lặp lại từ sai / gợi ý sau vài từ">
-                                <input type="checkbox" id="drill3-smart-requeue" checked>
-                                <span>Lặp từ sai</span>
-                            </label>
-                            <label class="drill3-toggle-label">
-                                <input type="checkbox" id="drill3-show-reading" onchange="updateDrill3ReadingVisibility()">
-                                <span>Hiện cách đọc</span>
-                            </label>
-                            <button type="button" class="sfx-toggle-btn on" id="drill3-sfx-btn" onclick="toggleTypingSfx()" title="Bật / tắt âm phím 8-bit">Âm phím: Bật</button>
-                            <button type="button" class="sfx-toggle-btn on" id="drill3-mascot-toggle-btn" onclick="toggleDrill3Mascot()" title="Ẩn / hiện nhân vật 3D đồng hành">Nhân vật 3D</button>
-                            <button type="button" class="sfx-toggle-btn" onclick="openKanaCheatModal()" title="Xem bảng tra Hiragana / Romaji">Bảng Kana</button>
-                            <button type="button" class="drill3-btn" style="padding:5px 11px;" onclick="playDrill3Audio()" title="Nghe phát âm (F2)">Nghe (F2)</button>
-                            <button type="button" class="drill3-btn" style="padding:5px 11px;" onclick="transferDrill3ToMainPractice('practice')" title="Chuyển bộ từ đang ôn sang Luyện gõ 1 ô">Qua Luyện gõ →</button>
-                            <button type="button" class="arena-hide-btn" onclick="toggleArenaVisibility()" title="Mở màn hình chờ đồng hồ học tập &amp; đếm ngược">Màn hình chờ</button>
+
+                        <div class="drill3-stage-switch" role="tablist" aria-label="Chuyển bước học">
+                            <button type="button" class="drill3-stage-tab" id="drill3-stage-review" onclick="setDrill3Stage('review')">1. Ôn từ</button>
+                            <button type="button" class="drill3-stage-tab active" id="drill3-stage-practice" onclick="setDrill3Stage('practice')">2. Luyện tập</button>
+                        </div>
+
+                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="sfx-toggle-btn on" id="drill3-sfx-btn" onclick="toggleTypingSfx()" title="Đổi kiểu âm phím: Cream / 8-Bit / Tắt">Âm: Cream</button>
+                            <button type="button" class="drill3-btn" style="padding:5px 10px;" onclick="playDrill3StageAudio()" title="Nghe phát âm (F2)">Nghe (F2)</button>
+                            <div class="popover-anchor">
+                                <button type="button" class="sfx-toggle-btn" onclick="togglePopoverMenu('drill3-opts-popover', event)" title="Tùy chọn luyện tập &amp; thống kê">⚙ ▾</button>
+                                <div class="kp-popover" id="drill3-opts-popover" style="width:254px;">
+                                    <div class="kp-pop-row">
+                                        <span class="drill3-stat-pill ok" id="drill3-stat-ok">Đúng: 0</span>
+                                        <span class="drill3-stat-pill skip" id="drill3-stat-skip">Bỏ qua: 0</span>
+                                    </div>
+                                    <div class="kp-pop-divider"></div>
+                                    <label class="kp-pop-check"><input type="checkbox" id="drill3-auto-audio" checked><span>Tự phát âm</span></label>
+                                    <label class="kp-pop-check"><input type="checkbox" id="drill3-auto-phrase"><span>Đọc cụm ví dụ</span></label>
+                                    <label class="kp-pop-check"><input type="checkbox" id="drill3-smart-requeue" checked><span>Lặp từ sai</span></label>
+                                    <label class="kp-pop-check"><input type="checkbox" id="drill3-show-reading" onchange="updateDrill3ReadingVisibility()"><span>Hiện cách đọc</span></label>
+                                    <div class="kp-pop-divider"></div>
+                                    <div class="kp-pop-row">
+                                        <button type="button" class="sfx-toggle-btn on" id="drill3-mascot-toggle-btn" onclick="toggleDrill3Mascot()">Nhân vật 3D</button>
+                                        <button type="button" class="sfx-toggle-btn" onclick="openKanaCheatModal()">Bảng Kana</button>
+                                    </div>
+                                    <button type="button" class="drill3-btn" style="width:100%; justify-content:center;" onclick="transferDrill3ToMainPractice('practice')">Qua Luyện gõ 1 ô →</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -8789,14 +9071,36 @@
 
                     <div class="drill3-practice-layout" id="drill3-practice-layout">
                         <div class="drill3-practice-main">
+                            <!-- STAGE 1: INLINE QUICK REVIEW CARD -->
+                            <div id="drill3-inline-review" style="display:none;">
+                                <div class="drill3-review-card">
+                                    <span class="drill3-word-num" id="drill3-rev-num">TỪ #41</span>
+                                    <div class="drill3-review-kanji" id="drill3-rev-kanji">解放</div>
+                                    <div class="drill3-review-hira" id="drill3-rev-hira">かいほう</div>
+                                    <span class="drill3-hanviet-badge" id="drill3-rev-hv">GIẢI PHÓNG</span>
+                                    <div class="drill3-review-meaning" id="drill3-rev-meaning">Giải phóng</div>
+                                    <div class="drill3-review-phrase" id="drill3-rev-phrase">残業から解放される</div>
+                                    <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:6px;">
+                                        <button type="button" class="drill3-btn" onclick="drill3ReviewStep(-1)">← Trước</button>
+                                        <button type="button" class="drill3-btn" onclick="playDrill3ReviewAudio()">Nghe (F2)</button>
+                                        <button type="button" class="drill3-btn" onclick="drill3ReviewStep(1)">Tiếp (→) →</button>
+                                    </div>
+                                    <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; align-items:center; margin-top:6px;">
+                                        <button type="button" class="drill3-btn drill3-btn-primary" style="padding:9px 22px;" onclick="setDrill3Stage('practice')">Đã thuộc → Bấm qua Luyện tập (Enter)</button>
+                                        <button type="button" class="drill3-btn" style="padding:8px 14px;" onclick="transferDrill3ToMainPractice('practice')">Qua Luyện gõ 1 ô ↗</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- STAGE 2: 2-BOX TYPING ARENA -->
                             <div class="drill3-arena" id="drill3-arena-card">
-                                <div class="drill3-word-strip">
+                                <div class="drill3-word-strip" style="margin-bottom:10px; padding-bottom:8px;">
                                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                                         <span class="drill3-word-num" id="drill3-word-num">TỪ #41</span>
                                         <span class="drill3-retry-badge" id="drill3-retry-badge" style="display:none;">ÔN LẠI</span>
-                                        <span class="drill3-count-badge" id="drill3-mode-tag" style="font-size:0.74rem;">Gõ lặp 2 lần</span>
+                                        <span class="drill3-count-badge" id="drill3-mode-tag" style="font-size:0.72rem;">Gõ lặp 2 lần</span>
                                     </div>
-                                    <span style="font-size:0.8rem; color:var(--text3);">Gõ Romaji tự ra Hiragana &amp; kiểm tra từng chữ &middot; Chỉ dùng bàn phím</span>
+                                    <span style="font-size:0.76rem; color:var(--text3);">Enter: kiểm tra / qua từ · Tab: gợi ý · Shift+Enter: bỏ qua</span>
                                 </div>
 
                                 <!-- REVEALED ONLY AFTER FINISHING BOTH BOXES -->
@@ -8863,21 +9167,6 @@
                                 <div class="drill3-reading-pause-banner" id="drill3-reading-pause-banner" style="display:none;">
                                     <span>✓ Đã gõ xong! Dừng đọc nghĩa &amp; ví dụ — nhấn Enter lần nữa để qua từ sau</span>
                                     <button type="button" class="drill3-btn drill3-btn-primary" id="btn-drill3-next-word" onclick="drill3NextWord()">Từ tiếp theo (Enter) →</button>
-                                </div>
-
-                                <div class="drill3-arena-actions">
-                                    <button type="button" class="drill3-btn" onclick="revealDrill3Hint()" tabindex="-1">Gợi ý cách đọc (Tab)</button>
-                                    <button type="button" class="drill3-btn" onclick="playDrill3Audio()" tabindex="-1">Nghe phát âm (F2)</button>
-                                    <button type="button" class="drill3-btn" onclick="playDrill3PhraseAudio()" tabindex="-1">Nghe cụm nhớ (F3)</button>
-                                    <button type="button" class="drill3-btn" onclick="skipDrill3Word()" tabindex="-1">Bỏ qua từ (Shift+Enter)</button>
-                                </div>
-                                <div class="drill3-shortcut-hint">
-                                    <kbd>Enter</kbd> kiểm tra &amp; nhảy ô / qua từ mới &middot;
-                                    <kbd>Enter</kbd> × 2 (ô trống) hoặc <kbd>Shift</kbd>+<kbd>Enter</kbd> bỏ qua &middot;
-                                    <kbd>Tab</kbd> gợi ý &middot;
-                                    <kbd>F2</kbd> nghe từ &middot;
-                                    <kbd>F3</kbd> nghe cụm &middot;
-                                    <kbd>Esc</kbd> quay lại
                                 </div>
                             </div>
 
@@ -9196,7 +9485,6 @@
                 <button type="button" class="drill3-btn drill3-btn-primary" style="padding:5px 12px; font-size:0.78rem;" id="btn-pomo-start" onclick="PomodoroTimer.toggle()">Bắt đầu</button>
                 <button type="button" class="drill3-btn" style="padding:5px 10px; font-size:0.78rem;" onclick="PomodoroTimer.reset()">Đặt lại</button>
             </div>
-            <button type="button" class="dock-mini-btn" style="width:100%; padding:6px 10px;" onclick="toggleArenaVisibility(true)">Mở màn hình chờ</button>
             <div style="font-family:'Pixelify Sans',monospace; font-size:0.72rem; font-weight:700; color:var(--text3); text-align:center; margin-top:2px;">NHẠC NỀN TẬP TRUNG</div>
             <div class="dock-pill-row">
                 <button type="button" class="dock-mini-btn active" id="amb-off" onclick="AmbientAudioEngine.setMode('off')">Tắt</button>
@@ -9208,38 +9496,30 @@
                 <span style="font-size:0.7rem; font-weight:800; color:var(--text3);">Âm lượng</span>
                 <input type="range" min="0" max="100" value="35" style="flex:1; accent-color:var(--accent);" oninput="AmbientAudioEngine.setVolume(this.value / 100)">
             </div>
-            <div class="dock-alpha-row" title="Chỉnh độ trong suốt các khung &amp; modal để nhìn rõ background">
-                <span style="font-size:0.7rem; font-weight:800; color:var(--text3); white-space:nowrap;">Độ đục kính</span>
-                <input type="range" id="dock-alpha-slider" min="20" max="96" value="74" style="flex:1; accent-color:var(--accent);" oninput="setSurfaceAlpha(this.value / 100)">
-                <span class="dock-alpha-val" id="dock-alpha-val">74%</span>
-            </div>
         </div>
     </div>
 
-    <!-- MACOS STANDBY LOCK-SCREEN OVERLAY (STUDY + COUNTDOWN CLOCK) -->
+    <!-- PURE MACOS SONOMA STANDBY LOCK-SCREEN OVERLAY (HOVER CONTROLS ONLY) -->
     <div id="standby-lock-overlay" aria-hidden="true">
         <div class="standby-top-stack">
-            <div class="standby-date-line" id="standby-date-line">Thứ Năm, 24 tháng 12</div>
-            <div class="standby-hero-time" id="standby-hero-time">00:00</div>
-            <div class="standby-dual-pills">
-                <button type="button" class="standby-mode-pill active" id="standby-pill-study" onclick="StandbyScreen.setHeroMode('study')">Thời gian học · <span id="standby-study-val">00:00</span></button>
-                <button type="button" class="standby-mode-pill" id="standby-pill-pomo" onclick="StandbyScreen.setHeroMode('pomo')">Đếm ngược · <span id="standby-pomo-val">25:00</span></button>
-            </div>
+            <div class="standby-date-line" id="standby-date-line" onclick="StandbyScreen.toggleHeroMode()" title="Nhấn để đổi giữa Thời gian học &amp; Đếm ngược">Thứ Năm, 24 tháng 12 · Đếm ngược 25:00</div>
+            <div class="standby-hero-time" id="standby-hero-time" onclick="PomodoroTimer.toggle()" title="Nhấn để Bắt đầu / Tạm dừng đếm ngược">00:00</div>
             <div class="standby-ctrl-row">
-                <button type="button" class="standby-ctrl-btn" id="standby-pomo-toggle" onclick="PomodoroTimer.toggle()">▶ Bắt đầu đếm ngược</button>
+                <button type="button" class="standby-ctrl-btn" id="standby-pomo-toggle" onclick="PomodoroTimer.toggle()">▶</button>
                 <button type="button" class="standby-ctrl-btn" onclick="StandbyScreen.setPresetAndFocusPomo(15)">15p</button>
                 <button type="button" class="standby-ctrl-btn" onclick="StandbyScreen.setPresetAndFocusPomo(25)">25p</button>
                 <button type="button" class="standby-ctrl-btn" onclick="StandbyScreen.setPresetAndFocusPomo(45)">45p</button>
-                <button type="button" class="standby-ctrl-btn" onclick="PomodoroTimer.addMinutes(5)">+5p</button>
-                <button type="button" class="standby-ctrl-btn" onclick="PomodoroTimer.reset()">↺ Đặt lại</button>
+                <button type="button" class="standby-ctrl-btn" onclick="PomodoroTimer.reset()" title="Đặt lại đếm ngược">↺</button>
             </div>
+            <span id="standby-study-val" style="display:none;">00:00</span>
+            <span id="standby-pomo-val" style="display:none;">25:00</span>
         </div>
         <div class="standby-bottom-unlock">
             <div class="standby-avatar-ring">
                 <canvas id="standby-pet-canvas" width="24" height="24"></canvas>
             </div>
             <div class="standby-user-label" id="standby-stop-label">KanaPop · Hành trình Nhật Bản</div>
-            <button type="button" class="standby-unlock-pill" onclick="toggleArenaVisibility(false)">Quay lại luyện tập (Nhấn Esc)</button>
+            <button type="button" class="standby-unlock-pill" onclick="toggleArenaVisibility(false)">Quay lại học (Esc)</button>
         </div>
     </div>
 
@@ -9408,13 +9688,14 @@
 
         let drill3ShowMascot = localStorage.getItem('kanapop_drill3_mascot') !== 'false';
 
-        // ========== TACTILE CREAMY MECHANICAL & 8-BIT TYPING SFX (WEB AUDIO API, NO EXTERNAL FILES) ==========
+        // ========== STUDIO-GRADE PCM CREAMY MECHANICAL & 8-BIT TYPING SFX ==========
         const TypingSFX = {
-            profile: localStorage.getItem('kanapop_sfx_profile') || (localStorage.getItem('kanapop_sfx_enabled') === 'false' ? 'off' : 'cream'),
+            profile: localStorage.getItem('kanapop_sfx_v2') || 'cream',
             ctx: null,
-            noiseBuf: null,
-            noiseCtx: null,
+            creamBufs: null,
+            creamCtx: null,
             _lastKeydownAt: 0,
+            _pressedKeys: new Set(),
             get enabled() { return this.profile !== 'off'; },
             set enabled(val) {
                 this.profile = val ? (this.profile === 'off' ? 'cream' : this.profile) : 'off';
@@ -9431,20 +9712,61 @@
                 }
                 return this.ctx;
             },
-            ensureNoiseBuf(ctx) {
-                if (this.noiseBuf && this.noiseCtx === ctx) return this.noiseBuf;
-                const len = Math.floor(ctx.sampleRate * 0.12);
-                const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-                const data = buf.getChannelData(0);
-                let prev = 0;
-                for (let i = 0; i < len; i++) {
-                    const raw = Math.random() * 2 - 1;
-                    prev = prev * 0.45 + raw * 0.55;
-                    data[i] = prev;
-                }
-                this.noiseBuf = buf;
-                this.noiseCtx = ctx;
-                return buf;
+            ensureCreamBuffers(ctx) {
+                if (this.creamBufs && this.creamCtx === ctx) return this.creamBufs;
+                const sr = ctx.sampleRate || 44100;
+                const build = (durSec, modes, modeWeights, modeDecays, noiseCut, sat, outGain, seedBase) => {
+                    const len = Math.max(64, Math.floor(sr * durSec));
+                    const buf = ctx.createBuffer(1, len, sr);
+                    const data = buf.getChannelData(0);
+                    let lp1 = 0, lp2 = 0, lp3 = 0;
+                    let s = seedBase || 1337;
+                    const rand = () => { s = (s * 1664525 + 1013904223) >>> 0; return (s / 4294967296) * 2 - 1; };
+                    const phases = modes.map(() => 0);
+                    for (let i = 0; i < len; i++) {
+                        const t = i / sr;
+                        let sig = 0;
+                        const pitchEnv = 1 + 0.45 * Math.exp(-t * 140);
+                        for (let m = 0; m < modes.length; m++) {
+                            phases[m] += (2 * Math.PI * modes[m] * pitchEnv) / sr;
+                            sig += Math.sin(phases[m]) * modeWeights[m] * Math.exp(-t * modeDecays[m]);
+                        }
+                        if (t < noiseCut) {
+                            const r = rand();
+                            lp1 = lp1 * 0.52 + r * 0.48;
+                            lp2 = lp2 * 0.52 + lp1 * 0.48;
+                            lp3 = lp3 * 0.52 + lp2 * 0.48;
+                            sig += lp3 * Math.exp(-t * 320) * 1.15;
+                        }
+                        const attack = Math.min(1, i / Math.max(4, sr * 0.0012));
+                        data[i] = Math.tanh(sig * sat) * outGain * attack;
+                    }
+                    return buf;
+                };
+                const down = [0, 1, 2].map(v => build(
+                    0.055,
+                    [155 + v * 6, 248 + v * 9, 510 + v * 15, 1140 + v * 28, 1680 - v * 24],
+                    [0.54, 0.42, 0.24, 0.14, 0.08],
+                    [72, 92, 165, 225, 290],
+                    0.0085, 2.5, 0.85, 1007 + v * 991
+                ));
+                const stab = build(
+                    0.065,
+                    [122, 198, 430, 940, 1380],
+                    [0.62, 0.46, 0.28, 0.15, 0.07],
+                    [62, 82, 145, 210, 260],
+                    0.011, 2.6, 0.92, 4242
+                );
+                const up = build(
+                    0.036,
+                    [180, 760, 1280],
+                    [0.42, 0.24, 0.12],
+                    [140, 185, 230],
+                    0.0065, 2.1, 0.55, 7777
+                );
+                this.creamBufs = { down, stab, up };
+                this.creamCtx = ctx;
+                return this.creamBufs;
             },
             tone(freq, dur = 0.06, type = 'triangle', gainPeak = 0.045, delay = 0, slideTo = null) {
                 const ctx = this.ensureCtx();
@@ -9466,96 +9788,30 @@
             playCreamKey(kind = 'normal') {
                 const ctx = this.ensureCtx();
                 if (!ctx) return;
-                const t = ctx.currentTime;
-                const v = 0.94 + Math.random() * 0.12;
-                let fStart = 238 * v, fEnd = 78, bpFreq = 1180 * v, bodyGain = 0.19, popGain = 0.165, dur = 0.042;
-                if (kind === 'enter') {
-                    fStart = 190 * v; fEnd = 62; bpFreq = 950 * v; bodyGain = 0.24; popGain = 0.20; dur = 0.052;
-                } else if (kind === 'space') {
-                    fStart = 182 * v; fEnd = 64; bpFreq = 890 * v; bodyGain = 0.22; popGain = 0.18; dur = 0.048;
-                } else if (kind === 'backspace') {
-                    fStart = 205 * v; fEnd = 70; bpFreq = 980 * v; bodyGain = 0.19; popGain = 0.16; dur = 0.044;
-                }
-                // 1) Bottom-out body thock ("bộp")
-                const body = ctx.createOscillator();
-                const bGain = ctx.createGain();
-                body.type = 'sine';
-                body.frequency.setValueAtTime(fStart, t);
-                body.frequency.exponentialRampToValueAtTime(fEnd, t + dur);
-                bGain.gain.setValueAtTime(0.0001, t);
-                bGain.gain.linearRampToValueAtTime(bodyGain, t + 0.0018);
-                bGain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-                body.connect(bGain);
-                bGain.connect(ctx.destination);
-                body.start(t);
-                body.stop(t + dur + 0.01);
-
-                // 2) POM stem clack ("lộp") via warm filtered noise
-                const nBuf = this.ensureNoiseBuf(ctx);
-                const noise = ctx.createBufferSource();
-                noise.buffer = nBuf;
-                const bp = ctx.createBiquadFilter();
-                bp.type = 'bandpass';
-                bp.frequency.setValueAtTime(bpFreq, t);
-                bp.Q.value = 2.0;
-                const lp = ctx.createBiquadFilter();
-                lp.type = 'lowpass';
-                lp.frequency.setValueAtTime(2450, t);
-                const pGain = ctx.createGain();
-                pGain.gain.setValueAtTime(0.0001, t);
-                pGain.gain.linearRampToValueAtTime(popGain, t + 0.0012);
-                pGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.021);
-                noise.connect(bp);
-                bp.connect(lp);
-                lp.connect(pGain);
-                pGain.connect(ctx.destination);
-                noise.start(t);
-                noise.stop(t + 0.028);
-
-                // 3) Tactile dome pop
-                const dome = ctx.createOscillator();
-                const dGain = ctx.createGain();
-                dome.type = 'triangle';
-                dome.frequency.setValueAtTime(760 * v, t);
-                dome.frequency.exponentialRampToValueAtTime(290 * v, t + 0.012);
-                dGain.gain.setValueAtTime(0.0001, t);
-                dGain.gain.linearRampToValueAtTime(0.065, t + 0.0012);
-                dGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.012);
-                dome.connect(dGain);
-                dGain.connect(ctx.destination);
-                dome.start(t);
-                dome.stop(t + 0.018);
-
-                // 4) Subtle key-up return micro-thock (+25ms)
-                const upT = t + 0.025;
-                const upNoise = ctx.createBufferSource();
-                upNoise.buffer = nBuf;
-                const upBp = ctx.createBiquadFilter();
-                upBp.type = 'bandpass';
-                upBp.frequency.setValueAtTime(bpFreq * 0.82, upT);
-                upBp.Q.value = 1.7;
-                const upNGain = ctx.createGain();
-                upNGain.gain.setValueAtTime(0.0001, upT);
-                upNGain.gain.linearRampToValueAtTime(0.036, upT + 0.0015);
-                upNGain.gain.exponentialRampToValueAtTime(0.0001, upT + 0.013);
-                upNoise.connect(upBp);
-                upBp.connect(upNGain);
-                upNGain.connect(ctx.destination);
-                upNoise.start(upT);
-                upNoise.stop(upT + 0.02);
-
-                const upBody = ctx.createOscillator();
-                const upBGain = ctx.createGain();
-                upBody.type = 'sine';
-                upBody.frequency.setValueAtTime(165 * v, upT);
-                upBody.frequency.exponentialRampToValueAtTime(72, upT + 0.018);
-                upBGain.gain.setValueAtTime(0.0001, upT);
-                upBGain.gain.linearRampToValueAtTime(0.038, upT + 0.0015);
-                upBGain.gain.exponentialRampToValueAtTime(0.0001, upT + 0.018);
-                upBody.connect(upBGain);
-                upBGain.connect(ctx.destination);
-                upBody.start(upT);
-                upBody.stop(upT + 0.024);
+                const bufs = this.ensureCreamBuffers(ctx);
+                const isStab = kind === 'enter' || kind === 'space' || kind === 'backspace';
+                const src = ctx.createBufferSource();
+                src.buffer = isStab ? bufs.stab : bufs.down[Math.floor(Math.random() * bufs.down.length)];
+                src.playbackRate.value = (isStab ? 0.96 : 0.95) + Math.random() * 0.10;
+                const g = ctx.createGain();
+                g.gain.value = isStab ? 0.76 : 0.68;
+                src.connect(g);
+                g.connect(ctx.destination);
+                src.start(ctx.currentTime);
+            },
+            playCreamKeyUp(kind = 'normal') {
+                const ctx = this.ensureCtx();
+                if (!ctx) return;
+                const bufs = this.ensureCreamBuffers(ctx);
+                const isStab = kind === 'enter' || kind === 'space' || kind === 'backspace';
+                const src = ctx.createBufferSource();
+                src.buffer = bufs.up;
+                src.playbackRate.value = 0.96 + Math.random() * 0.08;
+                const g = ctx.createGain();
+                g.gain.value = isStab ? 0.34 : 0.28;
+                src.connect(g);
+                g.connect(ctx.destination);
+                src.start(ctx.currentTime);
             },
             playKey(kind = 'normal') {
                 if (this.profile === 'off') return;
@@ -9605,22 +9861,30 @@
             }
         };
 
-        // Zero-latency global creamy keystroke hook for physical keyboards
+        // Zero-latency two-part keydown ("lộp") + keyup ("bộp") mechanical switch hooks
+        const _isTypingTarget = (t) => t && t.matches && t.matches('input[type="text"], input:not([type]), textarea');
+        const _keyKindOf = (k) => k === 'Enter' ? 'enter' : (k === ' ' ? 'space' : (k === 'Backspace' ? 'backspace' : 'normal'));
         document.addEventListener('keydown', (e) => {
-            const t = e.target;
-            if (!t || !t.matches || !t.matches('input[type="text"], input:not([type]), textarea')) return;
+            if (!_isTypingTarget(e.target)) return;
             if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
             if (['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab', 'Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
             if (/^F\d{1,2}$/.test(e.key)) return;
-            const kind = e.key === 'Enter' ? 'enter' : (e.key === ' ' ? 'space' : (e.key === 'Backspace' ? 'backspace' : 'normal'));
+            const kind = _keyKindOf(e.key);
+            TypingSFX._pressedKeys.add(e.code || e.key);
             TypingSFX._lastKeydownAt = Date.now();
             TypingSFX.playKey(kind);
         }, true);
+        document.addEventListener('keyup', (e) => {
+            const keyId = e.code || e.key;
+            if (!TypingSFX._pressedKeys.has(keyId)) return;
+            TypingSFX._pressedKeys.delete(keyId);
+            if (TypingSFX.profile === 'cream') TypingSFX.playCreamKeyUp(_keyKindOf(e.key));
+        }, true);
 
         function syncSfxButtonsUI() {
-            const labelMap = { cream: 'Âm phím: Cream', pixel8: 'Âm phím: 8-Bit', off: 'Âm phím: Tắt' };
+            const labelMap = { cream: 'Âm: Cream', pixel8: 'Âm: 8-Bit', off: 'Âm: Tắt' };
             const on = TypingSFX.profile !== 'off';
-            const txt = labelMap[TypingSFX.profile] || 'Âm phím: Cream';
+            const txt = labelMap[TypingSFX.profile] || 'Âm: Cream';
             ['practice-sfx-btn', 'drill3-sfx-btn'].forEach(id => {
                 const btn = document.getElementById(id);
                 if (!btn) return;
@@ -9634,11 +9898,35 @@
             const order = ['cream', 'pixel8', 'off'];
             const idx = order.indexOf(TypingSFX.profile);
             TypingSFX.profile = order[(idx + 1) % order.length];
-            localStorage.setItem('kanapop_sfx_profile', TypingSFX.profile);
+            localStorage.setItem('kanapop_sfx_v2', TypingSFX.profile);
             localStorage.setItem('kanapop_sfx_enabled', String(TypingSFX.profile !== 'off'));
             syncSfxButtonsUI();
             if (TypingSFX.profile === 'cream') TypingSFX.playCreamKey('enter');
             else if (TypingSFX.profile === 'pixel8') TypingSFX.playStep();
+        }
+
+        // Global Popover Menu Manager
+        function closeAllPopovers() {
+            document.querySelectorAll('.kp-popover.open').forEach(p => p.classList.remove('open'));
+        }
+        function togglePopoverMenu(id, event) {
+            if (event && event.stopPropagation) event.stopPropagation();
+            const target = document.getElementById(id);
+            if (!target) return;
+            const willOpen = !target.classList.contains('open');
+            closeAllPopovers();
+            if (willOpen) target.classList.add('open');
+        }
+        document.addEventListener('click', (e) => {
+            if (e.target && e.target.closest && (e.target.closest('.kp-popover') || e.target.closest('.popover-anchor'))) return;
+            closeAllPopovers();
+        });
+        function toggleDrill3ToolsDrawer() {
+            const dr = document.getElementById('drill3-tools-drawer');
+            const btn = document.getElementById('btn-drill3-tools-toggle');
+            if (!dr) return;
+            const isOpen = dr.classList.toggle('open');
+            if (btn) btn.textContent = isOpen ? 'Công cụ & Lọc ▴' : 'Công cụ & Lọc ▾';
         }
 
         function syncDrill3MascotToggleUI() {
@@ -16722,6 +17010,7 @@ CONVERSATION RULES:
             idx: 0,
             order: 'order',
             mode: 'standard',
+            stage: 'practice',
             box1Done: false,
             box2Done: false,
             awaitingNext: false,
@@ -17220,6 +17509,70 @@ CONVERSATION RULES:
             return list;
         }
 
+        function startDrill3InStage(stage = 'practice', customList = null) {
+            const words = (Array.isArray(customList) && customList.length > 0)
+                ? customList.map(it => ({ ...it }))
+                : getDrill3TargetWords();
+            if (!words.length) {
+                showToast('Chưa có từ vựng nào để học!', 'error');
+                return;
+            }
+            if (stage === 'review') {
+                startDrill3QuickReview(words);
+            } else {
+                startDrill3Practice(words);
+            }
+        }
+
+        function setDrill3Stage(stage = 'practice') {
+            const next = stage === 'review' ? 'review' : 'practice';
+            const words = (drill3Session.words && drill3Session.words.length > 0)
+                ? drill3Session.words
+                : getDrill3TargetWords();
+            if (!words.length) {
+                showToast('Chưa có từ vựng nào!', 'error');
+                return;
+            }
+            if (!drill3Session.words || !drill3Session.words.length) drill3Session.words = words;
+            const prevStage = drill3Session.stage;
+            drill3Session.stage = next;
+            document.getElementById('drill3-stage-review')?.classList.toggle('active', next === 'review');
+            document.getElementById('drill3-stage-practice')?.classList.toggle('active', next === 'practice');
+            const inlineRev = document.getElementById('drill3-inline-review');
+            const arenaCard = document.getElementById('drill3-arena-card');
+            const resPanel = document.getElementById('drill3-result-panel');
+            if (next === 'review') {
+                clearTimeout(drill3Session.autoNextTimer);
+                drill3Session.autoNextTimer = null;
+                drill3Session.reviewWords = drill3Session.words.filter(w => !w._isRetry);
+                if (!drill3Session.reviewWords.length) drill3Session.reviewWords = drill3Session.words.slice();
+                drill3Session.reviewIdx = Math.max(0, Math.min(drill3Session.reviewWords.length - 1, drill3Session.idx || 0));
+                if (arenaCard) arenaCard.style.display = 'none';
+                if (resPanel) resPanel.style.display = 'none';
+                if (inlineRev) inlineRev.style.display = 'block';
+                renderDrill3ReviewCard();
+            } else {
+                if (inlineRev) inlineRev.style.display = 'none';
+                if (resPanel) resPanel.style.display = 'none';
+                if (arenaCard) arenaCard.style.display = 'block';
+                if (prevStage === 'review') {
+                    drill3Session.idx = 0;
+                    drill3Session.correctCount = 0;
+                    drill3Session.skipCount = 0;
+                    drill3Session.streak = 0;
+                    drill3Session.wrongOrSkippedWords = [];
+                    drill3Session.completedWordsCount = 0;
+                    drill3Session.totalElapsedMs = 0;
+                }
+                loadDrill3Word();
+            }
+        }
+
+        function playDrill3StageAudio() {
+            if (drill3Session.stage === 'review') playDrill3ReviewAudio();
+            else playDrill3Audio();
+        }
+
         function startDrill3QuickReview(customList = null) {
             const words = (Array.isArray(customList) && customList.length > 0)
                 ? customList.map(it => ({ ...it }))
@@ -17228,13 +17581,23 @@ CONVERSATION RULES:
                 showToast('Chưa có từ vựng nào để ôn!', 'error');
                 return;
             }
-            drill3Session.reviewWords = words;
+            drill3Session.words = words.map(it => ({ ...it }));
+            drill3Session.reviewWords = words.map(it => ({ ...it }));
             drill3Session.reviewIdx = 0;
+            drill3Session.idx = 0;
+            drill3Session.stage = 'review';
             clearTimeout(drill3Session.autoNextTimer);
             drill3Session.autoNextTimer = null;
             document.getElementById('drill3-manage-view').style.display = 'none';
-            document.getElementById('drill3-practice-view').style.display = 'none';
-            document.getElementById('drill3-review-view').style.display = 'block';
+            document.getElementById('drill3-practice-view').style.display = 'block';
+            document.getElementById('drill3-arena-card').style.display = 'none';
+            document.getElementById('drill3-result-panel').style.display = 'none';
+            const inlineRev = document.getElementById('drill3-inline-review');
+            if (inlineRev) inlineRev.style.display = 'block';
+            document.getElementById('drill3-stage-review')?.classList.add('active');
+            document.getElementById('drill3-stage-practice')?.classList.remove('active');
+            syncSfxButtonsUI();
+            syncMascotCompanionPosition('drill3');
             renderDrill3ReviewCard();
         }
 
@@ -17244,8 +17607,10 @@ CONVERSATION RULES:
             const idx = Math.max(0, Math.min(words.length - 1, drill3Session.reviewIdx));
             drill3Session.reviewIdx = idx;
             const w = words[idx];
-            const counter = document.getElementById('drill3-rev-counter');
+            const counter = document.getElementById('drill3-counter');
             if (counter) counter.textContent = `${idx + 1} / ${words.length}`;
+            const fill = document.getElementById('drill3-progress-fill');
+            if (fill) fill.style.width = `${Math.round(((idx + 1) / words.length) * 100)}%`;
             const numEl = document.getElementById('drill3-rev-num');
             if (numEl) numEl.textContent = `TỪ #${w.num !== undefined ? w.num : idx + 1}`;
             const kanjiEl = document.getElementById('drill3-rev-kanji');
@@ -17290,18 +17655,17 @@ CONVERSATION RULES:
         }
 
         function exitDrill3QuickReview() {
-            document.getElementById('drill3-review-view').style.display = 'none';
-            document.getElementById('drill3-manage-view').style.display = 'block';
-            renderDrill3ManageView();
+            exitDrill3Practice();
         }
 
         function startDrill3PracticeFromReview() {
-            const words = drill3Session.reviewWords || [];
-            if (!words.length) {
-                exitDrill3QuickReview();
+            const words = (drill3Session.reviewWords && drill3Session.reviewWords.length)
+                ? drill3Session.reviewWords
+                : drill3Session.words;
+            if (!words || !words.length) {
+                exitDrill3Practice();
                 return;
             }
-            document.getElementById('drill3-review-view').style.display = 'none';
             startDrill3Practice(words);
         }
 
@@ -17391,6 +17755,7 @@ CONVERSATION RULES:
             drill3Session.idx = 0;
             drill3Session.order = drill3OrderMode;
             drill3Session.mode = drill3RecallMode;
+            drill3Session.stage = 'practice';
             drill3Session.awaitingNext = false;
             drill3Session.completedAt = 0;
             drill3Session.correctCount = 0;
@@ -17402,11 +17767,13 @@ CONVERSATION RULES:
             drill3Session.completedWordsCount = 0;
 
             document.getElementById('drill3-manage-view').style.display = 'none';
-            const revView = document.getElementById('drill3-review-view');
-            if (revView) revView.style.display = 'none';
+            const inlineRev = document.getElementById('drill3-inline-review');
+            if (inlineRev) inlineRev.style.display = 'none';
             document.getElementById('drill3-practice-view').style.display = 'block';
             document.getElementById('drill3-arena-card').style.display = 'block';
             document.getElementById('drill3-result-panel').style.display = 'none';
+            document.getElementById('drill3-stage-review')?.classList.remove('active');
+            document.getElementById('drill3-stage-practice')?.classList.add('active');
 
             syncSfxButtonsUI();
             syncMascotCompanionPosition('drill3');
@@ -17417,10 +17784,12 @@ CONVERSATION RULES:
             clearTimeout(drill3Session.autoNextTimer);
             drill3Session.autoNextTimer = null;
             drill3Session.awaitingNext = false;
+            drill3Session.stage = 'practice';
             document.getElementById('drill3-practice-view').style.display = 'none';
-            const revView = document.getElementById('drill3-review-view');
-            if (revView) revView.style.display = 'none';
+            const inlineRev = document.getElementById('drill3-inline-review');
+            if (inlineRev) inlineRev.style.display = 'none';
             document.getElementById('drill3-manage-view').style.display = 'block';
+            closeAllPopovers();
             syncMascotCompanionPosition('practice');
             renderDrill3ManageView();
         }
@@ -18135,6 +18504,12 @@ CONVERSATION RULES:
                     toggleArenaVisibility(false);
                     return;
                 }
+                const openPop = document.querySelector('.kp-popover.open');
+                if (openPop) {
+                    e.preventDefault();
+                    closeAllPopovers();
+                    return;
+                }
                 const cheat = document.getElementById('kana-cheat-modal');
                 if (cheat && cheat.classList.contains('open')) {
                     e.preventDefault();
@@ -18148,13 +18523,13 @@ CONVERSATION RULES:
             const activeTab = document.querySelector('.tab-content.active');
             if (!activeTab) return;
 
-            // Xử lý phím tắt cho Gõ 3 Ô (Ôn từ trước + Lặp 2 lần)
+            // Xử lý phím tắt cho Gõ 3 Ô (1. Ôn từ <-> 2. Luyện tập)
             if (activeTab.id === 'content-drill3') {
-                const d3Rev = document.getElementById('drill3-review-view');
-                if (d3Rev && d3Rev.style.display !== 'none') {
+                const d3View = document.getElementById('drill3-practice-view');
+                if (d3View && d3View.style.display !== 'none' && drill3Session.stage === 'review') {
                     if (e.key === 'Escape' || e.key === 'Esc') {
                         e.preventDefault();
-                        exitDrill3QuickReview();
+                        exitDrill3Practice();
                     } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.code === 'Space') {
                         e.preventDefault();
                         drill3ReviewStep(1);
@@ -18167,11 +18542,10 @@ CONVERSATION RULES:
                     } else if (e.key === 'Enter') {
                         if (e.isComposing || e.keyCode === 229) return;
                         e.preventDefault();
-                        startDrill3PracticeFromReview();
+                        setDrill3Stage('practice');
                     }
                     return;
                 }
-                const d3View = document.getElementById('drill3-practice-view');
                 const d3Arena = document.getElementById('drill3-arena-card');
                 if (d3View && d3View.style.display !== 'none' && d3Arena && d3Arena.style.display !== 'none') {
                     if (e.key === 'Tab') {
@@ -19093,6 +19467,9 @@ CONVERSATION RULES:
                 try { localStorage.setItem('kanapop_standby_hero', this.heroMode); } catch (e) {}
                 this.render();
             },
+            toggleHeroMode() {
+                this.setHeroMode(this.heroMode === 'study' ? 'pomo' : 'study');
+            },
             setPresetAndFocusPomo(mins) {
                 this.setHeroMode('pomo');
                 PomodoroTimer.setPreset(mins);
@@ -19100,25 +19477,29 @@ CONVERSATION RULES:
             },
             formatViDate(now = new Date()) {
                 const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
-                const hh = String(now.getHours()).padStart(2, '0');
-                const mm = String(now.getMinutes()).padStart(2, '0');
-                return `${days[now.getDay()]}, ${now.getDate()} tháng ${now.getMonth() + 1} · ${hh}:${mm}`;
+                return `${days[now.getDay()]}, ${now.getDate()} tháng ${now.getMonth() + 1}`;
             },
             render() {
                 const studyTxt = StudyTimeTracker.format(StudyTimeTracker.elapsedSec);
                 const pomoTxt = PomodoroTimer.format(Math.max(0, PomodoroTimer.remainSec));
                 const dateEl = document.getElementById('standby-date-line');
-                if (dateEl) dateEl.textContent = this.formatViDate(new Date());
+                if (dateEl) {
+                    const secTxt = this.heroMode === 'pomo' ? `Đã học ${studyTxt}` : `Đếm ngược ${pomoTxt}`;
+                    dateEl.textContent = `${this.formatViDate(new Date())} · ${secTxt}`;
+                }
                 const heroEl = document.getElementById('standby-hero-time');
                 if (heroEl) heroEl.textContent = this.heroMode === 'pomo' ? pomoTxt : studyTxt;
                 const sVal = document.getElementById('standby-study-val');
                 if (sVal) sVal.textContent = studyTxt;
                 const pVal = document.getElementById('standby-pomo-val');
                 if (pVal) pVal.textContent = pomoTxt;
-                document.getElementById('standby-pill-study')?.classList.toggle('active', this.heroMode === 'study');
-                document.getElementById('standby-pill-pomo')?.classList.toggle('active', this.heroMode === 'pomo');
+                const hdrTime = document.getElementById('header-standby-time');
+                if (hdrTime) {
+                    hdrTime.textContent = pomoTxt;
+                    hdrTime.style.display = PomodoroTimer.running ? 'inline' : 'none';
+                }
                 const pBtn = document.getElementById('standby-pomo-toggle');
-                if (pBtn) pBtn.textContent = PomodoroTimer.running ? '⏸ Tạm dừng đếm ngược' : '▶ Bắt đầu đếm ngược';
+                if (pBtn) pBtn.textContent = PomodoroTimer.running ? '⏸' : '▶';
                 const stopEl = document.getElementById('standby-stop-label');
                 if (stopEl && typeof JOURNEY_STOPS !== 'undefined' && typeof KanaWorldEngine !== 'undefined') {
                     const st = JOURNEY_STOPS[KanaWorldEngine.stopIndex || 0];
@@ -19168,16 +19549,20 @@ CONVERSATION RULES:
             const body = document.body;
             if (!body) return;
             const shouldHide = typeof forceState === 'boolean' ? forceState : !body.classList.contains('arena-hidden');
+            if (shouldHide) closeAllPopovers();
             body.classList.toggle('arena-hidden', shouldHide);
             const btn = document.getElementById('btn-hide-arena');
-            if (btn) btn.textContent = shouldHide ? 'Hiện khung' : 'Màn hình chờ';
+            if (btn) {
+                const sp = btn.querySelector('span');
+                if (sp) sp.textContent = shouldHide ? 'Quay lại' : 'Màn chờ';
+            }
             const overlay = document.getElementById('standby-lock-overlay');
             if (overlay) overlay.setAttribute('aria-hidden', shouldHide ? 'false' : 'true');
             if (shouldHide) {
                 try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
             } else {
                 const activeTab = document.querySelector('.tab-content.active');
-                if (activeTab && activeTab.id === 'content-drill3') {
+                if (activeTab && activeTab.id === 'content-drill3' && drill3Session.stage === 'practice') {
                     const targetId = !drill3Session.box1Done ? 'drill3-input-1' : 'drill3-input-2';
                     const d3Arena = document.getElementById('drill3-arena-card');
                     if (d3Arena && d3Arena.style.display !== 'none') document.getElementById(targetId)?.focus();
@@ -19445,7 +19830,7 @@ CONVERSATION RULES:
                 }, { passive: true });
                 window.addEventListener('click', (e) => {
                     const t = e.target;
-                    if (!t || (t.closest && t.closest('header, button, input, select, textarea, a, label, .word-card, .drill3-arena, .mascot-portrait-card, .stat-card, .panel, .session-setup, .pixel-buddy-bar, .study-dock, .kp-modal-overlay, .arena-restore-pill, #standby-lock-overlay .standby-dual-pills, #standby-lock-overlay .standby-ctrl-row, #standby-lock-overlay .standby-bottom-unlock'))) return;
+                    if (!t || (t.closest && t.closest('header, button, input, select, textarea, a, label, .word-card, .drill3-arena, .drill3-review-card, .mascot-portrait-card, .stat-card, .panel, .session-setup, .pixel-buddy-bar, .kp-popover, .study-dock, .kp-modal-overlay, .arena-restore-pill, #standby-lock-overlay .standby-top-stack, #standby-lock-overlay .standby-bottom-unlock'))) return;
                     if (!this.lay) return;
                     const iw = window.innerWidth || 1;
                     const ih = window.innerHeight || 1;
