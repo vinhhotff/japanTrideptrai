@@ -7510,19 +7510,310 @@
             text-align: right;
         }
 
-        /* Smooth Hide/Show Arena */
+        /* Smooth Hide/Show Arena -> macOS Standby Lock Screen */
+        header,
+        .container,
+        #study-dock,
         #pixel-buddy-bar,
         #content-practice,
         #content-drill3 {
-            transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: opacity 0.32s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
+        body.arena-hidden header {
+            opacity: 0 !important;
+            transform: translateY(-14px) !important;
+            pointer-events: none !important;
+        }
+
+        body.arena-hidden .container,
+        body.arena-hidden #study-dock,
+        body.arena-hidden #arena-restore-pill,
         body.arena-hidden #pixel-buddy-bar,
         body.arena-hidden #content-practice,
         body.arena-hidden #content-drill3 {
             opacity: 0 !important;
             transform: translateY(16px) scale(0.985) !important;
             pointer-events: none !important;
+        }
+
+        /* macOS Sonoma-inspired Standby Lock-Screen Overlay */
+        #standby-lock-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1300;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: clamp(36px, 7vh, 76px) 20px clamp(24px, 4.5vh, 42px);
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.34s ease, visibility 0.34s ease;
+            background: radial-gradient(ellipse at 50% 18%, rgba(15, 23, 42, 0.22), transparent 58%);
+        }
+
+        body.arena-hidden #standby-lock-overlay {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .standby-top-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            text-align: center;
+            user-select: none;
+        }
+
+        .standby-date-line {
+            font-family: -apple-system, BlinkMacSystemFont, 'Nunito', sans-serif;
+            font-size: clamp(0.98rem, 1.65vw, 1.24rem);
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.92);
+            letter-spacing: 0.01em;
+            text-shadow: 0 2px 14px rgba(10, 16, 36, 0.48);
+        }
+
+        .standby-hero-time {
+            font-family: -apple-system, BlinkMacSystemFont, 'Nunito', sans-serif;
+            font-size: clamp(4.4rem, 10.5vw, 7.1rem);
+            font-weight: 800;
+            line-height: 0.96;
+            letter-spacing: -0.035em;
+            font-variant-numeric: tabular-nums;
+            color: rgba(255, 255, 255, 0.92);
+            text-shadow: 0 8px 30px rgba(10, 16, 38, 0.38);
+            margin: 2px 0 8px;
+        }
+
+        .standby-dual-pills {
+            pointer-events: auto;
+            display: inline-flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .standby-mode-pill {
+            padding: 6px 15px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(15, 23, 42, 0.32);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            color: rgba(255, 255, 255, 0.86);
+            font-family: -apple-system, BlinkMacSystemFont, 'Nunito', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .standby-mode-pill:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .standby-mode-pill.active {
+            background: rgba(255, 255, 255, 0.28);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.65);
+            box-shadow: 0 4px 18px rgba(10, 16, 36, 0.26);
+        }
+
+        .standby-ctrl-row {
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 6px;
+            opacity: 0.78;
+            transition: opacity 0.2s ease;
+        }
+
+        .standby-ctrl-row:hover {
+            opacity: 1;
+        }
+
+        .standby-ctrl-btn {
+            padding: 4px 11px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: rgba(15, 23, 42, 0.32);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Nunito', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.15s ease;
+        }
+
+        .standby-ctrl-btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+            transform: translateY(-1px);
+        }
+
+        .standby-bottom-unlock {
+            pointer-events: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .standby-avatar-ring {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.24);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1.5px solid rgba(255, 255, 255, 0.52);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 20px rgba(10, 16, 36, 0.28);
+        }
+
+        #standby-pet-canvas {
+            width: 28px;
+            height: 28px;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        .standby-user-label {
+            font-family: -apple-system, BlinkMacSystemFont, 'Nunito', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.94);
+            text-shadow: 0 2px 10px rgba(10, 16, 36, 0.55);
+        }
+
+        .standby-unlock-pill {
+            padding: 7px 22px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            background: rgba(255, 255, 255, 0.24);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Nunito', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 22px rgba(10, 16, 36, 0.28);
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        .standby-unlock-pill:hover {
+            background: rgba(255, 255, 255, 0.36);
+            transform: translateY(-1px);
+        }
+
+        /* Drill 3 Post-Typing Meaning Reveal, Pause Banner & Quick Review Card */
+        @keyframes drill3RevealPop {
+            0% { opacity: 0; transform: translateY(6px) scale(0.985); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .drill3-meaning-ribbon.is-hidden-while-typing {
+            display: none !important;
+        }
+
+        .drill3-meaning-ribbon.is-revealed {
+            animation: drill3RevealPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+            background: rgba(16, 185, 129, 0.12);
+            border: 2px solid rgba(16, 185, 129, 0.45);
+            border-radius: 16px;
+            padding: 12px 18px;
+            margin: 4px 0 16px;
+        }
+
+        .drill3-reading-pause-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 10px 16px;
+            margin-top: 12px;
+            border-radius: 14px;
+            background: rgba(16, 185, 129, 0.14);
+            border: 2px solid #10b981;
+            color: var(--ink);
+            font-size: 0.9rem;
+            font-weight: 800;
+            animation: drill3RevealPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .drill3-review-card {
+            background: rgba(255, 255, 255, var(--surface-alpha));
+            backdrop-filter: blur(var(--surface-blur)) saturate(1.14);
+            -webkit-backdrop-filter: blur(var(--surface-blur)) saturate(1.14);
+            border: 3px solid var(--border-ink);
+            border-radius: 22px;
+            box-shadow: 0 7px 0 var(--border-ink);
+            padding: clamp(22px, 4vw, 36px);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .drill3-review-kanji {
+            font-family: 'Noto Sans JP', sans-serif;
+            font-size: clamp(2.8rem, 6vw, 4.4rem);
+            font-weight: 900;
+            color: var(--ink);
+            line-height: 1.15;
+        }
+
+        .drill3-review-hira {
+            font-family: 'Noto Sans JP', sans-serif;
+            font-size: clamp(1.35rem, 2.8vw, 1.9rem);
+            font-weight: 800;
+            color: var(--accent-dark);
+        }
+
+        .drill3-review-meaning {
+            font-size: clamp(1.18rem, 2.4vw, 1.55rem);
+            font-weight: 800;
+            color: var(--ink);
+            margin-top: 2px;
+        }
+
+        .drill3-review-phrase {
+            font-family: 'Noto Sans JP', sans-serif;
+            font-size: 1rem;
+            color: var(--text2);
+            background: rgba(255, 255, 255, 0.58);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 8px 16px;
+            max-width: 100%;
+        }
+
+        .dock-study-elapsed-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: var(--text2);
+            padding: 4px 8px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.58);
+            border: 1.5px solid var(--border);
+            font-variant-numeric: tabular-nums;
         }
 
         .arena-restore-pill {
@@ -7774,7 +8065,7 @@
                 <button type="button" class="pixel-switch-btn" id="btn-ui-style" onclick="cycleUiStyle()" title="Đổi kiểu nét viền Comic / 8-Bit / Mềm">Nét: Comic</button>
                 <button type="button" class="pixel-switch-btn" id="btn-world-scene" onclick="cycleWorldScene()" title="Đổi khung cảnh nền Nhật Bản động">Cảnh: Bình minh</button>
                 <button type="button" class="pixel-switch-btn" id="btn-glass-alpha" onclick="cycleSurfaceAlpha()" title="Chỉnh độ trong suốt thẻ &amp; modal để ngắm background">Kính: 74%</button>
-                <button type="button" class="pixel-switch-btn" id="btn-hide-arena" onclick="toggleArenaVisibility()" title="Ẩn tạm khung luyện gõ để ngắm toàn cảnh background">Ẩn khung</button>
+                <button type="button" class="pixel-switch-btn" id="btn-hide-arena" onclick="toggleArenaVisibility()" title="Mở màn hình chờ đồng hồ học tập &amp; đếm ngược">Màn hình chờ</button>
                 <button type="button" class="pixel-switch-btn" onclick="cyclePixelBuddyPet()">Đổi Pet</button>
             </div>
         </div>
@@ -7784,7 +8075,7 @@
             <div id="session-setup-view" class="session-setup">
                 <div class="setup-top-row">
                     <h2>Bắt đầu luyện tập</h2>
-                    <button type="button" class="arena-hide-btn" onclick="toggleArenaVisibility()" title="Ẩn giao diện luyện gõ để ngắm nền">Ẩn khung</button>
+                    <button type="button" class="arena-hide-btn" onclick="toggleArenaVisibility()" title="Mở màn hình chờ đồng hồ học tập &amp; đếm ngược">Màn hình chờ</button>
                 </div>
                 <p>Gõ đúng cách đọc (romaji → hiragana) của từ hiển thị. Nhấn <strong>Enter</strong> để kiểm tra, nhấn
                     <strong>Enter</strong> lần nữa để từ tiếp theo.
@@ -7843,7 +8134,7 @@
                                     </div>
                                     <button type="button" class="sfx-toggle-btn on" id="practice-sfx-btn" onclick="toggleTypingSfx()" title="Bật / tắt âm phím 8-bit">Âm phím: Bật</button>
                                     <button type="button" class="sfx-toggle-btn" onclick="openKanaCheatModal()" title="Xem bảng tra Hiragana / Romaji">Bảng Kana</button>
-                                    <button type="button" class="arena-hide-btn" onclick="toggleArenaVisibility()" title="Ẩn giao diện luyện gõ để ngắm nền">Ẩn khung</button>
+                                    <button type="button" class="arena-hide-btn" onclick="toggleArenaVisibility()" title="Mở màn hình chờ đồng hồ học tập &amp; đếm ngược">Màn hình chờ</button>
                                 </div>
                             </div>
                             <div class="word-parts-info" id="word-parts-info"></div>
@@ -8300,9 +8591,11 @@
                                 <button type="button" class="drill3-order-btn active" id="drill3-order-seq" onclick="setDrill3Order('order')">Theo thứ tự</button>
                                 <button type="button" class="drill3-order-btn" id="drill3-order-rand" onclick="setDrill3Order('random')">Ngẫu nhiên</button>
                             </div>
+                            <button type="button" class="drill3-btn" onclick="startDrill3QuickReview()">Ôn từ trước</button>
                             <button type="button" class="drill3-btn" id="btn-drill3-due-review" onclick="startDrill3DueReview()">Ôn từ cần nhớ</button>
                             <button type="button" class="drill3-btn drill3-btn-primary" onclick="startDrill3Practice()">Bắt đầu luyện tập</button>
-                            <button type="button" class="arena-hide-btn" onclick="toggleArenaVisibility()" title="Ẩn giao diện Gõ 3 Ô để ngắm nền">Ẩn khung</button>
+                            <button type="button" class="drill3-btn" onclick="transferDrill3ToMainPractice('manage')" title="Đưa danh sách từ đang chọn sang tab Luyện gõ 1 ô">Qua Luyện gõ →</button>
+                            <button type="button" class="arena-hide-btn" onclick="toggleArenaVisibility()" title="Mở màn hình chờ đồng hồ học tập &amp; đếm ngược">Màn hình chờ</button>
                         </div>
                     </div>
 
@@ -8422,6 +8715,38 @@
                     <div id="drill3-table-container"></div>
                 </div>
 
+                <!-- SUB-VIEW A2: QUICK REVIEW BEFORE PRACTICE -->
+                <div id="drill3-review-view" style="display:none;">
+                    <div class="drill3-top-bar">
+                        <div class="drill3-top-left">
+                            <button type="button" class="drill3-btn" onclick="exitDrill3QuickReview()" title="Quay lại bảng (Esc)">← Quay lại bảng (Esc)</button>
+                            <span class="drill3-counter" id="drill3-rev-counter">1 / 10</span>
+                        </div>
+                        <div class="drill3-top-right">
+                            <button type="button" class="drill3-btn" style="padding:5px 11px;" onclick="playDrill3ReviewAudio()" title="Nghe phát âm (F2)">Nghe (F2)</button>
+                            <button type="button" class="drill3-btn" style="padding:5px 11px;" onclick="transferDrill3ToMainPractice('review')" title="Chuyển bộ từ đang ôn sang tab Luyện gõ 1 ô">Qua Luyện gõ 1 ô →</button>
+                            <button type="button" class="drill3-btn drill3-btn-primary" style="padding:6px 14px;" onclick="startDrill3PracticeFromReview()">Đã ôn xong → Bắt đầu Luyện tập (Enter)</button>
+                        </div>
+                    </div>
+                    <div class="drill3-review-card">
+                        <span class="drill3-word-num" id="drill3-rev-num">TỪ #41</span>
+                        <div class="drill3-review-kanji" id="drill3-rev-kanji">解放</div>
+                        <div class="drill3-review-hira" id="drill3-rev-hira">かいほう</div>
+                        <span class="drill3-hanviet-badge" id="drill3-rev-hv">GIẢI PHÓNG</span>
+                        <div class="drill3-review-meaning" id="drill3-rev-meaning">Giải phóng</div>
+                        <div class="drill3-review-phrase" id="drill3-rev-phrase">残業から解放される</div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:8px;">
+                            <button type="button" class="drill3-btn" onclick="drill3ReviewStep(-1)">← Từ trước (←)</button>
+                            <button type="button" class="drill3-btn" onclick="playDrill3ReviewAudio()">Nghe lại (F2)</button>
+                            <button type="button" class="drill3-btn" onclick="drill3ReviewStep(1)">Từ tiếp theo (Space / →) →</button>
+                        </div>
+                        <div style="margin-top:8px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+                            <button type="button" class="drill3-btn drill3-btn-primary" style="padding:9px 20px;" onclick="startDrill3PracticeFromReview()">Đã ôn xong → Vào Gõ 3 Ô (Enter)</button>
+                            <button type="button" class="drill3-btn" style="padding:9px 16px;" onclick="transferDrill3ToMainPractice('review')">Chuyển sang Luyện gõ 1 ô →</button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- SUB-VIEW B: 3-BOX PRACTICE ARENA -->
                 <div id="drill3-practice-view" style="display:none;">
                     <div class="drill3-top-bar">
@@ -8453,7 +8778,8 @@
                             <button type="button" class="sfx-toggle-btn on" id="drill3-mascot-toggle-btn" onclick="toggleDrill3Mascot()" title="Ẩn / hiện nhân vật 3D đồng hành">Nhân vật 3D</button>
                             <button type="button" class="sfx-toggle-btn" onclick="openKanaCheatModal()" title="Xem bảng tra Hiragana / Romaji">Bảng Kana</button>
                             <button type="button" class="drill3-btn" style="padding:5px 11px;" onclick="playDrill3Audio()" title="Nghe phát âm (F2)">Nghe (F2)</button>
-                            <button type="button" class="arena-hide-btn" onclick="toggleArenaVisibility()" title="Ẩn giao diện Gõ 3 Ô để ngắm nền">Ẩn khung</button>
+                            <button type="button" class="drill3-btn" style="padding:5px 11px;" onclick="transferDrill3ToMainPractice('practice')" title="Chuyển bộ từ đang ôn sang Luyện gõ 1 ô">Qua Luyện gõ →</button>
+                            <button type="button" class="arena-hide-btn" onclick="toggleArenaVisibility()" title="Mở màn hình chờ đồng hồ học tập &amp; đếm ngược">Màn hình chờ</button>
                         </div>
                     </div>
 
@@ -8473,12 +8799,13 @@
                                     <span style="font-size:0.8rem; color:var(--text3);">Gõ Romaji tự ra Hiragana &amp; kiểm tra từng chữ &middot; Chỉ dùng bàn phím</span>
                                 </div>
 
-                                <!-- FLOATING MEANING TEXT (NO SEPARATE BOX) -->
-                                <div class="drill3-meaning-ribbon" id="drill3-meaning-ribbon">
+                                <!-- REVEALED ONLY AFTER FINISHING BOTH BOXES -->
+                                <div class="drill3-meaning-ribbon is-hidden-while-typing" id="drill3-meaning-ribbon">
                                     <span class="drill3-meaning-eyebrow">
-                                        <span>Nghĩa</span>
-                                        <span id="drill3-status-3">Chỉ hiển thị</span>
+                                        <span>Nghĩa &amp; cách đọc</span>
+                                        <span id="drill3-status-3"></span>
                                     </span>
+                                    <div id="drill3-meaning-reading-sub" style="font-size:0.95rem; font-weight:800; color:var(--accent-dark);"></div>
                                     <div class="drill3-meaning-main" id="drill3-meaning-text">Giải phóng</div>
                                 </div>
 
@@ -8524,12 +8851,18 @@
                                 </div>
 
                                 <!-- SLIM PHRASE STRIP BELOW THE 2 BOXES -->
-                                <div class="drill3-phrase-strip" id="drill3-phrase-wrap">
+                                <div class="drill3-phrase-strip" id="drill3-phrase-wrap" style="display:none;">
                                     <div class="drill3-phrase-strip-left">
                                         <span class="drill3-phrase-strip-label">Cụm nhớ nhanh</span>
                                         <span class="drill3-phrase-text" id="drill3-phrase-text">残業から解放される</span>
                                     </div>
                                     <button type="button" class="drill3-icon-btn" style="opacity:1; padding:3px 10px; font-size:0.74rem; font-weight:800;" onclick="playDrill3PhraseAudio()" title="Nghe cụm nhớ nhanh (F3)">Nghe (F3)</button>
+                                </div>
+
+                                <!-- PAUSE-TO-READ BANNER AFTER COMPLETING BOX 2 -->
+                                <div class="drill3-reading-pause-banner" id="drill3-reading-pause-banner" style="display:none;">
+                                    <span>✓ Đã gõ xong! Dừng đọc nghĩa &amp; ví dụ — nhấn Enter lần nữa để qua từ sau</span>
+                                    <button type="button" class="drill3-btn drill3-btn-primary" id="btn-drill3-next-word" onclick="drill3NextWord()">Từ tiếp theo (Enter) →</button>
                                 </div>
 
                                 <div class="drill3-arena-actions">
@@ -8559,7 +8892,8 @@
                                     <div class="drill3-table-card" id="drill3-res-review-table"></div>
                                 </div>
                                 <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
-                                    <button type="button" class="drill3-btn drill3-btn-primary" id="btn-drill3-retry-missed" style="display:none;" onclick="retryDrill3Missed()">Luyện lại từ bỏ qua / sai</button>
+                                    <button type="button" class="drill3-btn drill3-btn-primary" onclick="transferDrill3ToMainPractice('practice')">Qua Luyện tập (Luyện gõ 1 ô) →</button>
+                                    <button type="button" class="drill3-btn" id="btn-drill3-retry-missed" style="display:none;" onclick="retryDrill3Missed()">Luyện lại từ bỏ qua / sai</button>
                                     <button type="button" class="drill3-btn" onclick="restartDrill3Practice()">Luyện lại toàn bộ</button>
                                     <button type="button" class="drill3-btn" onclick="exitDrill3Practice()">Quay lại bảng</button>
                                 </div>
@@ -8848,6 +9182,10 @@
             <span id="study-dock-mini-time" style="color:var(--accent-dark);">25:00</span>
         </div>
         <div class="study-dock-body">
+            <div class="dock-study-elapsed-row">
+                <span>Thời gian học hôm nay</span>
+                <span id="dock-study-elapsed" style="color:var(--accent-dark);">00:00</span>
+            </div>
             <div class="pomo-time" id="pomo-display">25:00</div>
             <div class="dock-pill-row">
                 <button type="button" class="dock-mini-btn" onclick="PomodoroTimer.setPreset(25)">25m</button>
@@ -8858,6 +9196,7 @@
                 <button type="button" class="drill3-btn drill3-btn-primary" style="padding:5px 12px; font-size:0.78rem;" id="btn-pomo-start" onclick="PomodoroTimer.toggle()">Bắt đầu</button>
                 <button type="button" class="drill3-btn" style="padding:5px 10px; font-size:0.78rem;" onclick="PomodoroTimer.reset()">Đặt lại</button>
             </div>
+            <button type="button" class="dock-mini-btn" style="width:100%; padding:6px 10px;" onclick="toggleArenaVisibility(true)">Mở màn hình chờ</button>
             <div style="font-family:'Pixelify Sans',monospace; font-size:0.72rem; font-weight:700; color:var(--text3); text-align:center; margin-top:2px;">NHẠC NỀN TẬP TRUNG</div>
             <div class="dock-pill-row">
                 <button type="button" class="dock-mini-btn active" id="amb-off" onclick="AmbientAudioEngine.setMode('off')">Tắt</button>
@@ -8874,6 +9213,33 @@
                 <input type="range" id="dock-alpha-slider" min="20" max="96" value="74" style="flex:1; accent-color:var(--accent);" oninput="setSurfaceAlpha(this.value / 100)">
                 <span class="dock-alpha-val" id="dock-alpha-val">74%</span>
             </div>
+        </div>
+    </div>
+
+    <!-- MACOS STANDBY LOCK-SCREEN OVERLAY (STUDY + COUNTDOWN CLOCK) -->
+    <div id="standby-lock-overlay" aria-hidden="true">
+        <div class="standby-top-stack">
+            <div class="standby-date-line" id="standby-date-line">Thứ Năm, 24 tháng 12</div>
+            <div class="standby-hero-time" id="standby-hero-time">00:00</div>
+            <div class="standby-dual-pills">
+                <button type="button" class="standby-mode-pill active" id="standby-pill-study" onclick="StandbyScreen.setHeroMode('study')">Thời gian học · <span id="standby-study-val">00:00</span></button>
+                <button type="button" class="standby-mode-pill" id="standby-pill-pomo" onclick="StandbyScreen.setHeroMode('pomo')">Đếm ngược · <span id="standby-pomo-val">25:00</span></button>
+            </div>
+            <div class="standby-ctrl-row">
+                <button type="button" class="standby-ctrl-btn" id="standby-pomo-toggle" onclick="PomodoroTimer.toggle()">▶ Bắt đầu đếm ngược</button>
+                <button type="button" class="standby-ctrl-btn" onclick="StandbyScreen.setPresetAndFocusPomo(15)">15p</button>
+                <button type="button" class="standby-ctrl-btn" onclick="StandbyScreen.setPresetAndFocusPomo(25)">25p</button>
+                <button type="button" class="standby-ctrl-btn" onclick="StandbyScreen.setPresetAndFocusPomo(45)">45p</button>
+                <button type="button" class="standby-ctrl-btn" onclick="PomodoroTimer.addMinutes(5)">+5p</button>
+                <button type="button" class="standby-ctrl-btn" onclick="PomodoroTimer.reset()">↺ Đặt lại</button>
+            </div>
+        </div>
+        <div class="standby-bottom-unlock">
+            <div class="standby-avatar-ring">
+                <canvas id="standby-pet-canvas" width="24" height="24"></canvas>
+            </div>
+            <div class="standby-user-label" id="standby-stop-label">KanaPop · Hành trình Nhật Bản</div>
+            <button type="button" class="standby-unlock-pill" onclick="toggleArenaVisibility(false)">Quay lại luyện tập (Nhấn Esc)</button>
         </div>
     </div>
 
@@ -9042,12 +9408,19 @@
 
         let drill3ShowMascot = localStorage.getItem('kanapop_drill3_mascot') !== 'false';
 
-        // ========== TACTILE 8-BIT TYPING SFX (WEB AUDIO API, NO EXTERNAL FILES) ==========
+        // ========== TACTILE CREAMY MECHANICAL & 8-BIT TYPING SFX (WEB AUDIO API, NO EXTERNAL FILES) ==========
         const TypingSFX = {
-            enabled: localStorage.getItem('kanapop_sfx_enabled') !== 'false',
+            profile: localStorage.getItem('kanapop_sfx_profile') || (localStorage.getItem('kanapop_sfx_enabled') === 'false' ? 'off' : 'cream'),
             ctx: null,
+            noiseBuf: null,
+            noiseCtx: null,
+            _lastKeydownAt: 0,
+            get enabled() { return this.profile !== 'off'; },
+            set enabled(val) {
+                this.profile = val ? (this.profile === 'off' ? 'cream' : this.profile) : 'off';
+            },
             ensureCtx() {
-                if (!this.enabled) return null;
+                if (this.profile === 'off') return null;
                 if (!this.ctx) {
                     const AC = window.AudioContext || window.webkitAudioContext;
                     if (!AC) return null;
@@ -9057,6 +9430,21 @@
                     this.ctx.resume().catch(() => {});
                 }
                 return this.ctx;
+            },
+            ensureNoiseBuf(ctx) {
+                if (this.noiseBuf && this.noiseCtx === ctx) return this.noiseBuf;
+                const len = Math.floor(ctx.sampleRate * 0.12);
+                const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+                const data = buf.getChannelData(0);
+                let prev = 0;
+                for (let i = 0; i < len; i++) {
+                    const raw = Math.random() * 2 - 1;
+                    prev = prev * 0.45 + raw * 0.55;
+                    data[i] = prev;
+                }
+                this.noiseBuf = buf;
+                this.noiseCtx = ctx;
+                return buf;
             },
             tone(freq, dur = 0.06, type = 'triangle', gainPeak = 0.045, delay = 0, slideTo = null) {
                 const ctx = this.ensureCtx();
@@ -9075,43 +9463,182 @@
                 osc.start(t);
                 osc.stop(t + dur + 0.02);
             },
-            playKey() {
+            playCreamKey(kind = 'normal') {
+                const ctx = this.ensureCtx();
+                if (!ctx) return;
+                const t = ctx.currentTime;
+                const v = 0.94 + Math.random() * 0.12;
+                let fStart = 238 * v, fEnd = 78, bpFreq = 1180 * v, bodyGain = 0.19, popGain = 0.165, dur = 0.042;
+                if (kind === 'enter') {
+                    fStart = 190 * v; fEnd = 62; bpFreq = 950 * v; bodyGain = 0.24; popGain = 0.20; dur = 0.052;
+                } else if (kind === 'space') {
+                    fStart = 182 * v; fEnd = 64; bpFreq = 890 * v; bodyGain = 0.22; popGain = 0.18; dur = 0.048;
+                } else if (kind === 'backspace') {
+                    fStart = 205 * v; fEnd = 70; bpFreq = 980 * v; bodyGain = 0.19; popGain = 0.16; dur = 0.044;
+                }
+                // 1) Bottom-out body thock ("bộp")
+                const body = ctx.createOscillator();
+                const bGain = ctx.createGain();
+                body.type = 'sine';
+                body.frequency.setValueAtTime(fStart, t);
+                body.frequency.exponentialRampToValueAtTime(fEnd, t + dur);
+                bGain.gain.setValueAtTime(0.0001, t);
+                bGain.gain.linearRampToValueAtTime(bodyGain, t + 0.0018);
+                bGain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                body.connect(bGain);
+                bGain.connect(ctx.destination);
+                body.start(t);
+                body.stop(t + dur + 0.01);
+
+                // 2) POM stem clack ("lộp") via warm filtered noise
+                const nBuf = this.ensureNoiseBuf(ctx);
+                const noise = ctx.createBufferSource();
+                noise.buffer = nBuf;
+                const bp = ctx.createBiquadFilter();
+                bp.type = 'bandpass';
+                bp.frequency.setValueAtTime(bpFreq, t);
+                bp.Q.value = 2.0;
+                const lp = ctx.createBiquadFilter();
+                lp.type = 'lowpass';
+                lp.frequency.setValueAtTime(2450, t);
+                const pGain = ctx.createGain();
+                pGain.gain.setValueAtTime(0.0001, t);
+                pGain.gain.linearRampToValueAtTime(popGain, t + 0.0012);
+                pGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.021);
+                noise.connect(bp);
+                bp.connect(lp);
+                lp.connect(pGain);
+                pGain.connect(ctx.destination);
+                noise.start(t);
+                noise.stop(t + 0.028);
+
+                // 3) Tactile dome pop
+                const dome = ctx.createOscillator();
+                const dGain = ctx.createGain();
+                dome.type = 'triangle';
+                dome.frequency.setValueAtTime(760 * v, t);
+                dome.frequency.exponentialRampToValueAtTime(290 * v, t + 0.012);
+                dGain.gain.setValueAtTime(0.0001, t);
+                dGain.gain.linearRampToValueAtTime(0.065, t + 0.0012);
+                dGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.012);
+                dome.connect(dGain);
+                dGain.connect(ctx.destination);
+                dome.start(t);
+                dome.stop(t + 0.018);
+
+                // 4) Subtle key-up return micro-thock (+25ms)
+                const upT = t + 0.025;
+                const upNoise = ctx.createBufferSource();
+                upNoise.buffer = nBuf;
+                const upBp = ctx.createBiquadFilter();
+                upBp.type = 'bandpass';
+                upBp.frequency.setValueAtTime(bpFreq * 0.82, upT);
+                upBp.Q.value = 1.7;
+                const upNGain = ctx.createGain();
+                upNGain.gain.setValueAtTime(0.0001, upT);
+                upNGain.gain.linearRampToValueAtTime(0.036, upT + 0.0015);
+                upNGain.gain.exponentialRampToValueAtTime(0.0001, upT + 0.013);
+                upNoise.connect(upBp);
+                upBp.connect(upNGain);
+                upNGain.connect(ctx.destination);
+                upNoise.start(upT);
+                upNoise.stop(upT + 0.02);
+
+                const upBody = ctx.createOscillator();
+                const upBGain = ctx.createGain();
+                upBody.type = 'sine';
+                upBody.frequency.setValueAtTime(165 * v, upT);
+                upBody.frequency.exponentialRampToValueAtTime(72, upT + 0.018);
+                upBGain.gain.setValueAtTime(0.0001, upT);
+                upBGain.gain.linearRampToValueAtTime(0.038, upT + 0.0015);
+                upBGain.gain.exponentialRampToValueAtTime(0.0001, upT + 0.018);
+                upBody.connect(upBGain);
+                upBGain.connect(ctx.destination);
+                upBody.start(upT);
+                upBody.stop(upT + 0.024);
+            },
+            playKey(kind = 'normal') {
+                if (this.profile === 'off') return;
+                if (this.profile === 'cream') {
+                    this.playCreamKey(kind);
+                    return;
+                }
                 const pitch = 440 + Math.random() * 90;
                 this.tone(pitch, 0.036, 'triangle', 0.028, 0, pitch * 0.72);
             },
             playStep() {
+                if (this.profile === 'off') return;
+                if (this.profile === 'cream') {
+                    this.tone(440, 0.065, 'sine', 0.04, 0, 587.33);
+                    this.tone(587.33, 0.075, 'sine', 0.032, 0.045);
+                    return;
+                }
                 this.tone(587.33, 0.08, 'sine', 0.045, 0, 783.99);
             },
             playCorrect() {
+                if (this.profile === 'off') return;
+                if (this.profile === 'cream') {
+                    this.tone(523.25, 0.14, 'sine', 0.045, 0);
+                    this.tone(659.25, 0.16, 'sine', 0.04, 0.05);
+                    this.tone(783.99, 0.22, 'sine', 0.042, 0.10);
+                    return;
+                }
                 this.tone(523.25, 0.09, 'triangle', 0.05, 0);
                 this.tone(783.99, 0.14, 'triangle', 0.05, 0.065);
             },
             playCombo(streak = 5) {
+                if (this.profile === 'off') return;
                 const base = streak >= 10 ? 659.25 : 523.25;
+                if (this.profile === 'cream') {
+                    this.tone(base, 0.12, 'sine', 0.042, 0);
+                    this.tone(base * 1.25, 0.12, 'sine', 0.04, 0.055);
+                    this.tone(base * 1.5, 0.20, 'sine', 0.048, 0.11);
+                    return;
+                }
                 this.tone(base, 0.085, 'square', 0.026, 0);
                 this.tone(base * 1.25, 0.085, 'square', 0.026, 0.055);
                 this.tone(base * 1.5, 0.14, 'triangle', 0.05, 0.11);
             },
             playWrong() {
-                this.tone(210, 0.11, 'sawtooth', 0.028, 0, 145);
+                if (this.profile === 'off') return;
+                this.tone(210, 0.11, this.profile === 'cream' ? 'triangle' : 'sawtooth', 0.028, 0, 145);
             }
         };
 
+        // Zero-latency global creamy keystroke hook for physical keyboards
+        document.addEventListener('keydown', (e) => {
+            const t = e.target;
+            if (!t || !t.matches || !t.matches('input[type="text"], input:not([type]), textarea')) return;
+            if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+            if (['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab', 'Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+            if (/^F\d{1,2}$/.test(e.key)) return;
+            const kind = e.key === 'Enter' ? 'enter' : (e.key === ' ' ? 'space' : (e.key === 'Backspace' ? 'backspace' : 'normal'));
+            TypingSFX._lastKeydownAt = Date.now();
+            TypingSFX.playKey(kind);
+        }, true);
+
         function syncSfxButtonsUI() {
-            const on = TypingSFX.enabled;
+            const labelMap = { cream: 'Âm phím: Cream', pixel8: 'Âm phím: 8-Bit', off: 'Âm phím: Tắt' };
+            const on = TypingSFX.profile !== 'off';
+            const txt = labelMap[TypingSFX.profile] || 'Âm phím: Cream';
             ['practice-sfx-btn', 'drill3-sfx-btn'].forEach(id => {
                 const btn = document.getElementById(id);
                 if (!btn) return;
                 btn.classList.toggle('on', on);
-                btn.textContent = on ? 'Âm phím: Bật' : 'Âm phím: Tắt';
+                btn.textContent = txt;
+                btn.title = 'Đổi kiểu âm phím: Cream / 8-Bit / Tắt';
             });
         }
 
         function toggleTypingSfx() {
-            TypingSFX.enabled = !TypingSFX.enabled;
-            localStorage.setItem('kanapop_sfx_enabled', String(TypingSFX.enabled));
+            const order = ['cream', 'pixel8', 'off'];
+            const idx = order.indexOf(TypingSFX.profile);
+            TypingSFX.profile = order[(idx + 1) % order.length];
+            localStorage.setItem('kanapop_sfx_profile', TypingSFX.profile);
+            localStorage.setItem('kanapop_sfx_enabled', String(TypingSFX.profile !== 'off'));
             syncSfxButtonsUI();
-            if (TypingSFX.enabled) TypingSFX.playStep();
+            if (TypingSFX.profile === 'cream') TypingSFX.playCreamKey('enter');
+            else if (TypingSFX.profile === 'pixel8') TypingSFX.playStep();
         }
 
         function syncDrill3MascotToggleUI() {
@@ -12531,11 +13058,11 @@
                 }
             }
 
-            // Mascot 3D & tactile 8-bit SFX reaction on typing
+            // Mascot 3D & tactile typing SFX reaction (keydown hook handles physical keyboards)
             if (value.length > 0) {
                 onMascotTypingHit(isValid);
-                if (value.length > lastInputVal.length && typeof TypingSFX !== 'undefined') {
-                    TypingSFX.playKey();
+                if (value.length > lastInputVal.length && typeof TypingSFX !== 'undefined' && (Date.now() - (TypingSFX._lastKeydownAt || 0) > 75)) {
+                    TypingSFX.playKey('normal');
                 }
             }
 
@@ -16197,6 +16724,10 @@ CONVERSATION RULES:
             mode: 'standard',
             box1Done: false,
             box2Done: false,
+            awaitingNext: false,
+            completedAt: 0,
+            reviewWords: [],
+            reviewIdx: 0,
             hintShown: false,
             correctCount: 0,
             skipCount: 0,
@@ -16671,7 +17202,164 @@ CONVERSATION RULES:
             }
         }
 
-        // ========== 3-BOX PRACTICE ENGINE ==========
+        // ========== 3-BOX QUICK REVIEW & PRACTICE ENGINE ==========
+        function getDrill3TargetWords() {
+            const filtered = getFilteredDrill3List();
+            let list = [];
+            if (drill3SelectedKeys.size > 0) {
+                list = filtered.filter(({ key }) => drill3SelectedKeys.has(key)).map(({ item }) => ({ ...item }));
+            } else {
+                list = filtered.map(({ item }) => ({ ...item }));
+            }
+            if (drill3OrderMode === 'random' && list.length > 1) {
+                for (let i = list.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [list[i], list[j]] = [list[j], list[i]];
+                }
+            }
+            return list;
+        }
+
+        function startDrill3QuickReview(customList = null) {
+            const words = (Array.isArray(customList) && customList.length > 0)
+                ? customList.map(it => ({ ...it }))
+                : getDrill3TargetWords();
+            if (!words.length) {
+                showToast('Chưa có từ vựng nào để ôn!', 'error');
+                return;
+            }
+            drill3Session.reviewWords = words;
+            drill3Session.reviewIdx = 0;
+            clearTimeout(drill3Session.autoNextTimer);
+            drill3Session.autoNextTimer = null;
+            document.getElementById('drill3-manage-view').style.display = 'none';
+            document.getElementById('drill3-practice-view').style.display = 'none';
+            document.getElementById('drill3-review-view').style.display = 'block';
+            renderDrill3ReviewCard();
+        }
+
+        function renderDrill3ReviewCard() {
+            const words = drill3Session.reviewWords || [];
+            if (!words.length) return;
+            const idx = Math.max(0, Math.min(words.length - 1, drill3Session.reviewIdx));
+            drill3Session.reviewIdx = idx;
+            const w = words[idx];
+            const counter = document.getElementById('drill3-rev-counter');
+            if (counter) counter.textContent = `${idx + 1} / ${words.length}`;
+            const numEl = document.getElementById('drill3-rev-num');
+            if (numEl) numEl.textContent = `TỪ #${w.num !== undefined ? w.num : idx + 1}`;
+            const kanjiEl = document.getElementById('drill3-rev-kanji');
+            if (kanjiEl) kanjiEl.textContent = w.kanji || '—';
+            const hiraEl = document.getElementById('drill3-rev-hira');
+            if (hiraEl) hiraEl.textContent = w.hiragana || '—';
+            const hvEl = document.getElementById('drill3-rev-hv');
+            if (hvEl) {
+                if (w.hanViet) {
+                    hvEl.textContent = w.hanViet;
+                    hvEl.style.display = 'inline-block';
+                } else {
+                    hvEl.style.display = 'none';
+                }
+            }
+            const meanEl = document.getElementById('drill3-rev-meaning');
+            if (meanEl) meanEl.textContent = w.meaning || '—';
+            const phrEl = document.getElementById('drill3-rev-phrase');
+            if (phrEl) {
+                if (w.phrase) {
+                    phrEl.textContent = w.phrase;
+                    phrEl.style.display = 'block';
+                } else {
+                    phrEl.style.display = 'none';
+                }
+            }
+            if (document.getElementById('drill3-auto-audio')?.checked && typeof playTTS === 'function') {
+                playTTS(w.hiragana || w.kanji);
+            }
+        }
+
+        function drill3ReviewStep(delta) {
+            const words = drill3Session.reviewWords || [];
+            if (!words.length) return;
+            drill3Session.reviewIdx = (drill3Session.reviewIdx + delta + words.length) % words.length;
+            renderDrill3ReviewCard();
+        }
+
+        function playDrill3ReviewAudio() {
+            const w = (drill3Session.reviewWords || [])[drill3Session.reviewIdx];
+            if (w && typeof playTTS === 'function') playTTS(w.hiragana || w.kanji);
+        }
+
+        function exitDrill3QuickReview() {
+            document.getElementById('drill3-review-view').style.display = 'none';
+            document.getElementById('drill3-manage-view').style.display = 'block';
+            renderDrill3ManageView();
+        }
+
+        function startDrill3PracticeFromReview() {
+            const words = drill3Session.reviewWords || [];
+            if (!words.length) {
+                exitDrill3QuickReview();
+                return;
+            }
+            document.getElementById('drill3-review-view').style.display = 'none';
+            startDrill3Practice(words);
+        }
+
+        function transferDrill3ToMainPractice(source = 'practice') {
+            let raw = [];
+            if (source === 'practice') {
+                raw = (drill3Session.words || []).filter(w => !w._isRetry);
+                if (!raw.length) raw = (drill3Session.words || []).slice();
+            } else if (source === 'review') {
+                raw = (drill3Session.reviewWords || []).slice();
+            } else {
+                raw = getDrill3TargetWords();
+            }
+            const seen = new Set();
+            const mapped = [];
+            raw.forEach(w => {
+                if (!w || !w.kanji) return;
+                const hira = normalizeDrill3Reading(w.hiragana || w.kanji);
+                const sig = `${w.kanji}__${hira}`;
+                if (seen.has(sig)) return;
+                seen.add(sig);
+                mapped.push({
+                    kanji: w.kanji,
+                    hiragana: hira,
+                    romaji: w.romaji || '',
+                    meaning: w.meaning || w.hanViet || '—',
+                    hanViet: w.hanViet || '',
+                    phrase: w.phrase || ''
+                });
+            });
+            if (!mapped.length) {
+                showToast('Chưa có từ nào để chuyển sang Luyện gõ!', 'error');
+                return;
+            }
+            clearTimeout(drill3Session.autoNextTimer);
+            drill3Session.autoNextTimer = null;
+            if (typeof switchTab === 'function') switchTab('practice');
+            session = {
+                words: mapped,
+                idx: 0,
+                correct: 0,
+                wrong: 0,
+                skip: 0,
+                wrongWords: [],
+                checked: false,
+                hintUsed: false,
+                order: session.order || 'order',
+                typingMode: typeof typingMode !== 'undefined' ? typingMode : 'visual'
+            };
+            document.getElementById('session-setup-view').style.display = 'none';
+            document.getElementById('practice-view').style.display = 'block';
+            document.getElementById('result-panel').style.display = 'none';
+            document.getElementById('word-card').style.display = 'block';
+            if (typeof updateSidebar === 'function') updateSidebar();
+            if (typeof loadWord === 'function') loadWord();
+            showToast(`Đã chuyển ${mapped.length} từ vừa ôn sang Luyện gõ!`, 'success');
+        }
+
         function startDrill3Practice(customList = null) {
             let wordsToPractice = [];
             if (Array.isArray(customList) && customList.length > 0) {
@@ -16690,7 +17378,7 @@ CONVERSATION RULES:
                 return;
             }
 
-            if (drill3OrderMode === 'random') {
+            if (drill3OrderMode === 'random' && !customList) {
                 for (let i = wordsToPractice.length - 1; i > 0; i--) {
                     const j = Math.floor(Math.random() * (i + 1));
                     [wordsToPractice[i], wordsToPractice[j]] = [wordsToPractice[j], wordsToPractice[i]];
@@ -16703,6 +17391,8 @@ CONVERSATION RULES:
             drill3Session.idx = 0;
             drill3Session.order = drill3OrderMode;
             drill3Session.mode = drill3RecallMode;
+            drill3Session.awaitingNext = false;
+            drill3Session.completedAt = 0;
             drill3Session.correctCount = 0;
             drill3Session.skipCount = 0;
             drill3Session.streak = 0;
@@ -16712,6 +17402,8 @@ CONVERSATION RULES:
             drill3Session.completedWordsCount = 0;
 
             document.getElementById('drill3-manage-view').style.display = 'none';
+            const revView = document.getElementById('drill3-review-view');
+            if (revView) revView.style.display = 'none';
             document.getElementById('drill3-practice-view').style.display = 'block';
             document.getElementById('drill3-arena-card').style.display = 'block';
             document.getElementById('drill3-result-panel').style.display = 'none';
@@ -16724,7 +17416,10 @@ CONVERSATION RULES:
         function exitDrill3Practice() {
             clearTimeout(drill3Session.autoNextTimer);
             drill3Session.autoNextTimer = null;
+            drill3Session.awaitingNext = false;
             document.getElementById('drill3-practice-view').style.display = 'none';
+            const revView = document.getElementById('drill3-review-view');
+            if (revView) revView.style.display = 'none';
             document.getElementById('drill3-manage-view').style.display = 'block';
             syncMascotCompanionPosition('practice');
             renderDrill3ManageView();
@@ -16767,42 +17462,66 @@ CONVERSATION RULES:
 
         function applyDrill3RevealState() {
             const mode = drill3Session.mode || 'standard';
-            const revealed = drill3Session.box1Done || drill3Session.hintShown || drill3Session.box2Done;
+            const fullyDone = Boolean(drill3Session.box1Done && drill3Session.box2Done);
+            const w = drill3Session.words[drill3Session.idx];
             const kanjiEl = document.getElementById('drill3-kanji-text');
             const audioBtn = document.getElementById('drill3-audio-prompt-btn');
             const hvEl = document.getElementById('drill3-hv-text');
+            const ribbonEl = document.getElementById('drill3-meaning-ribbon');
+            const readSubEl = document.getElementById('drill3-meaning-reading-sub');
             const meanEl = document.getElementById('drill3-meaning-text');
             const phraseWrap = document.getElementById('drill3-phrase-wrap');
+            const pauseBanner = document.getElementById('drill3-reading-pause-banner');
             const st3 = document.getElementById('drill3-status-3');
 
-            if (mode === 'audio' && !revealed) {
+            // Audio mode masks Kanji only until Box 1 is done or hint is requested
+            if (mode === 'audio' && !drill3Session.box1Done && !drill3Session.hintShown && !fullyDone) {
                 if (kanjiEl) kanjiEl.style.display = 'none';
                 if (audioBtn) audioBtn.style.display = 'inline-flex';
-                if (hvEl) hvEl.classList.add('drill3-box-hidden-mask');
-                if (meanEl) meanEl.classList.add('drill3-box-hidden-mask');
-                if (phraseWrap) phraseWrap.classList.add('drill3-box-hidden-mask');
-                if (st3) {
-                    st3.textContent = 'Ẩn đến khi xong ô 1';
-                    st3.classList.add('is-masked');
-                }
-            } else if (mode === 'recall' && !revealed) {
-                if (kanjiEl) kanjiEl.style.display = '';
-                if (audioBtn) audioBtn.style.display = 'none';
-                if (hvEl) hvEl.classList.add('drill3-box-hidden-mask');
-                if (meanEl) meanEl.classList.add('drill3-box-hidden-mask');
-                if (phraseWrap) phraseWrap.classList.add('drill3-box-hidden-mask');
-                if (st3) {
-                    st3.textContent = 'Ẩn đến khi xong ô 1';
-                    st3.classList.add('is-masked');
-                }
             } else {
                 if (kanjiEl) kanjiEl.style.display = '';
                 if (audioBtn) audioBtn.style.display = 'none';
-                if (hvEl) hvEl.classList.remove('drill3-box-hidden-mask');
+            }
+
+            // Hide meaning, Hán Việt, and quick phrase completely until BOTH boxes are finished!
+            if (!fullyDone) {
+                if (ribbonEl) {
+                    ribbonEl.classList.add('is-hidden-while-typing');
+                    ribbonEl.classList.remove('is-revealed');
+                }
+                if (hvEl) hvEl.style.display = 'none';
                 if (meanEl) meanEl.classList.remove('drill3-box-hidden-mask');
-                if (phraseWrap) phraseWrap.classList.remove('drill3-box-hidden-mask');
+                if (phraseWrap) phraseWrap.style.display = 'none';
+                if (pauseBanner) pauseBanner.style.display = 'none';
                 if (st3) {
                     st3.textContent = '';
+                    st3.classList.remove('is-masked');
+                }
+            } else {
+                if (ribbonEl) {
+                    ribbonEl.classList.remove('is-hidden-while-typing');
+                    ribbonEl.classList.add('is-revealed');
+                }
+                if (readSubEl && w) {
+                    readSubEl.textContent = `${w.kanji} · ${w.hiragana}${w.hanViet ? ` · [${w.hanViet}]` : ''}`;
+                }
+                if (hvEl) {
+                    if (w && w.hanViet) {
+                        hvEl.textContent = w.hanViet;
+                        hvEl.style.display = 'inline-block';
+                        hvEl.classList.remove('drill3-box-hidden-mask');
+                    } else {
+                        hvEl.style.display = 'none';
+                    }
+                }
+                if (meanEl) meanEl.classList.remove('drill3-box-hidden-mask');
+                if (phraseWrap) {
+                    phraseWrap.style.display = (w && w.phrase) ? 'flex' : 'none';
+                    phraseWrap.classList.remove('drill3-box-hidden-mask');
+                }
+                if (pauseBanner) pauseBanner.style.display = 'flex';
+                if (st3) {
+                    st3.textContent = 'Hoàn thành · Nhấn Enter để tiếp';
                     st3.classList.remove('is-masked');
                 }
             }
@@ -16918,6 +17637,8 @@ CONVERSATION RULES:
             const w = drill3Session.words[drill3Session.idx];
             drill3Session.box1Done = false;
             drill3Session.box2Done = false;
+            drill3Session.awaitingNext = false;
+            drill3Session.completedAt = 0;
             drill3Session.hintShown = false;
             drill3Session.hadMistakeCurrent = false;
             drill3Session.lastEmptyEnterTime = 0;
@@ -17052,6 +17773,8 @@ CONVERSATION RULES:
         function drill3NextWord() {
             clearTimeout(drill3Session.autoNextTimer);
             drill3Session.autoNextTimer = null;
+            drill3Session.awaitingNext = false;
+            drill3Session.completedAt = 0;
             drill3Session.idx++;
             loadDrill3Word();
         }
@@ -17064,6 +17787,12 @@ CONVERSATION RULES:
             const fb = document.getElementById(`drill3-fb-${boxNum}`);
             const st = document.getElementById(`drill3-status-${boxNum}`);
             if (!inp || !box || !fb || !st) return;
+
+            if (drill3Session.awaitingNext) {
+                if (Date.now() - (drill3Session.completedAt || 0) < 140) return;
+                drill3NextWord();
+                return;
+            }
 
             const isDone = boxNum === 1 ? drill3Session.box1Done : drill3Session.box2Done;
             if (isDone) {
@@ -17157,17 +17886,21 @@ CONVERSATION RULES:
                         scheduleDrill3Requeue(w);
                     }
 
+                    drill3Session.awaitingNext = true;
+                    drill3Session.completedAt = Date.now();
                     applyDrill3RevealState();
                     updateDrill3ReadingVisibility();
                     updateDrill3StatsUI();
+                    fb.textContent = '✓ Hoàn thành! Đọc nghĩa rồi nhấn Enter để qua từ tiếp theo';
+                    fb.className = 'drill3-fb ok';
 
                     const autoPhrase = Boolean(document.getElementById('drill3-auto-phrase')?.checked) && Boolean(w.phrase);
                     if (autoPhrase && typeof playTTS === 'function') {
                         playTTS(w.phrase);
+                    } else if (document.getElementById('drill3-auto-audio')?.checked && typeof playTTS === 'function') {
+                        playTTS(w.hiragana || w.kanji);
                     }
-                    drill3Session.autoNextTimer = setTimeout(() => {
-                        drill3NextWord();
-                    }, autoPhrase ? 1050 : 320);
+                    inp.focus();
                 }
             } else {
                 drill3Session.hadMistakeCurrent = true;
@@ -17312,7 +18045,7 @@ CONVERSATION RULES:
                     if (boxNum === 2) updateDrill3ReadingVisibility();
                     const prevLen = Number(inp.dataset.prevLen || '0');
                     if (val.length > prevLen) {
-                        if (typeof TypingSFX !== 'undefined') TypingSFX.playKey();
+                        if (typeof TypingSFX !== 'undefined' && (Date.now() - (TypingSFX._lastKeydownAt || 0) > 75)) TypingSFX.playKey('normal');
                         if (typeof onMascotTypingHit === 'function') onMascotTypingHit(prog.isValid);
                     }
                     inp.dataset.prevLen = String(val.length);
@@ -17368,6 +18101,10 @@ CONVERSATION RULES:
                             skipDrill3Word();
                             return;
                         }
+                        if (drill3Session.awaitingNext) {
+                            if (Date.now() - (drill3Session.completedAt || 0) >= 140) drill3NextWord();
+                            return;
+                        }
                         if (drill3Session.autoNextTimer) {
                             drill3NextWord();
                             return;
@@ -17393,6 +18130,11 @@ CONVERSATION RULES:
 
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' || e.key === 'Esc') {
+                if (document.body.classList.contains('arena-hidden')) {
+                    e.preventDefault();
+                    toggleArenaVisibility(false);
+                    return;
+                }
                 const cheat = document.getElementById('kana-cheat-modal');
                 if (cheat && cheat.classList.contains('open')) {
                     e.preventDefault();
@@ -17401,11 +18143,34 @@ CONVERSATION RULES:
                 }
             }
 
+            if (document.body.classList.contains('arena-hidden')) return;
+
             const activeTab = document.querySelector('.tab-content.active');
             if (!activeTab) return;
 
-            // Xử lý phím tắt cho Gõ 3 Ô (Lặp 2 lần)
+            // Xử lý phím tắt cho Gõ 3 Ô (Ôn từ trước + Lặp 2 lần)
             if (activeTab.id === 'content-drill3') {
+                const d3Rev = document.getElementById('drill3-review-view');
+                if (d3Rev && d3Rev.style.display !== 'none') {
+                    if (e.key === 'Escape' || e.key === 'Esc') {
+                        e.preventDefault();
+                        exitDrill3QuickReview();
+                    } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.code === 'Space') {
+                        e.preventDefault();
+                        drill3ReviewStep(1);
+                    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        drill3ReviewStep(-1);
+                    } else if (e.key === 'F2') {
+                        e.preventDefault();
+                        playDrill3ReviewAudio();
+                    } else if (e.key === 'Enter') {
+                        if (e.isComposing || e.keyCode === 229) return;
+                        e.preventDefault();
+                        startDrill3PracticeFromReview();
+                    }
+                    return;
+                }
                 const d3View = document.getElementById('drill3-practice-view');
                 const d3Arena = document.getElementById('drill3-arena-card');
                 if (d3View && d3View.style.display !== 'none' && d3Arena && d3Arena.style.display !== 'none') {
@@ -17431,7 +18196,9 @@ CONVERSATION RULES:
                         const isInDrill3Input = activeEl && (activeEl.id === 'drill3-input-1' || activeEl.id === 'drill3-input-2');
                         if (!isInDrill3Input) {
                             e.preventDefault();
-                            if (drill3Session.autoNextTimer) {
+                            if (drill3Session.awaitingNext) {
+                                if (Date.now() - (drill3Session.completedAt || 0) >= 140) drill3NextWord();
+                            } else if (drill3Session.autoNextTimer) {
                                 drill3NextWord();
                             } else {
                                 const targetId = !drill3Session.box1Done ? 'drill3-input-1' : 'drill3-input-2';
@@ -17992,6 +18759,15 @@ CONVERSATION RULES:
                     h.life -= 0.12;
                     if (h.life <= 0) _pixelBuddyState.hearts.splice(i, 1);
                 }
+                const sbCanvas = document.getElementById('standby-pet-canvas');
+                if (sbCanvas) {
+                    const sbCtx = sbCanvas.getContext('2d');
+                    if (sbCtx) {
+                        sbCtx.imageSmoothingEnabled = false;
+                        sbCtx.clearRect(0, 0, 24, 24);
+                        sbCtx.drawImage(canvas, 0, 0);
+                    }
+                }
             }, 140);
         }
 
@@ -18197,6 +18973,54 @@ CONVERSATION RULES:
             }
         };
 
+        const StudyTimeTracker = {
+            elapsedSec: 0,
+            paused: false,
+            timerId: null,
+            storageKey() {
+                const d = new Date();
+                const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                return 'kanapop_study_sec_' + iso;
+            },
+            load() {
+                try {
+                    const v = parseInt(localStorage.getItem(this.storageKey()) || '0', 10);
+                    this.elapsedSec = Number.isFinite(v) && v >= 0 ? v : 0;
+                } catch (e) { this.elapsedSec = 0; }
+            },
+            save() {
+                try { localStorage.setItem(this.storageKey(), String(this.elapsedSec)); } catch (e) {}
+            },
+            format(sec) {
+                const total = Math.max(0, Math.floor(sec || 0));
+                const h = Math.floor(total / 3600);
+                const m = Math.floor((total % 3600) / 60);
+                const s = total % 60;
+                if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            },
+            render() {
+                const el = document.getElementById('dock-study-elapsed');
+                if (el) el.textContent = this.format(this.elapsedSec);
+                if (typeof StandbyScreen !== 'undefined') StandbyScreen.render();
+            },
+            tick() {
+                if (document.hidden || this.paused) return;
+                this.elapsedSec++;
+                if (this.elapsedSec % 5 === 0) this.save();
+                this.render();
+            },
+            start() {
+                if (this.timerId) return;
+                this.load();
+                this.render();
+                this.timerId = setInterval(() => this.tick(), 1000);
+                document.addEventListener('visibilitychange', () => {
+                    if (document.hidden) this.save();
+                });
+            }
+        };
+
         const PomodoroTimer = {
             totalSec: 25 * 60,
             remainSec: 25 * 60,
@@ -18215,11 +19039,17 @@ CONVERSATION RULES:
                 if (d1) d1.textContent = txt;
                 if (d2) d2.textContent = txt;
                 if (btn) btn.textContent = this.running ? 'Tạm dừng' : 'Bắt đầu';
+                if (typeof StandbyScreen !== 'undefined') StandbyScreen.render();
             },
             setPreset(mins) {
                 this.pause();
                 this.totalSec = mins * 60;
                 this.remainSec = this.totalSec;
+                this.render();
+            },
+            addMinutes(mins) {
+                this.remainSec = Math.max(0, this.remainSec + mins * 60);
+                this.totalSec = Math.max(this.totalSec, this.remainSec);
                 this.render();
             },
             toggle() {
@@ -18253,6 +19083,47 @@ CONVERSATION RULES:
                 this.pause();
                 this.remainSec = this.totalSec;
                 this.render();
+            }
+        };
+
+        const StandbyScreen = {
+            heroMode: localStorage.getItem('kanapop_standby_hero') || 'study',
+            setHeroMode(mode) {
+                this.heroMode = mode === 'pomo' ? 'pomo' : 'study';
+                try { localStorage.setItem('kanapop_standby_hero', this.heroMode); } catch (e) {}
+                this.render();
+            },
+            setPresetAndFocusPomo(mins) {
+                this.setHeroMode('pomo');
+                PomodoroTimer.setPreset(mins);
+                PomodoroTimer.start();
+            },
+            formatViDate(now = new Date()) {
+                const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                return `${days[now.getDay()]}, ${now.getDate()} tháng ${now.getMonth() + 1} · ${hh}:${mm}`;
+            },
+            render() {
+                const studyTxt = StudyTimeTracker.format(StudyTimeTracker.elapsedSec);
+                const pomoTxt = PomodoroTimer.format(Math.max(0, PomodoroTimer.remainSec));
+                const dateEl = document.getElementById('standby-date-line');
+                if (dateEl) dateEl.textContent = this.formatViDate(new Date());
+                const heroEl = document.getElementById('standby-hero-time');
+                if (heroEl) heroEl.textContent = this.heroMode === 'pomo' ? pomoTxt : studyTxt;
+                const sVal = document.getElementById('standby-study-val');
+                if (sVal) sVal.textContent = studyTxt;
+                const pVal = document.getElementById('standby-pomo-val');
+                if (pVal) pVal.textContent = pomoTxt;
+                document.getElementById('standby-pill-study')?.classList.toggle('active', this.heroMode === 'study');
+                document.getElementById('standby-pill-pomo')?.classList.toggle('active', this.heroMode === 'pomo');
+                const pBtn = document.getElementById('standby-pomo-toggle');
+                if (pBtn) pBtn.textContent = PomodoroTimer.running ? '⏸ Tạm dừng đếm ngược' : '▶ Bắt đầu đếm ngược';
+                const stopEl = document.getElementById('standby-stop-label');
+                if (stopEl && typeof JOURNEY_STOPS !== 'undefined' && typeof KanaWorldEngine !== 'undefined') {
+                    const st = JOURNEY_STOPS[KanaWorldEngine.stopIndex || 0];
+                    if (st) stopEl.textContent = `KanaPop · Chặng ${(KanaWorldEngine.stopIndex || 0) + 1}/7: ${st.name} (${st.seasonVi})`;
+                }
             }
         };
 
@@ -18299,7 +19170,23 @@ CONVERSATION RULES:
             const shouldHide = typeof forceState === 'boolean' ? forceState : !body.classList.contains('arena-hidden');
             body.classList.toggle('arena-hidden', shouldHide);
             const btn = document.getElementById('btn-hide-arena');
-            if (btn) btn.textContent = shouldHide ? 'Hiện khung' : 'Ẩn khung';
+            if (btn) btn.textContent = shouldHide ? 'Hiện khung' : 'Màn hình chờ';
+            const overlay = document.getElementById('standby-lock-overlay');
+            if (overlay) overlay.setAttribute('aria-hidden', shouldHide ? 'false' : 'true');
+            if (shouldHide) {
+                try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
+            } else {
+                const activeTab = document.querySelector('.tab-content.active');
+                if (activeTab && activeTab.id === 'content-drill3') {
+                    const targetId = !drill3Session.box1Done ? 'drill3-input-1' : 'drill3-input-2';
+                    const d3Arena = document.getElementById('drill3-arena-card');
+                    if (d3Arena && d3Arena.style.display !== 'none') document.getElementById(targetId)?.focus();
+                } else if (activeTab && activeTab.id === 'content-practice') {
+                    const wdCard = document.getElementById('word-card');
+                    if (wdCard && wdCard.style.display !== 'none') document.getElementById('romaji-input')?.focus();
+                }
+            }
+            if (typeof StandbyScreen !== 'undefined') StandbyScreen.render();
         }
 
         function clampStudyDockToViewport(savePos = false) {
@@ -18405,7 +19292,9 @@ CONVERSATION RULES:
         }
 
         function initStudyDock() {
+            StudyTimeTracker.start();
             PomodoroTimer.render();
+            StandbyScreen.render();
             initDraggableStudyDock();
         }
 
@@ -18556,7 +19445,7 @@ CONVERSATION RULES:
                 }, { passive: true });
                 window.addEventListener('click', (e) => {
                     const t = e.target;
-                    if (!t || (t.closest && t.closest('header, button, input, select, textarea, a, label, .word-card, .drill3-arena, .mascot-portrait-card, .stat-card, .panel, .session-setup, .pixel-buddy-bar, .study-dock, .kp-modal-overlay, .arena-restore-pill'))) return;
+                    if (!t || (t.closest && t.closest('header, button, input, select, textarea, a, label, .word-card, .drill3-arena, .mascot-portrait-card, .stat-card, .panel, .session-setup, .pixel-buddy-bar, .study-dock, .kp-modal-overlay, .arena-restore-pill, #standby-lock-overlay .standby-dual-pills, #standby-lock-overlay .standby-ctrl-row, #standby-lock-overlay .standby-bottom-unlock'))) return;
                     if (!this.lay) return;
                     const iw = window.innerWidth || 1;
                     const ih = window.innerHeight || 1;
@@ -18812,6 +19701,7 @@ CONVERSATION RULES:
                 const st = JOURNEY_STOPS[this.stopIndex];
                 const btn = document.getElementById('btn-world-scene');
                 if (btn && st) btn.textContent = `Chặng ${this.stopIndex + 1}/7: ${st.name} · ${st.seasonVi}`;
+                if (typeof StandbyScreen !== 'undefined') StandbyScreen.render();
             },
 
             trainGeom() {
