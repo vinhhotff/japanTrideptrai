@@ -266,6 +266,18 @@ const KanaWorldEngine = {
     targetDayTime: null,
     bgCache: {},
     bgCacheOrder: [],
+    ditherCache: {},
+    ditherCacheOrder: [],
+    glowCache: {},
+    glowCacheOrder: [],
+    neonSignCache: {},
+    tunnelFrontCache: {},
+    tunnelFrontOrder: [],
+    vignetteCache: {},
+    bayerPatterns: {},
+    bayerPatternOrder: [],
+    milkyWayCanvas: null,
+    _palFrameCache: {},
 
     // World-coordinate cinema train & camera physics
     WORLD_CELL: 2600,
@@ -428,30 +440,40 @@ const KanaWorldEngine = {
         this.bgCacheOrder = [];
         this.stationFacadeCache = {};
         this.stationFacadeOrder = [];
+        this.tunnelFrontCache = {};
+        this.tunnelFrontOrder = [];
+        this.vignetteCache = {};
+        this.milkyWayCanvas = null;
+        this._palFrameCache = {};
         if (this.camMode === 'follow') this.camX = this.trainWorldX - this.w * 0.50;
     },
 
-    // ---- 100% pure pixel raster primitives ----
+    // ---- 100% pure pixel raster primitives (path-batched & sprite-cached for 60fps!) ----
     pxCircle(ctx, cx, cy, r, color) {
         const icx = Math.round(cx), icy = Math.round(cy);
         const ir = Math.max(1, Math.round(r));
         ctx.fillStyle = color;
         const r2 = ir * ir;
+        ctx.beginPath();
         for (let dy = -ir; dy <= ir; dy++) {
             const dx = Math.floor(Math.sqrt(Math.max(0, r2 - dy * dy)));
-            ctx.fillRect(icx - dx, icy + dy, dx * 2 + 1, 1);
+            ctx.rect(icx - dx, icy + dy, dx * 2 + 1, 1);
         }
+        ctx.fill();
     },
     pxEllipse(ctx, cx, cy, rx, ry, color) {
         const icx = Math.round(cx), icy = Math.round(cy);
         const irx = Math.max(1, Math.round(rx)), iry = Math.max(1, Math.round(ry));
+        const iry2 = iry * iry;
         ctx.fillStyle = color;
+        ctx.beginPath();
         for (let dy = -iry; dy <= iry; dy++) {
-            const norm = 1 - (dy * dy) / (iry * iry);
+            const norm = 1 - (dy * dy) / iry2;
             if (norm < 0) continue;
             const dx = Math.floor(Math.sqrt(norm) * irx);
-            ctx.fillRect(icx - dx, icy + dy, dx * 2 + 1, 1);
+            ctx.rect(icx - dx, icy + dy, dx * 2 + 1, 1);
         }
+        ctx.fill();
     },
     pxLine(ctx, x0, y0, x1, y1, color, thickness = 1) {
         let ix0 = Math.round(x0), iy0 = Math.round(y0);
@@ -462,42 +484,87 @@ const KanaWorldEngine = {
         ctx.fillStyle = color;
         const half = Math.floor(thickness / 2);
         let guard = 0;
+        ctx.beginPath();
         while (guard++ < 2500) {
-            ctx.fillRect(ix0 - half, iy0 - half, thickness, thickness);
+            ctx.rect(ix0 - half, iy0 - half, thickness, thickness);
             if (ix0 === ix1 && iy0 === iy1) break;
             const e2 = err * 2;
             if (e2 > -dy) { err -= dy; ix0 += sx; }
             if (e2 < dx) { err += dx; iy0 += sy; }
         }
+        ctx.fill();
     },
     pxDitherCircle(ctx, cx, cy, r, color, density = 0.5) {
-        const icx = Math.round(cx), icy = Math.round(cy);
         const ir = Math.max(1, Math.round(r));
-        const r2 = ir * ir;
-        const thresh = density * 16;
-        ctx.fillStyle = color;
-        for (let dy = -ir; dy <= ir; dy++) {
-            const dxMax = Math.floor(Math.sqrt(Math.max(0, r2 - dy * dy)));
-            const py = icy + dy;
-            const row = BAYER_4[py & 3];
-            for (let dx = -dxMax; dx <= dxMax; dx++) {
-                const k = 1 - (dx * dx + dy * dy) / r2;
-                if (row[(icx + dx) & 3] < thresh * (0.3 + k * 0.92)) ctx.fillRect(icx + dx, py, 1, 1);
+        const dq = Math.round(kwClamp(density, 0, 1) * 16);
+        if (dq <= 0) return;
+        const key = `${color}_${ir}_${dq}`;
+        let sprite = this.ditherCache[key];
+        if (!sprite) {
+            const size = ir * 2 + 1;
+            const off = document.createElement('canvas');
+            off.width = size; off.height = size;
+            const oc = off.getContext('2d');
+            if (oc) {
+                oc.imageSmoothingEnabled = false;
+                const r2 = ir * ir;
+                oc.fillStyle = color;
+                oc.beginPath();
+                for (let dy = -ir; dy <= ir; dy++) {
+                    const dxMax = Math.floor(Math.sqrt(Math.max(0, r2 - dy * dy)));
+                    const py = ir + dy;
+                    const row = BAYER_4[py & 3];
+                    for (let dx = -dxMax; dx <= dxMax; dx++) {
+                        const k = 1 - (dx * dx + dy * dy) / r2;
+                        if (row[(ir + dx) & 3] < dq * (0.3 + k * 0.92)) oc.rect(ir + dx, py, 1, 1);
+                    }
+                }
+                oc.fill();
+            }
+            sprite = off;
+            this.ditherCache[key] = sprite;
+            this.ditherCacheOrder.push(key);
+            if (this.ditherCacheOrder.length > 120) {
+                const oldKey = this.ditherCacheOrder.shift();
+                delete this.ditherCache[oldKey];
             }
         }
+        ctx.drawImage(sprite, Math.round(cx) - ir, Math.round(cy) - ir);
+    },
+    getBayerPattern(ctx, color, level) {
+        const lv = Math.max(1, Math.min(15, level));
+        const key = `${color}_${lv}`;
+        let pat = this.bayerPatterns[key];
+        if (!pat) {
+            const tile = document.createElement('canvas');
+            tile.width = 4; tile.height = 4;
+            const tc = tile.getContext('2d');
+            tc.fillStyle = color;
+            for (let y = 0; y < 4; y++) {
+                const row = BAYER_4[y];
+                for (let x = 0; x < 4; x++) {
+                    if (row[x] < lv) tc.fillRect(x, y, 1, 1);
+                }
+            }
+            pat = ctx.createPattern(tile, 'repeat');
+            this.bayerPatterns[key] = pat;
+            this.bayerPatternOrder.push(key);
+            if (this.bayerPatternOrder.length > 160) {
+                const oldKey = this.bayerPatternOrder.shift();
+                delete this.bayerPatterns[oldKey];
+            }
+        }
+        return pat;
     },
     pxDitherBand(ctx, x, y, width, height, color, density = 0.5) {
         const ix = Math.round(x), iy = Math.round(y);
         const iw = Math.max(1, Math.round(width)), ih = Math.max(1, Math.round(height));
-        ctx.fillStyle = color;
         for (let dy = 0; dy < ih; dy++) {
-            // Vertical gradient mist fade: lighter at top, thicker at base
             const frac = (dy + 1) / ih;
-            const thresh = density * frac * 16;
-            const row = BAYER_4[(iy + dy) & 3];
-            for (let dx = 0; dx < iw; dx++) {
-                if (row[(ix + dx) & 3] < thresh) ctx.fillRect(ix + dx, iy + dy, 1, 1);
-            }
+            const lv = Math.floor(density * frac * 16);
+            if (lv <= 0) continue;
+            ctx.fillStyle = this.getBayerPattern(ctx, color, lv);
+            ctx.fillRect(ix, iy + dy, iw, 1);
         }
     },
     bands(c, y0, y1, colors, seam) {
@@ -509,12 +576,13 @@ const KanaWorldEngine = {
             c.fillStyle = colors[i];
             c.fillRect(0, y, w, bh + 1);
             if (i < n - 1 && seam > 0) {
-                c.fillStyle = colors[i + 1];
                 const top = y + bh - seam;
+                const nextCol = colors[i + 1];
                 for (let dy = 0; dy < seam; dy++) {
-                    const th = (dy / seam) * 16;
-                    const row = BAYER_4[dy & 3];
-                    for (let x = 0; x < w; x++) if (row[x & 3] < th) c.fillRect(x, top + dy, 1, 1);
+                    const lv = Math.floor((dy / seam) * 16);
+                    if (lv <= 0) continue;
+                    c.fillStyle = this.getBayerPattern(c, nextCol, lv);
+                    c.fillRect(0, top + dy, w, 1);
                 }
             }
         }
@@ -588,14 +656,35 @@ const KanaWorldEngine = {
 
     drawGlow(ctx, x, y, r, color, pal) {
         if (!pal || pal.litStrength <= 0.12) return;
-        const ix = Math.round(x), iy = Math.round(y), ir = Math.max(2, Math.round(r * 1.15));
-        const alpha = kwClamp(0.14 + 0.28 * pal.litStrength, 0.14, 0.42);
-        const grad = ctx.createRadialGradient(ix, iy, 0, ix, iy, ir);
-        grad.addColorStop(0, this.kwHexToRgba(color, alpha));
-        grad.addColorStop(0.5, this.kwHexToRgba(color, alpha * 0.35));
-        grad.addColorStop(1, this.kwHexToRgba(color, 0));
-        ctx.fillStyle = grad;
-        ctx.fillRect(ix - ir, iy - ir, ir * 2, ir * 2);
+        const ix = Math.round(x), iy = Math.round(y);
+        const ir = Math.max(4, Math.round(r * 1.15 / 2) * 2);
+        const key = `${color}_${ir}`;
+        let sprite = this.glowCache[key];
+        if (!sprite) {
+            const size = ir * 2;
+            const off = document.createElement('canvas');
+            off.width = size; off.height = size;
+            const oc = off.getContext('2d');
+            if (oc) {
+                const grad = oc.createRadialGradient(ir, ir, 0, ir, ir, ir);
+                grad.addColorStop(0, this.kwHexToRgba(color, 1));
+                grad.addColorStop(0.5, this.kwHexToRgba(color, 0.35));
+                grad.addColorStop(1, this.kwHexToRgba(color, 0));
+                oc.fillStyle = grad;
+                oc.fillRect(0, 0, size, size);
+            }
+            sprite = off;
+            this.glowCache[key] = sprite;
+            this.glowCacheOrder.push(key);
+            if (this.glowCacheOrder.length > 64) {
+                const oldKey = this.glowCacheOrder.shift();
+                delete this.glowCache[oldKey];
+            }
+        }
+        const prevAlpha = ctx.globalAlpha;
+        ctx.globalAlpha = prevAlpha * kwClamp(0.14 + 0.28 * pal.litStrength, 0.14, 0.42);
+        ctx.drawImage(sprite, ix - ir, iy - ir);
+        ctx.globalAlpha = prevAlpha;
     },
 
     litBox(ctx, x, y, w, h, base, pal) {
@@ -632,34 +721,53 @@ const KanaWorldEngine = {
         const shdC = this.shadeFace(base, pal, -pal.lightDx);
         const rimC = kwMix(litC, '#ffffff', 0.14);
         const term = 12;
+        const litRects = [], rimRects = [], shdRects = [], dotRects = [];
         for (let x = x0; x <= x1; x++) {
             const sy = this.moundSurfaceY(x, cx, baseY, halfW, height, seed);
             const h = baseY - sy;
             if (h <= 0) continue;
             const dPeak = (x - cx) * (-pal.lightDx); // > 0 means facing toward sun
             if (dPeak > term) {
-                ctx.fillStyle = litC;
-                ctx.fillRect(x, sy, 1, h);
-                ctx.fillStyle = rimC;
-                ctx.fillRect(x, sy, 1, 2);
+                litRects.push(x, sy, h);
+                rimRects.push(x, sy);
             } else if (dPeak < -term) {
-                ctx.fillStyle = shdC;
-                ctx.fillRect(x, sy, 1, h);
+                shdRects.push(x, sy, h);
             } else {
                 const frac = (dPeak + term) / (term * 2);
                 const th = frac * 16;
-                ctx.fillStyle = shdC;
-                ctx.fillRect(x, sy, 1, h);
-                ctx.fillStyle = litC;
+                shdRects.push(x, sy, h);
                 const colIdx = x & 3;
                 for (let y = sy; y < baseY; y++) {
-                    if (BAYER_4[y & 3][colIdx] < th) ctx.fillRect(x, y, 1, 1);
+                    if (BAYER_4[y & 3][colIdx] < th) dotRects.push(x, y);
                 }
             }
         }
+        if (shdRects.length) {
+            ctx.fillStyle = shdC; ctx.beginPath();
+            for (let i = 0; i < shdRects.length; i += 3) ctx.rect(shdRects[i], shdRects[i + 1], 1, shdRects[i + 2]);
+            ctx.fill();
+        }
+        if (litRects.length) {
+            ctx.fillStyle = litC; ctx.beginPath();
+            for (let i = 0; i < litRects.length; i += 3) ctx.rect(litRects[i], litRects[i + 1], 1, litRects[i + 2]);
+            ctx.fill();
+        }
+        if (dotRects.length) {
+            ctx.fillStyle = litC; ctx.beginPath();
+            for (let i = 0; i < dotRects.length; i += 2) ctx.rect(dotRects[i], dotRects[i + 1], 1, 1);
+            ctx.fill();
+        }
+        if (rimRects.length) {
+            ctx.fillStyle = rimC; ctx.beginPath();
+            for (let i = 0; i < rimRects.length; i += 2) ctx.rect(rimRects[i], rimRects[i + 1], 1, 2);
+            ctx.fill();
+        }
     },
 
-    getPal(si) {
+    getPal(si, skipCache = false) {
+        if (!skipCache && this._palFrameCache && this._palFrameCache[si]) {
+            return this._palFrameCache[si];
+        }
         const st = JOURNEY_STOPS[si];
         const sea = SEASON_DEFS[st.season];
         const sample = sampleSkyAt(this.dayTime);
@@ -681,7 +789,7 @@ const KanaWorldEngine = {
             ? st.field.map(c => shade(c, 0.92))
             : null;
 
-        return {
+        const out = {
             st, sea, sky, cloud, sun: sample.sun, haze,
             night, dusk, starAlpha: sample.stars, dark, lit, litStrength,
             lightDx: ld.dx, lightK: ld.strength,
@@ -707,6 +815,8 @@ const KanaWorldEngine = {
             glow: '#ffe08a',
             grass: sea.grass.map(c => shade(c, 0.9))
         };
+        if (!skipCache && this._palFrameCache) this._palFrameCache[si] = out;
+        return out;
     },
 
     buildBgBucket(si, bucket) {
@@ -717,7 +827,7 @@ const KanaWorldEngine = {
         const c = off.getContext('2d');
         const saveT = this.dayTime;
         this.dayTime = bucket / 6;
-        const pal = this.getPal(si), st = pal.st, L = this.lay;
+        const pal = this.getPal(si, true), st = pal.st, L = this.lay;
         this.dayTime = saveT;
 
         if (st.ground === 'water') {
@@ -2190,34 +2300,19 @@ const KanaWorldEngine = {
                 ctx.fillRect(rx + bw - 10, wy + 3, 4, 3);
             }
         }
-        // Vertical glowing Japanese neon / kanji signboard for Tokyo & Osaka urban skyline
+        // Vertical glowing Japanese neon / kanji signboard for Tokyo & Osaka urban skyline (cached sprite!)
         if ((si === 0 || si === 1) && bh >= 36 && kwHash(seed + 19.3) > 0.52) {
-            const signs = [
-                { txt: 'ラーメン', bg: '#7f1d1d', fg: '#fde047', glow: '#ff5555' },
-                { txt: 'すし', bg: '#0c4a6e', fg: '#7dd3fc', glow: '#38bdf8' },
-                { txt: '喫茶', bg: '#451a03', fg: '#fed7aa', glow: '#f59e0b' },
-                { txt: 'ホテル', bg: '#4c1d95', fg: '#f5d0fe', glow: '#e879f9' },
-                { txt: '酒', bg: '#831843', fg: '#fbcfe8', glow: '#f43f5e' }
-            ];
-            const sg = signs[Math.abs(Math.floor(seed * 3)) % signs.length];
+            const sgIdx = Math.abs(Math.floor(seed * 3)) % 5;
+            const glows = ['#ff5555', '#38bdf8', '#f59e0b', '#e879f9', '#f43f5e'];
+            const lens = [4, 2, 2, 3, 1];
             const onRight = kwHash(seed + 7.1) > 0.45;
             const sx = onRight ? rx + bw - 1 : rx - 9;
             const sy = by - bh + 5;
-            const sh = Math.min(bh - 14, sg.txt.length * 7 + 4);
+            const sh = Math.min(bh - 14, lens[sgIdx] * 7 + 4);
             const lit = pal.litStrength > 0.14;
-            if (lit) this.drawGlow(ctx, sx + 4, sy + Math.round(sh / 2), 14, sg.glow, pal);
-            ctx.fillStyle = lit ? sg.bg : kwMix(sg.bg, '#1e293b', 0.4);
-            ctx.fillRect(sx, sy, 9, sh);
-            ctx.fillStyle = lit ? sg.glow : kwMix(sg.fg, '#94a3b8', 0.35);
-            ctx.fillRect(sx, sy, 1, sh);
-            ctx.font = 'bold 6px "Noto Sans JP", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillStyle = lit ? sg.fg : '#f1f5f9';
-            for (let ci = 0; ci < sg.txt.length; ci++) {
-                const gy = sy + 7 + ci * 7;
-                if (gy > sy + sh - 1) break;
-                ctx.fillText(sg.txt[ci], sx + 5, gy);
-            }
+            if (lit) this.drawGlow(ctx, sx + 4, sy + Math.round(sh / 2), 14, glows[sgIdx], pal);
+            const sp = this.getNeonSignSprite(sgIdx, lit);
+            ctx.drawImage(sp, 0, 0, 9, sh, sx, sy, 9, sh);
         }
         if (hasShop) {
             const awningC = ['#2563eb', '#e11d48', '#15803d', '#d97706'][Math.abs(Math.floor(seed)) % 4];
@@ -2405,29 +2500,93 @@ const KanaWorldEngine = {
         return Math.round(safeMin + 520);
     },
 
+    getNeonSignSprite(sgIdx, lit) {
+        const key = `${sgIdx}_${lit ? 1 : 0}`;
+        if (this.neonSignCache[key]) return this.neonSignCache[key];
+        const signs = [
+            { txt: 'ラーメン', bg: '#7f1d1d', fg: '#fde047', glow: '#ff5555' },
+            { txt: 'すし', bg: '#0c4a6e', fg: '#7dd3fc', glow: '#38bdf8' },
+            { txt: '喫茶', bg: '#451a03', fg: '#fed7aa', glow: '#f59e0b' },
+            { txt: 'ホテル', bg: '#4c1d95', fg: '#f5d0fe', glow: '#e879f9' },
+            { txt: '酒', bg: '#831843', fg: '#fbcfe8', glow: '#f43f5e' }
+        ];
+        const sg = signs[sgIdx % signs.length];
+        const sh = sg.txt.length * 7 + 4;
+        const off = document.createElement('canvas');
+        off.width = 9; off.height = Math.max(12, sh);
+        const oc = off.getContext('2d');
+        if (oc) {
+            oc.imageSmoothingEnabled = false;
+            oc.fillStyle = lit ? sg.bg : kwMix(sg.bg, '#1e293b', 0.4);
+            oc.fillRect(0, 0, 9, sh);
+            oc.fillStyle = lit ? sg.glow : kwMix(sg.fg, '#94a3b8', 0.35);
+            oc.fillRect(0, 0, 1, sh);
+            oc.font = 'bold 6px "Noto Sans JP", sans-serif';
+            oc.textAlign = 'center';
+            oc.fillStyle = lit ? sg.fg : '#f1f5f9';
+            for (let ci = 0; ci < sg.txt.length; ci++) {
+                const gy = 7 + ci * 7;
+                if (gy > sh - 1) break;
+                oc.fillText(sg.txt[ci], 5, gy);
+            }
+        }
+        this.neonSignCache[key] = off;
+        return off;
+    },
+
     hillBand(ctx, camOff, baseY, amp, freq, phase, color, topColor, foliage, step = 2, pal = null, fillToY = null) {
         const w = this.w;
         const botY = fillToY !== null ? fillToY : (this.lay ? this.lay.nearBase + 4 : baseY + 40);
         const litC = pal ? this.shadeFace(color, pal, pal.lightDx) : kwMix(color, '#ffffff', 0.12);
         const shdC = pal ? this.shadeFace(color, pal, -pal.lightDx) : kwMix(color, '#161b33', 0.26);
         const ldx = pal ? pal.lightDx : -1;
-        // 4 clean quantized tones -> smooth pixel-art shading with ZERO vertical barcode striping!
+        // 4 clean quantized tones batched into 4 GPU draw calls (ZERO vertical barcode striping!)
         const tones = [0, 0.33, 0.67, 1].map(t => kwMix(shdC, litC, t));
+        const buckets = [[], [], [], []];
+        const topLit = [], topShd = [];
+        const folMap = foliage ? new Map() : null;
         for (let x = 0; x < w; x += step) {
             const wx = x + camOff;
             const y = Math.round(baseY - (amp * (0.55 + 0.3 * Math.sin(wx * freq + phase) + 0.15 * Math.sin(wx * freq * 2.7 + phase * 1.7))));
+            const h = Math.max(0, botY - y);
             const slope = -Math.cos(wx * freq + phase) * ldx;
             const mixT = kwClamp((slope + 0.25) / 0.50, 0, 1);
             const tIdx = Math.min(3, Math.round(mixT * 3));
-            ctx.fillStyle = tones[tIdx];
-            ctx.fillRect(x, y, step, Math.max(0, botY - y));
+            if (h > 0) buckets[tIdx].push(x, y, h);
             if (foliage && ((x >> 2) & 1) === 0) {
                 const fBase = foliage[(x >> 3) % foliage.length];
-                ctx.fillStyle = pal ? this.shadeFace(fBase, pal, tIdx >= 2 ? pal.lightDx : -pal.lightDx) : fBase;
-                ctx.fillRect(x, y - 2, 3, 3);
+                const fCol = pal ? this.shadeFace(fBase, pal, tIdx >= 2 ? pal.lightDx : -pal.lightDx) : fBase;
+                let arr = folMap.get(fCol);
+                if (!arr) { arr = []; folMap.set(fCol, arr); }
+                arr.push(x, y - 2);
             } else if (topColor) {
-                ctx.fillStyle = tIdx >= 2 ? topColor : kwMix(topColor, shdC, 0.45);
-                ctx.fillRect(x, y, step, 1);
+                if (tIdx >= 2) topLit.push(x, y);
+                else topShd.push(x, y);
+            }
+        }
+        for (let t = 0; t < 4; t++) {
+            const arr = buckets[t];
+            if (!arr.length) continue;
+            ctx.fillStyle = tones[t]; ctx.beginPath();
+            for (let i = 0; i < arr.length; i += 3) ctx.rect(arr[i], arr[i + 1], step, arr[i + 2]);
+            ctx.fill();
+        }
+        if (folMap) {
+            folMap.forEach((arr, fCol) => {
+                ctx.fillStyle = fCol; ctx.beginPath();
+                for (let i = 0; i < arr.length; i += 2) ctx.rect(arr[i], arr[i + 1], 3, 3);
+                ctx.fill();
+            });
+        } else if (topColor) {
+            if (topLit.length) {
+                ctx.fillStyle = topColor; ctx.beginPath();
+                for (let i = 0; i < topLit.length; i += 2) ctx.rect(topLit[i], topLit[i + 1], step, 1);
+                ctx.fill();
+            }
+            if (topShd.length) {
+                ctx.fillStyle = kwMix(topColor, shdC, 0.45); ctx.beginPath();
+                for (let i = 0; i < topShd.length; i += 2) ctx.rect(topShd[i], topShd[i + 1], step, 1);
+                ctx.fill();
             }
         }
     },
@@ -3611,78 +3770,97 @@ const KanaWorldEngine = {
         });
     },
 
+    getTunnelFrontCanvas(si, pal, hasTorii) {
+        const key = `${si}_${Math.floor(this.dayTime * 3)}_${pal.sea.snow ? 1 : 0}_${hasTorii ? 1 : 0}`;
+        if (this.tunnelFrontCache[key]) return this.tunnelFrontCache[key];
+
+        const wT = 320, leftPad = 24, topOff = 165;
+        const off = document.createElement('canvas');
+        off.width = wT + leftPad * 2;
+        off.height = topOff + 4;
+        const c = off.getContext('2d');
+        if (c) {
+            c.imageSmoothingEnabled = false;
+            const names = ['桜トンネル', '都会トンネル', '京都トンネル', '宮島トンネル', '富士トンネル', '雪トンネル', '富良野トンネル'];
+            const tName = names[si % names.length];
+            const stoneCol = kwMix('#6b7280', pal.groundTint, pal.dark * 0.55);
+            const stoneDk = kwMix('#334155', pal.groundTint, pal.dark * 0.6);
+            const hillCol = pal.sea.snow ? pal.snowShd : kwMix(pal.midHill || '#466a4b', pal.groundTint, pal.dark * 0.5);
+            const tx = leftPad;
+            const railY = topOff;
+
+            // 1. Lush grounded forested hillside mound capping the tunnel gallery
+            this.litMound(c, tx + Math.floor(wT / 2), railY - 54, Math.floor(wT * 0.56), 54, hillCol, pal);
+            for (let k = 0; k < 7; k++) {
+                const trX = tx + 38 + k * 40;
+                const d = Math.abs(trX - (tx + wT / 2)) / (wT * 0.56);
+                const trY = railY - 54 - Math.round(Math.max(0, 1 - d * d) * 44);
+                if (pal.sea.snow) this.pine(c, trX, trY + 4, 0.72 + (k % 2) * 0.14, pal);
+                else this.tree(c, trX, trY + 4, 0.72 + (k % 2) * 0.12, pal, 0, si === 2 ? SEASON_DEFS.autumn.leaf : null);
+            }
+            if (hasTorii) {
+                const mx = tx + Math.floor(wT * 0.5);
+                const my = railY - 96;
+                c.fillStyle = pal.torii;
+                c.fillRect(mx - 6, my - 12, 2, 13);
+                c.fillRect(mx + 4, my - 12, 2, 13);
+                c.fillRect(mx - 9, my - 13, 18, 2);
+                c.fillRect(mx - 7, my - 9, 14, 1);
+            }
+            // 2. Top concrete/stone gallery lintel
+            this.litBox(c, tx, railY - 60, wT, 16, stoneCol, pal);
+            c.fillStyle = stoneDk;
+            c.fillRect(tx, railY - 46, wT, 2);
+            // 3. Left & Right solid portal pillars (24px wide) with hazard stripes
+            [tx, tx + wT - 24].forEach(px => {
+                this.litBox(c, px, railY - 60, 24, 62, stoneCol, pal);
+                for (let sy = railY - 32; sy < railY; sy += 6) {
+                    c.fillStyle = ((sy / 6) & 1) ? '#facc15' : '#0f172a';
+                    c.fillRect(px + (px === tx ? 2 : 18), sy, 4, 4);
+                }
+            });
+            // 4. 4 interior stone arch piers (14px wide) leaving 5 wide arched viewing windows (~42px each)
+            for (let p = 0; p < 4; p++) {
+                const px = tx + 24 + 44 + p * 56;
+                this.litBox(c, px, railY - 44, 14, 46, stoneDk, pal);
+                c.fillStyle = stoneCol;
+                c.fillRect(px, railY - 44, 4, 46);
+            }
+            c.fillStyle = stoneCol;
+            for (let wIdx = 0; wIdx < 5; wIdx++) {
+                const wx = tx + 24 + wIdx * 56;
+                c.fillRect(wx, railY - 44, 7, 3);
+                c.fillRect(wx, railY - 41, 3, 3);
+                c.fillRect(wx + 37, railY - 44, 7, 3);
+                c.fillRect(wx + 41, railY - 41, 3, 3);
+            }
+            // 5. Regional Japanese Tunnel Nameplate above the left entrance portal
+            const npX = tx + 2, npY = railY - 58;
+            c.fillStyle = '#0f172a'; c.fillRect(npX, npY, 54, 11);
+            c.fillStyle = '#cbd5e1'; c.fillRect(npX + 1, npY + 1, 52, 9);
+            c.font = 'bold 7px "DotGothic16", "Noto Sans JP", sans-serif';
+            c.textAlign = 'center';
+            c.fillStyle = '#0f172a';
+            c.fillText(tName, npX + 27, npY + 8);
+        }
+        this.tunnelFrontCache[key] = off;
+        this.tunnelFrontOrder.push(key);
+        if (this.tunnelFrontOrder.length > 10) {
+            const oldKey = this.tunnelFrontOrder.shift();
+            delete this.tunnelFrontCache[oldKey];
+        }
+        return off;
+    },
+
     tunnelFrontLayer(ctx, pal, si) {
         const L = this.lay, period = this.WORLD_CELL;
-        const names = ['桜トンネル', '都会トンネル', '京都トンネル', '宮島トンネル', '富士トンネル', '雪トンネル', '富良野トンネル'];
-        const tName = names[si % names.length];
-        const stoneCol = kwMix('#6b7280', pal.groundTint, pal.dark * 0.55);
-        const stoneDk = kwMix('#334155', pal.groundTint, pal.dark * 0.6);
-        const hillCol = pal.sea.snow ? pal.snowShd : kwMix(pal.midHill || '#466a4b', pal.groundTint, pal.dark * 0.5);
-
         this.cells(this.camX, period, (ri, cellX) => {
             if (Math.abs(ri) % 2 !== 1) return;
             const tx = cellX + 1480, wT = 320;
             if (tx + wT < -40 || tx > this.w + 40) return;
-
-            // 1. Lush grounded forested hillside mound capping the tunnel gallery
-            this.litMound(ctx, tx + Math.floor(wT / 2), L.rail - 54, Math.floor(wT * 0.56), 54, hillCol, pal);
-            for (let k = 0; k < 7; k++) {
-                const trX = tx + 38 + k * 40;
-                const d = Math.abs(trX - (tx + wT / 2)) / (wT * 0.56);
-                const trY = L.rail - 54 - Math.round(Math.max(0, 1 - d * d) * 44);
-                if (pal.sea.snow) this.pine(ctx, trX, trY + 4, 0.72 + (k % 2) * 0.14, pal);
-                else this.tree(ctx, trX, trY + 4, 0.72 + (k % 2) * 0.12, pal, 0, si === 2 ? SEASON_DEFS.autumn.leaf : null);
-            }
-            // Occasional tiny crimson hillside torii atop the forested tunnel ridge
-            if (si === 2 || si === 3 || si === 4 || Math.abs(ri) % 4 === 1) {
-                const mx = tx + Math.floor(wT * 0.5);
-                const my = L.rail - 96;
-                ctx.fillStyle = pal.torii;
-                ctx.fillRect(mx - 6, my - 12, 2, 13);
-                ctx.fillRect(mx + 4, my - 12, 2, 13);
-                ctx.fillRect(mx - 9, my - 13, 18, 2);
-                ctx.fillRect(mx - 7, my - 9, 14, 1);
-            }
-
-            // 2. Top concrete/stone gallery lintel
-            this.litBox(ctx, tx, L.rail - 60, wT, 16, stoneCol, pal);
-            ctx.fillStyle = stoneDk;
-            ctx.fillRect(tx, L.rail - 46, wT, 2);
-
-            // 3. Left & Right solid portal pillars (24px wide) with hazard stripes
-            [tx, tx + wT - 24].forEach(px => {
-                this.litBox(ctx, px, L.rail - 60, 24, 62, stoneCol, pal);
-                for (let sy = L.rail - 32; sy < L.rail; sy += 6) {
-                    ctx.fillStyle = ((sy / 6) & 1) ? '#facc15' : '#0f172a';
-                    ctx.fillRect(px + (px === tx ? 2 : 18), sy, 4, 4);
-                }
-            });
-
-            // 4. 4 interior stone arch piers (14px wide) leaving 5 wide arched viewing windows (~42px each)
-            for (let p = 0; p < 4; p++) {
-                const px = tx + 24 + 44 + p * 56;
-                this.litBox(ctx, px, L.rail - 44, 14, 46, stoneDk, pal);
-                ctx.fillStyle = stoneCol;
-                ctx.fillRect(px, L.rail - 44, 4, 46);
-            }
-            // Curved arch corner spandrels framing each viewing window
-            ctx.fillStyle = stoneCol;
-            for (let wIdx = 0; wIdx < 5; wIdx++) {
-                const wx = tx + 24 + wIdx * 56;
-                ctx.fillRect(wx, L.rail - 44, 7, 3);
-                ctx.fillRect(wx, L.rail - 41, 3, 3);
-                ctx.fillRect(wx + 37, L.rail - 44, 7, 3);
-                ctx.fillRect(wx + 41, L.rail - 41, 3, 3);
-            }
-
-            // 5. Regional Japanese Tunnel Nameplate above the left entrance portal
-            const npX = tx + 2, npY = L.rail - 58;
-            ctx.fillStyle = '#0f172a'; ctx.fillRect(npX, npY, 54, 11);
-            ctx.fillStyle = '#cbd5e1'; ctx.fillRect(npX + 1, npY + 1, 52, 9);
-            ctx.font = 'bold 7px "DotGothic16", "Noto Sans JP", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillStyle = '#0f172a';
-            ctx.fillText(tName, npX + 27, npY + 8);
+            const hasTorii = si === 2 || si === 3 || si === 4 || Math.abs(ri) % 4 === 1;
+            const sprite = this.getTunnelFrontCanvas(si, pal, hasTorii);
+            ctx.drawImage(sprite, tx - 24, L.rail - 165);
         });
     },
 
@@ -4711,23 +4889,53 @@ const KanaWorldEngine = {
         }
     },
 
+    getMilkyWayCanvas() {
+        if (this.milkyWayCanvas) return this.milkyWayCanvas;
+        const off = document.createElement('canvas');
+        off.width = this.w; off.height = Math.round(this.h * 0.45);
+        const oc = off.getContext('2d');
+        if (oc) {
+            oc.imageSmoothingEnabled = false;
+            for (let k = 0; k < 28; k++) {
+                const mx = Math.round(this.w * (0.1 + k * 0.03));
+                const my = Math.round(this.h * (0.38 - k * 0.011 + Math.sin(k * 0.6) * 0.02));
+                this.pxDitherCircle(oc, mx, my, 16, '#dbeafe', 0.32);
+            }
+        }
+        this.milkyWayCanvas = off;
+        return off;
+    },
+
+    getVignetteCanvas(nightBucket) {
+        if (this.vignetteCache[nightBucket]) return this.vignetteCache[nightBucket];
+        const off = document.createElement('canvas');
+        off.width = this.w; off.height = this.h;
+        const oc = off.getContext('2d');
+        if (oc) {
+            const nightVal = nightBucket / 8;
+            const vig = oc.createRadialGradient(this.w / 2, this.h / 2, this.h * 0.35, this.w / 2, this.h / 2, this.w * 0.72);
+            vig.addColorStop(0, 'rgba(0,0,0,0)');
+            vig.addColorStop(1, `rgba(6,10,24,${(0.14 + nightVal * 0.14).toFixed(2)})`);
+            oc.fillStyle = vig;
+            oc.fillRect(0, 0, this.w, this.h);
+        }
+        this.vignetteCache[nightBucket] = off;
+        return off;
+    },
+
     // ======================= CELESTIAL ARC (SUN, MOON, GOD RAYS, MILKY WAY, STARS) =======================
     drawCelestial(ctx, pal) {
         const w = this.w, h = this.h;
         const hNorm = ((this.dayTime % 24) + 24) % 24;
         const pxSky = Math.round(-this.smoothMX * 2), pySky = Math.round(-this.smoothMY * 2);
 
-        // Stars + subtle dithered Milky Way band at deep night
+        // Stars + subtle cached Milky Way band at deep night
         if (pal.starAlpha > 0.04) {
             if (pal.starAlpha > 0.5) {
-                ctx.save();
-                ctx.globalAlpha = (pal.starAlpha - 0.5) * 0.22;
-                for (let k = 0; k < 28; k++) {
-                    const mx = Math.round(w * (0.1 + k * 0.03));
-                    const my = Math.round(h * (0.38 - k * 0.011 + Math.sin(k * 0.6) * 0.02));
-                    this.pxDitherCircle(ctx, mx, my, 16, '#dbeafe', 0.32);
-                }
-                ctx.restore();
+                const prevA = ctx.globalAlpha;
+                ctx.globalAlpha = prevA * (pal.starAlpha - 0.5) * 0.22;
+                ctx.drawImage(this.getMilkyWayCanvas(), pxSky, pySky);
+                ctx.globalAlpha = prevA;
             }
             ctx.save();
             this.stars.forEach(s => {
@@ -4813,16 +5021,30 @@ const KanaWorldEngine = {
             ctx.fillRect(0, 0, w, h);
             ctx.restore();
 
-            // Slanted crisp pixel rain streaks
+            // Slanted crisp pixel rain streaks (2 batched stroke passes instead of 100+ pxLine calls!)
             ctx.save();
             ctx.globalAlpha = kwClamp(this.rainAmount * 0.62, 0, 0.65);
+            ctx.lineWidth = 1;
             const dx = -2 - Math.round(this.trainVel * 0.025);
-            this.rainDrops.forEach((d, idx) => {
-                if (idx / this.rainDrops.length > this.rainAmount + 0.1) return;
-                const x0 = Math.round(d.rx * w);
-                const y0 = Math.round(d.ry * h);
-                this.pxLine(ctx, x0, y0, x0 + dx, y0 + d.len, d.near ? '#e2e8f0' : '#94a3b8', 1);
-            });
+            const maxIdx = Math.ceil(this.rainDrops.length * (this.rainAmount + 0.1));
+            ctx.strokeStyle = '#94a3b8';
+            ctx.beginPath();
+            for (let idx = 0; idx < this.rainDrops.length && idx <= maxIdx; idx++) {
+                const d = this.rainDrops[idx];
+                if (d.near) continue;
+                const x0 = Math.round(d.rx * w), y0 = Math.round(d.ry * h);
+                ctx.moveTo(x0, y0); ctx.lineTo(x0 + dx, y0 + d.len);
+            }
+            ctx.stroke();
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.beginPath();
+            for (let idx = 0; idx < this.rainDrops.length && idx <= maxIdx; idx++) {
+                const d = this.rainDrops[idx];
+                if (!d.near) continue;
+                const x0 = Math.round(d.rx * w), y0 = Math.round(d.ry * h);
+                ctx.moveTo(x0, y0); ctx.lineTo(x0 + dx, y0 + d.len);
+            }
+            ctx.stroke();
             // Subtle splash ripples along main rail & road surface
             const L = this.lay;
             for (let s = 0; s < 14; s++) {
@@ -4913,22 +5135,26 @@ const KanaWorldEngine = {
         const ctx = this.ctx;
         if (!ctx || !this.lay) return;
         ctx.imageSmoothingEnabled = false;
+        this._palFrameCache = {};
         const st = this.getState();
         const activePal = this.getPal(st.blend < 0.5 ? st.i : st.next);
 
         this.renderBack(ctx, st.i, st.u);
         if (st.blend > 0) {
             this.renderBack(this.lctx, st.next, st.uNext);
-            ctx.save(); ctx.globalAlpha = st.blend; ctx.drawImage(this.layer, 0, 0); ctx.restore();
+            const prevA = ctx.globalAlpha;
+            ctx.globalAlpha = st.blend;
+            ctx.drawImage(this.layer, 0, 0);
+            ctx.globalAlpha = prevA;
         }
 
         // Cohesive dusk/night ambient tint unifying background depth before emissive lights & hero train
         if (activePal.dark > 0.04) {
-            ctx.save();
+            const prevA = ctx.globalAlpha;
             ctx.fillStyle = activePal.groundTint;
             ctx.globalAlpha = kwClamp(activePal.dark * 0.28, 0, 0.20);
             ctx.fillRect(0, 0, this.w, this.h);
-            ctx.restore();
+            ctx.globalAlpha = prevA;
         }
 
         // Foreground Hero Line (train + smoke/sparks + repair crew)
@@ -4936,22 +5162,22 @@ const KanaWorldEngine = {
         this.drawMaintenanceCrew(ctx, activePal);
         this.drawSmokeAndSparks(ctx);
 
-        ctx.save();
-        ctx.globalAlpha = 1 - st.blend * 0.999;
-        this.renderFront(ctx, st.i);
-        ctx.restore();
         if (st.blend > 0) {
+            const prevA = ctx.globalAlpha;
+            ctx.globalAlpha = 1 - st.blend * 0.999;
+            this.renderFront(ctx, st.i);
             this.lctx.clearRect(0, 0, this.w, this.h);
             this.renderFront(this.lctx, st.next);
-            ctx.save(); ctx.globalAlpha = st.blend; ctx.drawImage(this.layer, 0, 0); ctx.restore();
+            ctx.globalAlpha = st.blend;
+            ctx.drawImage(this.layer, 0, 0);
+            ctx.globalAlpha = prevA;
+        } else {
+            this.renderFront(ctx, st.i);
         }
 
-        // Subtle warm/cool cinema edge vignette
-        const vig = ctx.createRadialGradient(this.w / 2, this.h / 2, this.h * 0.35, this.w / 2, this.h / 2, this.w * 0.72);
-        vig.addColorStop(0, 'rgba(0,0,0,0)');
-        vig.addColorStop(1, `rgba(6,10,24,${(0.14 + activePal.night * 0.14).toFixed(2)})`);
-        ctx.fillStyle = vig;
-        ctx.fillRect(0, 0, this.w, this.h);
+        // Subtle cached warm/cool cinema edge vignette
+        const vigBucket = Math.round(activePal.night * 8);
+        ctx.drawImage(this.getVignetteCanvas(vigBucket), 0, 0);
 
         // Dynamic Rain / Snow Weather Layer (drawn over scene, behind opaque HUD!)
         this.drawWeatherLayer(ctx, activePal);
