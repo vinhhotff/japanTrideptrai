@@ -7554,6 +7554,11 @@
             background: radial-gradient(ellipse at 50% 18%, rgba(15, 23, 42, 0.22), transparent 58%);
         }
 
+        html:has(body.arena-hidden),
+        body.arena-hidden {
+            overflow: hidden !important;
+        }
+
         body.arena-hidden #standby-lock-overlay {
             opacity: 1;
             visibility: visible;
@@ -19789,8 +19794,8 @@ CONVERSATION RULES:
         }
 
     </script>
-    <script src="kanaworld-audio.js?v=20261225b"></script>
-    <script src="kanaworld-cinema.js?v=20261225b"></script>
+    <script src="kanaworld-audio.js?v=20261225c"></script>
+    <script src="kanaworld-cinema.js?v=20261225c"></script>
     <script>
         // ========== INIT ==========
         renderVocabList();

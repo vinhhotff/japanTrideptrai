@@ -309,6 +309,7 @@ const KanaWorldEngine = {
 
     // Particles & entities
     clouds: [], stars: [], particles: [], birds: [], fireflies: [],
+    wireBirds: [], critters: [],
     streetActors: [],
     fireworks: [], spiritLanterns: [], shootingStars: [], pantSparks: [],
     smokePuffs: [], weldSparks: [],
@@ -337,6 +338,8 @@ const KanaWorldEngine = {
         this.camX = this.trainWorldX - this.w * 0.50;
         this.prevCamX = this.camX;
         this.seedStreetActors();
+        this.seedWireBirds();
+        this.seedCritters();
         this.lastNow = Date.now();
         this.triggerPassingTrain(); // Show distant 2-track life right away
 
@@ -575,10 +578,24 @@ const KanaWorldEngine = {
         return hashVal > 0.42 ? '#d2ecfa' : '#7f9cb5';
     },
 
+    kwHexToRgba(hex, alpha) {
+        const h = (typeof hex === 'string' && hex[0] === '#') ? hex.slice(1) : 'ffe39a';
+        const v = h.length === 3 ? h.split('').map(c => c + c).join('') : h.padEnd(6, '0').slice(0, 6);
+        const n = parseInt(v, 16);
+        const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+        return `rgba(${r},${g},${b},${kwClamp(alpha, 0, 1).toFixed(3)})`;
+    },
+
     drawGlow(ctx, x, y, r, color, pal) {
-        if (!pal || pal.litStrength <= 0.15) return;
-        const dens = kwClamp(0.12 + 0.35 * pal.litStrength, 0.12, 0.55);
-        this.pxDitherCircle(ctx, x, y, Math.round(r * 1.1), color, dens);
+        if (!pal || pal.litStrength <= 0.12) return;
+        const ix = Math.round(x), iy = Math.round(y), ir = Math.max(2, Math.round(r * 1.15));
+        const alpha = kwClamp(0.14 + 0.28 * pal.litStrength, 0.14, 0.42);
+        const grad = ctx.createRadialGradient(ix, iy, 0, ix, iy, ir);
+        grad.addColorStop(0, this.kwHexToRgba(color, alpha));
+        grad.addColorStop(0.5, this.kwHexToRgba(color, alpha * 0.35));
+        grad.addColorStop(1, this.kwHexToRgba(color, 0));
+        ctx.fillStyle = grad;
+        ctx.fillRect(ix - ir, iy - ir, ir * 2, ir * 2);
     },
 
     litBox(ctx, x, y, w, h, base, pal) {
@@ -810,7 +827,10 @@ const KanaWorldEngine = {
                 else this.setCaption(`Sắp vào đại ga ${st.jp} ${st.name}`);
             } else if (this.episode === 'cruise') {
                 this.activeStation = null;
+                this.setCaption(`Đang lướt qua ${st.name} · ${this.getTrainSpec().short}`);
             }
+        } else if (this.episode === 'cruise') {
+            this.setCaption(`Đang lướt qua ${st.name} · ${this.getTrainSpec().short}`);
         }
         this.refreshLabel();
     },
@@ -1035,6 +1055,7 @@ const KanaWorldEngine = {
             stopJp: stop.jp,
             passengers,
             alighting,
+            lateRunner: { ox: -310, targetOx: -135, state: 'hidden', col: '#0284c7', hair: '#1e293b' },
             bridgeWalkers,
             masterOx: 186,
             attendantOx: -186,
@@ -1180,6 +1201,14 @@ const KanaWorldEngine = {
                     stn.whistleEmote = 1.0;
                     this.setCaption(`Sắp khởi hành rời đại ga ${stn.stopJp} ${stn.stopName}`);
                     if (typeof RailAudioEngine !== 'undefined') RailAudioEngine.playDepartureMelody();
+                }
+                if (stn.lateRunner) {
+                    if (this.epTimer > 6.3 && stn.lateRunner.state === 'hidden') stn.lateRunner.state = 'sprint';
+                    if (stn.lateRunner.state === 'sprint') {
+                        const dx = stn.lateRunner.targetOx - stn.lateRunner.ox;
+                        if (Math.abs(dx) < 3) stn.lateRunner.state = 'boarded';
+                        else stn.lateRunner.ox += Math.sign(dx) * dt * 68;
+                    }
                 }
                 if (this.epTimer > 8.6) {
                     this.epPhase = 'depart';
@@ -1447,6 +1476,8 @@ const KanaWorldEngine = {
 
         this.updateDirector(dt);
         this.updateStreetActors(dt);
+        this.updateWireBirds(dt);
+        this.updateCritters(dt);
 
         // Distance-driven journey progression: landmarks & biomes FREEZE 100% when train stops!
         if (this.prevCamX === null) this.prevCamX = this.camX;
@@ -1461,6 +1492,19 @@ const KanaWorldEngine = {
             this.stopIndex = idx;
             this.sceneKey = JOURNEY_STOPS[idx].key;
             try { localStorage.setItem('kanapop_world_scene', this.sceneKey); } catch (e) {}
+            const st = JOURNEY_STOPS[idx];
+            const newArch = (idx === 0 || idx === 6) ? 'brickDome' : ((idx === 1 || idx === 4) ? 'modernAtrium' : 'grandTimber');
+            if (this.activeStation && this.episode === 'station' && (this.epPhase === 'approach' || this.epPhase === 'doors_open')) {
+                this.activeStation.stopName = st.name;
+                this.activeStation.stopJp = st.jp;
+                this.activeStation.archStyle = newArch;
+                this.stationFacadeCache = {};
+                this.stationFacadeOrder = [];
+                if (this.epPhase === 'doors_open') this.setCaption(`Đại ga ${st.jp} ${st.name} · Mở cửa đón & trả khách`);
+                else this.setCaption(`Sắp vào đại ga ${st.jp} ${st.name}`);
+            } else if (this.episode === 'cruise') {
+                this.setCaption(`Đang lướt qua ${st.name} · ${this.getTrainSpec().short}`);
+            }
             this.refreshLabel();
         }
 
@@ -1500,12 +1544,15 @@ const KanaWorldEngine = {
         if (sample.stars > 0.5 && Math.random() < 0.004 * k && this.shootingStars.length < 1) {
             this.shootingStars.push({ x: Math.random() * this.w * 0.55, y: 14 + Math.random() * 44, vx: 5.0, vy: 2.0, life: 1 });
         }
-        if (sample.night > 0.45 && (this.stopIndex === 2 || this.stopIndex === 5)) {
+        if (sample.night > 0.45 && (this.stopIndex === 0 || this.stopIndex === 1 || this.stopIndex === 2 || this.stopIndex === 3 || this.stopIndex === 5)) {
             this.ambientFwTimer -= dt;
             if (this.ambientFwTimer <= 0) {
-                this.ambientFwTimer = 10 + Math.random() * 8;
+                this.ambientFwTimer = 12 + Math.random() * 8;
                 if (this.fireworks.length < 18) {
                     this.spawnFirework(this.w * (0.16 + Math.random() * 0.68), this.h * (0.11 + Math.random() * 0.16), 16);
+                    if (typeof RailAudioEngine !== 'undefined' && typeof RailAudioEngine.playFireworkPop === 'function') {
+                        RailAudioEngine.playFireworkPop();
+                    }
                 }
             }
         }
@@ -1552,7 +1599,10 @@ const KanaWorldEngine = {
                 trainVel: this.trainVel,
                 isSteam: this.getTrainSpec().key === 'steamSL',
                 crossingRinging,
-                rainAmount: this.rainAmount
+                rainAmount: this.rainAmount,
+                inTunnel: this.isTrainInTunnel(),
+                nightAmount: sample.night,
+                isWinter: isWinterStop
             });
         }
 
@@ -1748,6 +1798,28 @@ const KanaWorldEngine = {
             ctx.fillStyle = '#fde047';
             ctx.fillRect(rx - 2, hy - 9, 2, 4);
             ctx.fillRect(rx - 1, hy - 9, 4, 1);
+        } else if (opts.emote === 'sweat') {
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(rx, hy - 10, 2, 4);
+            ctx.fillRect(rx, hy - 5, 2, 1);
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fillRect(rx + 4, hy - 7, 2, 3);
+        } else if (opts.emote === 'note') {
+            const bob = Math.round(Math.sin(this.t * 6 + rx) * 2);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(rx - 3, hy - 11 + bob, 7, 6);
+            ctx.fillStyle = '#0ea5e9';
+            ctx.fillRect(rx, hy - 10 + bob, 2, 4);
+            ctx.fillRect(rx - 1, hy - 7 + bob, 2, 1);
+            ctx.fillRect(rx + 1, hy - 10 + bob, 2, 1);
+        } else if (opts.emote === 'heart') {
+            const bob = Math.round(Math.sin(this.t * 5 + rx) * 2);
+            ctx.fillStyle = '#f43f5e';
+            ctx.fillRect(rx - 2, hy - 10 + bob, 2, 2);
+            ctx.fillRect(rx + 1, hy - 10 + bob, 2, 2);
+            ctx.fillRect(rx - 2, hy - 8 + bob, 5, 2);
+            ctx.fillRect(rx - 1, hy - 6 + bob, 3, 1);
+            ctx.fillRect(rx, hy - 5 + bob, 1, 1);
         }
 
         // Automatic pixel umbrella for outdoor characters during rain!
@@ -2047,7 +2119,35 @@ const KanaWorldEngine = {
         ctx.fillRect(lx - 3, ly + 8, 6, 1);
     },
 
-    apartment(ctx, x, base, bw, bh, wall, pal, seed, hasShop = false) {
+    // Crisp 8x6 sitting pixel cat with gently animated tail & glowing night eyes
+    pxCat(ctx, x, base, variant = 'calico', pal = null) {
+        const rx = Math.round(x), by = Math.round(base);
+        const body = variant === 'orange' ? '#f59e0b' : (variant === 'tuxedo' ? '#1e293b' : '#f8fafc');
+        const patch = variant === 'orange' ? '#b45309' : (variant === 'tuxedo' ? '#f8fafc' : '#ea580c');
+        const earC = variant === 'tuxedo' ? '#0f172a' : (variant === 'orange' ? '#d97706' : '#1e293b');
+        const sway = Math.round(Math.sin(this.t * 3.2 + rx * 0.1));
+        // Swaying tail
+        ctx.fillStyle = earC;
+        ctx.fillRect(rx + 3, by - 2, 2, 1);
+        ctx.fillRect(rx + 4 + sway, by - 5, 1, 3);
+        // Body & patches
+        ctx.fillStyle = body;
+        ctx.fillRect(rx - 2, by - 4, 5, 4);
+        ctx.fillStyle = patch;
+        ctx.fillRect(rx, by - 3, 2, 2);
+        // Head & pointed ears
+        ctx.fillStyle = body;
+        ctx.fillRect(rx - 3, by - 7, 5, 3);
+        ctx.fillStyle = earC;
+        ctx.fillRect(rx - 3, by - 8, 1, 1);
+        ctx.fillRect(rx + 1, by - 8, 1, 1);
+        // Eyes (glow warm gold at night!)
+        ctx.fillStyle = (pal && pal.litStrength > 0.25) ? '#fde047' : '#0f172a';
+        ctx.fillRect(rx - 2, by - 6, 1, 1);
+        ctx.fillRect(rx, by - 6, 1, 1);
+    },
+
+    apartment(ctx, x, base, bw, bh, wall, pal, seed, hasShop = false, si = 0) {
         const rx = Math.round(x), by = Math.round(base);
         const wCol = kwMix(wall, pal.groundTint, pal.dark * 0.65);
         this.litBox(ctx, rx, by - bh, bw, bh, wCol, pal);
@@ -2055,6 +2155,7 @@ const KanaWorldEngine = {
         if (kwHash(seed + 4.2) > 0.35) {
             this.litBox(ctx, rx + 6, by - bh - 9, 10, 6, kwMix('#707e8c', pal.groundTint, pal.dark * 0.6), pal);
         }
+        const sunnyDry = this.rainAmount < 0.25 && pal.night < 0.35 && !pal.sea.snow;
         const startBottom = hasShop ? by - 18 : by - 8;
         for (let wy = by - bh + 7, row = 0; wy < startBottom; wy += 12, row++) {
             ctx.fillStyle = kwMix(wCol, '#000000', 0.26); ctx.fillRect(rx + 2, wy + 7, bw - 4, 2);
@@ -2064,9 +2165,58 @@ const KanaWorldEngine = {
                 ctx.fillRect(wx, wy, 7, 6);
                 if (pal.litStrength <= 0.15 && hVal > 0.42) { ctx.fillStyle = '#ffffff'; ctx.fillRect(wx, wy, 7, 1); }
             }
+            // Weather-reactive balcony laundry & futons (only in calm dry daytime!)
+            if (sunnyDry && bw >= 34 && kwHash(seed + row * 11 + 1.3) > 0.55) {
+                const sway = Math.round(Math.sin(this.t * 3 + seed + row));
+                if (kwHash(seed + row * 5.7) > 0.55) {
+                    // Draped white Japanese futon airing on balcony rail
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.fillRect(rx + 8, wy + 3, 9, 5);
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillRect(rx + 8, wy + 6, 9, 2);
+                    ctx.fillStyle = '#fca5a5';
+                    ctx.fillRect(rx + 9, wy + 4, 7, 1);
+                } else {
+                    // 3 pastel swaying shirts
+                    const lCols = ['#bae6fd', '#fbcfe8', '#fef08a', '#f8fafc'];
+                    for (let k = 0; k < 3; k++) {
+                        ctx.fillStyle = lCols[(Math.abs(Math.floor(seed)) + row + k) % lCols.length];
+                        ctx.fillRect(rx + 7 + k * 7 + (k % 2 === 0 ? sway : 0), wy + 1, 4, 5);
+                    }
+                }
+            }
             if (row % 2 === 0 && bw > 34) {
                 ctx.fillStyle = kwMix('#e2e8f0', pal.groundTint, pal.dark * 0.65);
                 ctx.fillRect(rx + bw - 10, wy + 3, 4, 3);
+            }
+        }
+        // Vertical glowing Japanese neon / kanji signboard for Tokyo & Osaka urban skyline
+        if ((si === 0 || si === 1) && bh >= 36 && kwHash(seed + 19.3) > 0.52) {
+            const signs = [
+                { txt: 'ラーメン', bg: '#7f1d1d', fg: '#fde047', glow: '#ff5555' },
+                { txt: 'すし', bg: '#0c4a6e', fg: '#7dd3fc', glow: '#38bdf8' },
+                { txt: '喫茶', bg: '#451a03', fg: '#fed7aa', glow: '#f59e0b' },
+                { txt: 'ホテル', bg: '#4c1d95', fg: '#f5d0fe', glow: '#e879f9' },
+                { txt: '酒', bg: '#831843', fg: '#fbcfe8', glow: '#f43f5e' }
+            ];
+            const sg = signs[Math.abs(Math.floor(seed * 3)) % signs.length];
+            const onRight = kwHash(seed + 7.1) > 0.45;
+            const sx = onRight ? rx + bw - 1 : rx - 9;
+            const sy = by - bh + 5;
+            const sh = Math.min(bh - 14, sg.txt.length * 7 + 4);
+            const lit = pal.litStrength > 0.14;
+            if (lit) this.drawGlow(ctx, sx + 4, sy + Math.round(sh / 2), 14, sg.glow, pal);
+            ctx.fillStyle = lit ? sg.bg : kwMix(sg.bg, '#1e293b', 0.4);
+            ctx.fillRect(sx, sy, 9, sh);
+            ctx.fillStyle = lit ? sg.glow : kwMix(sg.fg, '#94a3b8', 0.35);
+            ctx.fillRect(sx, sy, 1, sh);
+            ctx.font = 'bold 6px "Noto Sans JP", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = lit ? sg.fg : '#f1f5f9';
+            for (let ci = 0; ci < sg.txt.length; ci++) {
+                const gy = sy + 7 + ci * 7;
+                if (gy > sy + sh - 1) break;
+                ctx.fillText(sg.txt[ci], sx + 5, gy);
             }
         }
         if (hasShop) {
@@ -2085,7 +2235,7 @@ const KanaWorldEngine = {
         }
     },
 
-    house(ctx, x, base, s, wall, roofC, pal) {
+    house(ctx, x, base, s, wall, roofC, pal, seed = 0) {
         const rx = Math.round(x), by = Math.round(base);
         const w = Math.round(36 * s), h = Math.round(21 * s);
         const wCol = kwMix(wall, pal.groundTint, pal.dark * 0.65);
@@ -2101,6 +2251,10 @@ const KanaWorldEngine = {
             ctx.fillRect(wx + 3, wy, 1, 7); ctx.fillRect(wx, wy + 3, 7, 1);
         });
         ctx.fillStyle = '#5e4332'; ctx.fillRect(rx + Math.round(w / 2) - 3, by - 11, 6, 9);
+        if (seed && kwHash(seed + 13.7) > 0.72 && this.rainAmount < 0.3) {
+            const cats = ['calico', 'orange', 'tuxedo'];
+            this.pxCat(ctx, rx + Math.round(w * 0.72), by - h - Math.round(11 * s), cats[Math.abs(Math.floor(seed)) % 3], pal);
+        }
     },
 
     pole(ctx, x, base, topY, pal) {
@@ -2216,21 +2370,37 @@ const KanaWorldEngine = {
         }
     },
 
-    // Deterministic civil world grid helpers: bridges NEVER pop in/out!
+    // Deterministic civil world grid helpers: bridges & hillside tunnels NEVER pop in/out!
     isBridgeWorldX(wx, pad = 0) {
         const mod = ((wx % this.WORLD_CELL) + this.WORLD_CELL) % this.WORLD_CELL;
         return mod >= (180 - pad) && mod <= (460 + pad);
     },
 
+    isTunnelWorldX(wx, pad = 0) {
+        const ri = Math.floor(wx / this.WORLD_CELL);
+        if (Math.abs(ri) % 2 !== 1) return false;
+        const mod = ((wx % this.WORLD_CELL) + this.WORLD_CELL) % this.WORLD_CELL;
+        return mod >= (1480 - pad) && mod <= (1800 + pad);
+    },
+
+    isTrainInTunnel() {
+        return this.isTunnelWorldX(this.trainWorldX, 24);
+    },
+
     findSafeWorldSlot(minWX, halfSpan) {
         const safeMin = Math.max(minWX, this.camX + this.w + halfSpan + 120);
         let ri = Math.floor(safeMin / this.WORLD_CELL);
-        for (let guard = 0; guard < 12; guard++, ri++) {
-            const lo = ri * this.WORLD_CELL + 520 + halfSpan;
-            const hi = ri * this.WORLD_CELL + 2520 - halfSpan;
-            if (lo > hi) continue;
-            const cand = Math.max(lo, safeMin);
-            if (cand <= hi) return Math.round(cand);
+        for (let guard = 0; guard < 16; guard++, ri++) {
+            const corridors = (Math.abs(ri) % 2 === 0)
+                ? [[520, 2520]]
+                : [[520, 1400], [1880, 2520]];
+            for (const [cLo, cHi] of corridors) {
+                const lo = ri * this.WORLD_CELL + cLo + halfSpan;
+                const hi = ri * this.WORLD_CELL + cHi - halfSpan;
+                if (lo > hi) continue;
+                const cand = Math.max(lo, safeMin);
+                if (cand <= hi) return Math.round(cand);
+            }
         }
         return Math.round(safeMin + 520);
     },
@@ -2704,8 +2874,24 @@ const KanaWorldEngine = {
                 }
             });
         } else if (st.mid === 'sea') {
-            this.hillBand(ctx, camOff, L.horizon + 2, 22, 0.02, 0.5, kwMix('#3f966a', pal.haze, 0.44), null, null, 2, pal);
-            this.hillBand(ctx, camOff * 1.4, L.horizon + 4, 13, 0.036, 2.1, kwMix('#2d7a55', pal.haze, 0.30), null, null, 2, pal);
+            this.hillBand(ctx, camOff, L.horizon + 2, 22, 0.02, 0.5, kwMix('#3f966a', pal.haze, 0.44), null, null, 2, pal, L.horizon + 4);
+            this.hillBand(ctx, camOff * 1.4, L.horizon + 4, 13, 0.036, 2.1, kwMix('#2d7a55', pal.haze, 0.30), null, null, 2, pal, L.horizon + 4);
+            // Seto Inland Sea bay water (from shoreline down to nearBase)
+            const seaTop = L.horizon + 4;
+            const seaH = Math.max(20, L.nearBase + 4 - seaTop);
+            ctx.fillStyle = kwMix('#1e5b88', pal.groundTint, pal.dark * 0.62);
+            ctx.fillRect(0, seaTop, this.w, seaH);
+            ctx.fillStyle = kwMix('#144066', pal.groundTint, pal.dark * 0.65);
+            ctx.fillRect(0, seaTop + Math.round(seaH * 0.52), this.w, Math.ceil(seaH * 0.48));
+            ctx.fillStyle = kwMix('#93c5fd', pal.groundTint, pal.dark * 0.45);
+            ctx.fillRect(0, seaTop, this.w, 1);
+            const glintCol = pal.litStrength > 0.25 ? 'rgba(253,230,138,0.20)' : 'rgba(186,230,253,0.25)';
+            ctx.fillStyle = glintCol;
+            for (let g = 0; g < 10; g++) {
+                const gy = seaTop + 5 + Math.floor((g * (seaH - 10)) / 10);
+                const gx = Math.round(((this.t * (12 + (g % 3) * 5) + g * 97 + si * 43) % (this.w + 48)) - 24);
+                ctx.fillRect(gx, gy, 18 + (g % 3) * 8, 1);
+            }
             for (let b = 0; b < 3; b++) {
                 const bx = Math.round(this.w + 40 - ((this.t * (5 + b * 1.6) + b * 240) % (this.w + 80)));
                 const by = L.horizon + 18 + b * 14;
@@ -2715,8 +2901,21 @@ const KanaWorldEngine = {
             }
             this.drawWaterExtras(ctx, L.horizon + 38, si, pal);
         } else if (st.mid === 'lakeHills') {
-            this.hillBand(ctx, camOff, base - 2, 32, 0.014, 0.9, pal.farMtn2, null, null, 2, pal);
-            this.hillBand(ctx, camOff * 1.5, base, 17, 0.028, 2.4, pal.midHill, null, null, 2, pal);
+            this.hillBand(ctx, camOff, base - 2, 32, 0.014, 0.9, pal.farMtn2, null, null, 2, pal, base + 2);
+            this.hillBand(ctx, camOff * 1.5, base, 17, 0.028, 2.4, pal.midHill, null, null, 2, pal, base + 2);
+            // Lake Kawaguchi water surface
+            const lakeTop = base + 2;
+            const lakeH = Math.max(16, L.nearBase + 4 - lakeTop);
+            ctx.fillStyle = kwMix('#24598c', pal.groundTint, pal.dark * 0.62);
+            ctx.fillRect(0, lakeTop, this.w, lakeH);
+            ctx.fillStyle = kwMix('#183d63', pal.groundTint, pal.dark * 0.65);
+            ctx.fillRect(0, lakeTop + Math.round(lakeH * 0.52), this.w, Math.ceil(lakeH * 0.48));
+            ctx.fillStyle = pal.litStrength > 0.25 ? 'rgba(253,230,138,0.20)' : 'rgba(186,230,253,0.25)';
+            for (let g = 0; g < 10; g++) {
+                const gy = lakeTop + 4 + Math.floor((g * (lakeH - 8)) / 10);
+                const gx = Math.round(((this.t * (10 + (g % 3) * 4) + g * 89) % (this.w + 48)) - 24);
+                ctx.fillRect(gx, gy, 16 + (g % 3) * 6, 1);
+            }
             this.drawWaterExtras(ctx, L.midBase + 16, si, pal);
         } else if (st.mid === 'snowMountains') {
             for (let x = 0; x < this.w; x += 2) {
@@ -2736,15 +2935,100 @@ const KanaWorldEngine = {
     },
 
     drawWaterExtras(ctx, waterY, si, pal) {
+        const lit = pal.litStrength > 0.16;
+        // 1. Traditional wooden lantern boat
         const wx = Math.round(((this.t * 6.2 + si * 260) % (this.w + 140)) - 70);
         ctx.fillStyle = '#472c1e'; ctx.fillRect(wx - 13, waterY, 26, 3);
         ctx.fillRect(wx - 16, waterY - 2, 4, 2); ctx.fillRect(wx + 12, waterY - 2, 4, 2);
         ctx.fillStyle = '#1e293b'; ctx.fillRect(wx - 7, waterY - 6, 4, 6);
         ctx.fillStyle = '#e5c16c'; ctx.fillRect(wx - 9, waterY - 8, 8, 2);
         this.pxLine(ctx, wx - 6, waterY - 4, wx - 16, waterY + 3, '#a16207', 1);
-        if (pal.litStrength > 0.1) this.pxDitherCircle(ctx, wx + 11, waterY - 4, 8, '#ff9f43', 0.25 + pal.litStrength * 0.45);
+        if (pal.litStrength > 0.1) this.drawGlow(ctx, wx + 11, waterY - 4, 10, '#ff9f43', pal);
         ctx.fillStyle = '#ff9f43'; ctx.fillRect(wx + 9, waterY - 6, 4, 4);
         ctx.fillStyle = '#fef08a'; ctx.fillRect(wx + 10, waterY - 5, 2, 2);
+
+        // 2. Itsukushima Bay (si === 3): 2-deck Miyajima Passenger Ferry
+        if (si === 3) {
+            const fx = Math.round(((this.t * 11 + 140) % (this.w + 260)) - 130);
+            const fy = waterY - 4;
+            // Foaming white trailing wake
+            for (let k = 1; k <= 10; k++) {
+                const wy = fy + 4 + (k % 2);
+                ctx.fillStyle = k < 5 ? 'rgba(248,250,252,0.72)' : 'rgba(224,242,254,0.36)';
+                ctx.fillRect(fx - 26 - k * 5, wy, 4, 1);
+            }
+            // Hull (white upper, crimson waterline)
+            ctx.fillStyle = '#b91c1c'; ctx.fillRect(fx - 24, fy + 1, 48, 3);
+            ctx.fillStyle = '#f8fafc'; ctx.fillRect(fx - 26, fy - 4, 52, 5);
+            ctx.fillStyle = '#cbd5e1'; ctx.fillRect(fx + 22, fy - 6, 4, 2);
+            // Lower passenger deck
+            ctx.fillStyle = '#f1f5f9'; ctx.fillRect(fx - 19, fy - 11, 38, 7);
+            for (let kx = fx - 16; kx <= fx + 12; kx += 7) {
+                ctx.fillStyle = lit ? '#ffe6a3' : '#38bdf8';
+                ctx.fillRect(kx, fy - 9, 5, 3);
+            }
+            // Upper deck cabin & bridge
+            ctx.fillStyle = '#e2e8f0'; ctx.fillRect(fx - 12, fy - 17, 26, 6);
+            ctx.fillStyle = '#1e3a8a'; ctx.fillRect(fx - 12, fy - 12, 26, 1);
+            for (let kx = fx - 9; kx <= fx + 8; kx += 6) {
+                ctx.fillStyle = lit ? '#fef08a' : '#7dd3fc';
+                ctx.fillRect(kx, fy - 16, 4, 3);
+            }
+            // Tiny passengers on upper deck rail
+            ctx.fillStyle = '#ec4899'; ctx.fillRect(fx - 17, fy - 15, 2, 4);
+            ctx.fillStyle = '#0ea5e9'; ctx.fillRect(fx + 15, fy - 15, 2, 4);
+            // Red-and-black funnel + steam puff
+            ctx.fillStyle = '#dc2626'; ctx.fillRect(fx - 4, fy - 23, 5, 6);
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(fx - 4, fy - 24, 5, 2);
+            const sp = Math.round((this.t * 14) % 8);
+            ctx.fillStyle = 'rgba(248,250,252,0.55)';
+            ctx.fillRect(fx - 5 - sp, fy - 26 - Math.round(sp * 0.4), 4, 2);
+            if (lit) this.drawGlow(ctx, fx, fy - 10, 18, '#ffd97d', pal);
+        }
+
+        // 3. Lake Kawaguchi (si === 4): Charming Swan Pedal Boats + Jumping Silver Fish
+        if (si === 4) {
+            [[0.26, 5.2, 0], [0.71, -4.1, 2.4]].forEach(([rx, spd, ph]) => {
+                const bx = Math.round(((rx * this.w + this.t * spd) % (this.w + 120) + this.w + 120) % (this.w + 120) - 60);
+                const bob = Math.round(Math.sin(this.t * 2.2 + ph));
+                const d = spd >= 0 ? 1 : -1;
+                ctx.fillStyle = 'rgba(248,250,252,0.45)'; ctx.fillRect(bx - 8, waterY + 2, 16, 1);
+                ctx.fillStyle = '#f8fafc'; ctx.fillRect(bx - 6, waterY - 3 + bob, 12, 5);
+                ctx.fillRect(bx + d * 4, waterY - 8 + bob, 2, 6);
+                ctx.fillRect(bx + d * 4, waterY - 9 + bob, 3, 2);
+                ctx.fillStyle = '#f97316'; ctx.fillRect(bx + d * 7, waterY - 8 + bob, 2, 1);
+                ctx.fillStyle = '#cbd5e1'; ctx.fillRect(bx - 3, waterY - 4 + bob, 5, 2);
+            });
+            // Periodic jumping silver fish with expanding splash rings
+            const fishCycle = this.t % 4.5;
+            if (fishCycle < 0.72) {
+                const u = fishCycle / 0.72;
+                const fx = Math.round(this.w * 0.48 + (u - 0.5) * 18);
+                const fy = waterY - Math.round(Math.sin(u * Math.PI) * 15);
+                ctx.fillStyle = '#e2e8f0'; ctx.fillRect(fx - 2, fy - 1, 5, 2);
+                ctx.fillStyle = '#94a3b8'; ctx.fillRect(fx - 3, fy - 1, 1, 3);
+            }
+            if (fishCycle > 0.65 && fishCycle < 1.65) {
+                const r = Math.round((fishCycle - 0.65) * 14);
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, 1 - (fishCycle - 0.65));
+                ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.ellipse(Math.round(this.w * 0.48 + 9), waterY + 1, r, Math.max(1, Math.round(r * 0.28)), 0, 0, Math.PI * 2); ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        // 4. Tōrō Nagashi: drifting paper river lanterns at dusk/night
+        if (pal.litStrength > 0.22 && (si === 3 || si === 4)) {
+            for (let k = 0; k < 5; k++) {
+                const lx = Math.round(((this.t * (3.2 + k * 0.35) + k * 175 + si * 90) % (this.w + 80)) - 40);
+                const ly = waterY + 3 + (k % 2) * 5;
+                this.drawGlow(ctx, lx, ly - 1, 9, '#ff9f43', pal);
+                ctx.fillStyle = '#78350f'; ctx.fillRect(lx - 3, ly, 6, 1);
+                ctx.fillStyle = '#fde68a'; ctx.fillRect(lx - 2, ly - 3, 4, 3);
+                ctx.fillStyle = 'rgba(255,180,80,0.45)'; ctx.fillRect(lx - 2, ly + 2, 4, 3);
+            }
+        }
     },
 
     // ======================= DEDICATED 2ND TRACK: DISTANT ELEVATED VIADUCT =======================
@@ -2880,12 +3164,12 @@ const KanaWorldEngine = {
             const px = x + dx;
             switch (st.near) {
                 case 'cityLow':
-                    if (r < 0.36) this.apartment(ctx, px, base, 34 + Math.floor(r2 * 10), 34 + Math.floor(r * 28), wallCols[ci], pal, i * 3, r2 > 0.45);
-                    else if (r < 0.64) this.house(ctx, px + 8, base, sv, wallCols[ci], roofCols[ci], pal);
+                    if (r < 0.36) this.apartment(ctx, px, base, 34 + Math.floor(r2 * 10), 34 + Math.floor(r * 28), wallCols[ci], pal, i * 3, r2 > 0.45, si);
+                    else if (r < 0.64) this.house(ctx, px + 8, base, sv, wallCols[ci], roofCols[ci], pal, i + 1);
                     else this.tree(ctx, px + 32, base, 1.05 + r * 0.18, pal, sway);
                     break;
                 case 'shops':
-                    if (r < 0.62) this.apartment(ctx, px + 4, base, 40, 32 + Math.floor(r * 26), wallCols[ci], pal, i * 3, true);
+                    if (r < 0.62) this.apartment(ctx, px + 4, base, 40, 32 + Math.floor(r * 26), wallCols[ci], pal, i * 3, true, si);
                     else this.tree(ctx, px + 32, base, 1.1, pal, sway);
                     break;
                 case 'machiya':
@@ -2895,7 +3179,7 @@ const KanaWorldEngine = {
                 case 'seaside':
                     if (r < 0.45) this.kuromatsu(ctx, px + 28, base - 8, 0.94 + r2 * 0.14, pal);
                     else if (r < 0.72) this.stoneLantern(ctx, px + 28, base - 8, 0.9, pal);
-                    else this.house(ctx, px + 8, base - 8, 0.94, '#dfd3b8', '#4f5566', pal);
+                    else this.house(ctx, px + 8, base - 8, 0.94, '#dfd3b8', '#4f5566', pal, i + 1);
                     break;
                 case 'pampas':
                     if (r < 0.56) {
@@ -2937,6 +3221,7 @@ const KanaWorldEngine = {
         this.cells(this.camX, cellW, (vi, x) => {
             const worldX = vi * cellW + 210;
             if (this.isBridgeWorldX(worldX, 210)) return;
+            if (this.isTunnelWorldX(worldX, 140)) return;
             if (this.activeStation && Math.abs(worldX - this.activeStation.wx) < (this.activeStation.width / 2 + 130)) return;
             if (this.activeCrossing && Math.abs(worldX - this.activeCrossing.wx) < 160) return;
             if (this.episode === 'breakdown' && Math.abs(worldX - this.trainWorldX) < 180) return;
@@ -2979,7 +3264,7 @@ const KanaWorldEngine = {
                         ctx.fillRect(ax, base - 23, 4, 5);
                     }
                     [yx + 2, yx + 34].forEach(lx => {
-                        if (pal.litStrength > 0.1) this.pxDitherCircle(ctx, lx, base - 14, 9, '#ff9a3d', 0.25 + pal.litStrength * 0.42);
+                        if (pal.litStrength > 0.1) this.drawGlow(ctx, lx, base - 14, 10, '#ff9a3d', pal);
                         ctx.fillStyle = '#ef4444'; ctx.fillRect(lx - 2, base - 16, 4, 5);
                     });
                     this.pxPerson(ctx, yx - 10, base + 2, { shirt: '#ec4899' });
@@ -3027,8 +3312,9 @@ const KanaWorldEngine = {
                 }
                 case 'hanamiPicnic': {
                     ctx.fillStyle = '#2563eb'; ctx.fillRect(vx - 18, base - 1, 36, 6);
-                    this.pxPerson(ctx, vx - 11, base + 1, { shirt: '#ec4899', wave: true });
-                    this.pxPerson(ctx, vx + 11, base + 1, { shirt: '#0ea5e9', wave: true });
+                    const greet = Math.abs(worldX - this.trainWorldX) < 120;
+                    this.pxPerson(ctx, vx - 11, base + 1, { shirt: '#ec4899', wave: true, emote: greet ? 'heart' : '' });
+                    this.pxPerson(ctx, vx + 11, base + 1, { shirt: '#0ea5e9', wave: true, emote: greet ? 'note' : '' });
                     break;
                 }
                 case 'inariShrine': {
@@ -3080,7 +3366,7 @@ const KanaWorldEngine = {
                     break;
                 }
                 case 'kamakuraHut': {
-                    if (pal.litStrength > 0.1) this.pxDitherCircle(ctx, vx, base - 7, 19, '#ffb347', 0.25 + pal.litStrength * 0.35);
+                    if (pal.litStrength > 0.1) this.drawGlow(ctx, vx, base - 7, 19, '#ffb347', pal);
                     this.pxEllipse(ctx, vx, base - 1, 17, 14, pal.snowShd);
                     this.pxEllipse(ctx, vx, base - 1, 16, 13, pal.snowLit);
                     ctx.fillStyle = '#ff9f43'; ctx.fillRect(vx - 5, base - 10, 10, 10);
@@ -3090,7 +3376,7 @@ const KanaWorldEngine = {
                 case 'trainspotters': {
                     // Tori-tetsu photographers with tripod cameras snapping flashes when the train nears!
                     this.pxPerson(ctx, vx - 12, base + 2, { shirt: '#0284c7', hair: '#1e293b' });
-                    this.pxPerson(ctx, vx + 16, base + 2, { shirt: '#ea580c', hair: '#47303c', wave: Math.abs(worldX - this.trainWorldX) > 220 });
+                    this.pxPerson(ctx, vx + 16, base + 2, { shirt: '#ea580c', hair: '#47303c', wave: Math.abs(worldX - this.trainWorldX) > 220, emote: Math.abs(worldX - this.trainWorldX) < 120 ? 'note' : '' });
                     // Tripod + DSLR telephoto lens
                     [vx - 4, vx + 8].forEach((tx, idx) => {
                         this.pxLine(ctx, tx, base - 9, tx - 4, base + 2, '#334155', 1);
@@ -3112,11 +3398,27 @@ const KanaWorldEngine = {
                     this.litBox(ctx, vx - 22, base - 16, 12, 16, '#94a3b8', pal);
                     ctx.fillStyle = '#475569'; ctx.fillRect(vx - 20, base - 12, 8, 1);
                     this.pxPerson(ctx, vx + 2, base + 2, { shirt: '#334155', highVis: true, hat: 'hardhat', flag: true });
-                    this.pxPerson(ctx, vx + 16, base + 2, { shirt: '#334155', highVis: true, hat: 'hardhat', wave: this.trainVel > 10 });
+                    this.pxPerson(ctx, vx + 16, base + 2, { shirt: '#334155', highVis: true, hat: 'hardhat', wave: this.trainVel > 10, emote: Math.abs(worldX - this.trainWorldX) < 120 ? 'ok' : '' });
                     break;
                 }
             }
         });
+
+        // Cozy Shirakawa-go nighttime snow lanterns (yukidōrō) along embankment
+        if (si === 5 && pal.litStrength > 0.18) {
+            this.cells(this.camX, 240, (li, lx) => {
+                const wx = li * 240 + 120;
+                if (this.isBridgeWorldX(wx, 60) || this.isTunnelWorldX(wx, 60)) return;
+                if (this.activeStation && Math.abs(wx - this.activeStation.wx) < this.activeStation.width * 0.5 + 40) return;
+                const y = L.nearBase + 20;
+                const flicker = 0.85 + 0.15 * Math.sin(this.t * 8 + li * 2.1);
+                this.drawGlow(ctx, lx, y - 5, Math.round(12 * flicker), '#ffb347', pal);
+                this.pxEllipse(ctx, lx, y - 3, 7, 5, pal.snowShd);
+                this.pxEllipse(ctx, lx, y - 4, 6, 4, pal.snowLit);
+                ctx.fillStyle = '#ff9f43'; ctx.fillRect(lx - 2, y - 5, 4, 4);
+                ctx.fillStyle = '#fef08a'; ctx.fillRect(lx - 1, y - 4, 2, 2);
+            });
+        }
     },
 
     // ======================= MAIN TRACK, POLES & DYNAMIC 3-ASPECT SIGNALS =======================
@@ -3137,15 +3439,16 @@ const KanaWorldEngine = {
     trackRailLayer(ctx, pal) {
         const L = this.lay, w = this.w, h = this.h, sea = pal.sea;
         const wireY = L.rail - 37;
-        // Overhead catenary poles behind train
+        // Overhead catenary poles behind train (skip inside hillside tunnels!)
         this.cells(this.camX, 148, (i, x) => {
+            if (this.isTunnelWorldX(i * 148, 22)) return;
             ctx.fillStyle = pal.ink;
             ctx.fillRect(x, wireY - 9, 3, L.rail - (wireY - 9));
             ctx.fillRect(x - 10, wireY - 5, 23, 1);
             ctx.fillRect(x, wireY - 2, 10, 1);
             // Warm small trackside lamp at night
             if (pal.litStrength > 0.25 && i % 3 === 0) {
-                this.pxDitherCircle(ctx, x + 7, wireY - 1, 14, '#ffe08a', pal.litStrength * 0.28);
+                this.drawGlow(ctx, x + 7, wireY - 1, 13, '#ffe08a', pal);
                 ctx.fillStyle = '#fff5c2'; ctx.fillRect(x + 6, wireY - 2, 3, 2);
             }
         });
@@ -3168,10 +3471,11 @@ const KanaWorldEngine = {
             ctx.fillStyle = yelOn ? '#fde047' : '#3d2d0a'; ctx.fillRect(sx, L.rail - 47, 3, 3);
             ctx.fillStyle = grnOn ? '#4ade80' : '#0f361d'; ctx.fillRect(sx, L.rail - 43, 3, 3);
         };
-        // Permanent world-grid 3-aspect railway block signals (skipping bridges & station interiors)
+        // Permanent world-grid 3-aspect railway block signals (skipping bridges, tunnels & station interiors)
         this.cells(this.camX, 520, (i, sx) => {
             const worldX = i * 520;
             if (this.isBridgeWorldX(worldX, 90)) return;
+            if (this.isTunnelWorldX(worldX, 40)) return;
             if (this.activeStation && Math.abs(worldX - this.activeStation.wx) < (this.activeStation.width / 2 + 40)) return;
             drawSignalAt(sx);
         });
@@ -3215,6 +3519,37 @@ const KanaWorldEngine = {
                 const rx = bx + 12 + Math.round((this.t * 14 + ry * 7) % (wB - 40));
                 ctx.fillRect(rx, ry, 18, 1);
             }
+            // Dynamic shimmering train window & headlight reflections on bridge river at dusk/night!
+            if (pal.litStrength > 0.10) {
+                const halfLen = Math.round(this.getTrainTotalLen(this.getTrainSpec()) / 2);
+                const trainSX = Math.round(this.trainWorldX - this.camX);
+                const ovL = Math.max(bx + 2, trainSX - halfLen);
+                const ovR = Math.min(bx + wB - 2, trainSX + halfLen);
+                if (ovR > ovL) {
+                    ctx.save();
+                    const ra = kwClamp(pal.litStrength * 0.48, 0.08, 0.44);
+                    ctx.globalAlpha = ra;
+                    for (let ry = L.rail + 18; ry < h - 2; ry += 4) {
+                        const waveOff = Math.round(Math.sin(this.t * 6 + ry * 0.45) * 3);
+                        for (let wx = ovL + 4; wx < ovR - 6; wx += 14) {
+                            ctx.fillStyle = '#ffd97d';
+                            ctx.fillRect(wx + waveOff, ry, 8, 2);
+                        }
+                    }
+                    // Headlight cone shimmering reflection ahead of nose
+                    const hlL = Math.max(bx + 2, trainSX + halfLen);
+                    const hlR = Math.min(bx + wB - 2, trainSX + halfLen + 48);
+                    if (hlR > hlL) {
+                        ctx.globalAlpha = ra * 0.85;
+                        for (let ry = L.rail + 18; ry < h - 2; ry += 5) {
+                            const waveOff = Math.round(Math.sin(this.t * 7 + ry * 0.6) * 2);
+                            ctx.fillStyle = '#fef9c3';
+                            ctx.fillRect(hlL + waveOff, ry, hlR - hlL, 2);
+                        }
+                    }
+                    ctx.restore();
+                }
+            }
             [bx - 14, bx + wB - 2].forEach(ax => {
                 ctx.fillStyle = '#94a3b8'; ctx.fillRect(ax, L.nearBase + 2, 16, h - L.nearBase);
             });
@@ -3250,6 +3585,104 @@ const KanaWorldEngine = {
                 this.pxLine(ctx, x0, L.rail - 1, x1, topY + 2, '#dc2626', 2);
                 this.pxLine(ctx, x1, topY + 2, x2, L.rail - 1, '#dc2626', 2);
             }
+        });
+    },
+
+    // ======================= PERMANENT WINDOWED HILLSIDE TUNNELS (ODD CELLS ONLY) =======================
+    tunnelBackLayer(ctx, pal, si) {
+        const L = this.lay, period = this.WORLD_CELL;
+        this.cells(this.camX, period, (ri, cellX) => {
+            if (Math.abs(ri) % 2 !== 1) return;
+            const tx = cellX + 1480, wT = 320;
+            if (tx + wT < -40 || tx > this.w + 40) return;
+            const topY = L.rail - 56;
+            // Deep recessed rock cavern behind train
+            ctx.fillStyle = '#090d18';
+            ctx.fillRect(tx, topY, wT, L.rail - topY + 2);
+            ctx.fillStyle = '#141c2f';
+            ctx.fillRect(tx + 12, topY + 6, wT - 24, 6);
+            // 5 warm recessed tunnel safety bulkhead lamps
+            for (let k = 0; k < 5; k++) {
+                const lx = tx + 44 + k * 58;
+                this.drawGlow(ctx, lx, L.rail - 36, 13, '#fde68a', { litStrength: Math.max(0.45, pal.litStrength) });
+                ctx.fillStyle = '#fde68a';
+                ctx.fillRect(lx - 3, L.rail - 37, 6, 3);
+            }
+        });
+    },
+
+    tunnelFrontLayer(ctx, pal, si) {
+        const L = this.lay, period = this.WORLD_CELL;
+        const names = ['桜トンネル', '都会トンネル', '京都トンネル', '宮島トンネル', '富士トンネル', '雪トンネル', '富良野トンネル'];
+        const tName = names[si % names.length];
+        const stoneCol = kwMix('#6b7280', pal.groundTint, pal.dark * 0.55);
+        const stoneDk = kwMix('#334155', pal.groundTint, pal.dark * 0.6);
+        const hillCol = pal.sea.snow ? pal.snowShd : kwMix(pal.midHill || '#466a4b', pal.groundTint, pal.dark * 0.5);
+
+        this.cells(this.camX, period, (ri, cellX) => {
+            if (Math.abs(ri) % 2 !== 1) return;
+            const tx = cellX + 1480, wT = 320;
+            if (tx + wT < -40 || tx > this.w + 40) return;
+
+            // 1. Lush grounded forested hillside mound capping the tunnel gallery
+            this.litMound(ctx, tx + Math.floor(wT / 2), L.rail - 54, Math.floor(wT * 0.56), 54, hillCol, pal);
+            for (let k = 0; k < 7; k++) {
+                const trX = tx + 38 + k * 40;
+                const d = Math.abs(trX - (tx + wT / 2)) / (wT * 0.56);
+                const trY = L.rail - 54 - Math.round(Math.max(0, 1 - d * d) * 44);
+                if (pal.sea.snow) this.pine(ctx, trX, trY + 4, 0.72 + (k % 2) * 0.14, pal);
+                else this.tree(ctx, trX, trY + 4, 0.72 + (k % 2) * 0.12, pal, 0, si === 2 ? SEASON_DEFS.autumn.leaf : null);
+            }
+            // Occasional tiny crimson hillside torii atop the forested tunnel ridge
+            if (si === 2 || si === 3 || si === 4 || Math.abs(ri) % 4 === 1) {
+                const mx = tx + Math.floor(wT * 0.5);
+                const my = L.rail - 96;
+                ctx.fillStyle = pal.torii;
+                ctx.fillRect(mx - 6, my - 12, 2, 13);
+                ctx.fillRect(mx + 4, my - 12, 2, 13);
+                ctx.fillRect(mx - 9, my - 13, 18, 2);
+                ctx.fillRect(mx - 7, my - 9, 14, 1);
+            }
+
+            // 2. Top concrete/stone gallery lintel
+            this.litBox(ctx, tx, L.rail - 60, wT, 16, stoneCol, pal);
+            ctx.fillStyle = stoneDk;
+            ctx.fillRect(tx, L.rail - 46, wT, 2);
+
+            // 3. Left & Right solid portal pillars (24px wide) with hazard stripes
+            [tx, tx + wT - 24].forEach(px => {
+                this.litBox(ctx, px, L.rail - 60, 24, 62, stoneCol, pal);
+                for (let sy = L.rail - 32; sy < L.rail; sy += 6) {
+                    ctx.fillStyle = ((sy / 6) & 1) ? '#facc15' : '#0f172a';
+                    ctx.fillRect(px + (px === tx ? 2 : 18), sy, 4, 4);
+                }
+            });
+
+            // 4. 4 interior stone arch piers (14px wide) leaving 5 wide arched viewing windows (~42px each)
+            for (let p = 0; p < 4; p++) {
+                const px = tx + 24 + 44 + p * 56;
+                this.litBox(ctx, px, L.rail - 44, 14, 46, stoneDk, pal);
+                ctx.fillStyle = stoneCol;
+                ctx.fillRect(px, L.rail - 44, 4, 46);
+            }
+            // Curved arch corner spandrels framing each viewing window
+            ctx.fillStyle = stoneCol;
+            for (let wIdx = 0; wIdx < 5; wIdx++) {
+                const wx = tx + 24 + wIdx * 56;
+                ctx.fillRect(wx, L.rail - 44, 7, 3);
+                ctx.fillRect(wx, L.rail - 41, 3, 3);
+                ctx.fillRect(wx + 37, L.rail - 44, 7, 3);
+                ctx.fillRect(wx + 41, L.rail - 41, 3, 3);
+            }
+
+            // 5. Regional Japanese Tunnel Nameplate above the left entrance portal
+            const npX = tx + 2, npY = L.rail - 58;
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(npX, npY, 54, 11);
+            ctx.fillStyle = '#cbd5e1'; ctx.fillRect(npX + 1, npY + 1, 52, 9);
+            ctx.font = 'bold 7px "DotGothic16", "Noto Sans JP", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText(tName, npX + 27, npY + 8);
         });
     },
 
@@ -3506,7 +3939,13 @@ const KanaWorldEngine = {
             ctx.fillRect(stX + 4 + r * 4, pBase - 4 - r * 3, 6, 2);
         }
 
-        // ---- 3. BUSTLING PASSENGERS & STATION STAFF ----
+        // ---- 3. BUSTLING PASSENGERS, RESIDENT CAT, LATE RUNNER & STATION STAFF ----
+        // Resident station cat sitting calmly on a platform bench (clear of stopped train!)
+        const catBx = cx - 288;
+        ctx.fillStyle = '#78350f'; ctx.fillRect(catBx - 12, pBase - 5, 24, 2);
+        ctx.fillStyle = '#334155'; ctx.fillRect(catBx - 10, pBase - 3, 2, 3); ctx.fillRect(catBx + 8, pBase - 3, 2, 3);
+        this.pxCat(ctx, catBx + 2, pBase - 5, 'calico', pal);
+
         stn.passengers.forEach((p, idx) => {
             if (p.state === 'boarded') return;
             this.pxPerson(ctx, Math.round(stn.wx + p.ox - this.camX), pBase, {
@@ -3522,6 +3961,13 @@ const KanaWorldEngine = {
                 walk: p.state === 'walk_out', phase: this.t * 5 + idx
             });
         });
+        // Sprinting late commuter rushing onto train as departure melody plays!
+        if (stn.lateRunner && stn.lateRunner.state === 'sprint') {
+            this.pxPerson(ctx, Math.round(stn.wx + stn.lateRunner.ox - this.camX), pBase, {
+                shirt: stn.lateRunner.col, hair: stn.lateRunner.hair, bag: 'briefcase',
+                walk: true, phase: this.t * 14, emote: 'sweat'
+            });
+        }
         // Stationmaster & Safety Attendant
         this.pxPerson(ctx, Math.round(stn.wx + stn.masterOx - this.camX), pBase, {
             shirt: '#1e3a8a', hat: 'master',
@@ -3537,11 +3983,11 @@ const KanaWorldEngine = {
     // ======================= LIVING TOWN STREET TRAFFIC & SKY ACTIVITY =======================
     seedStreetActors() {
         this.streetActors = [];
-        const types = ['cityBus', 'postVan', 'keiTruck', 'scooter', 'cyclist', 'dogWalker', 'stroller'];
+        const types = ['cityBus', 'postVan', 'keiTruck', 'scooter', 'cyclist', 'dogWalker', 'stroller', 'schoolGroup'];
         for (let i = 0; i < 12; i++) {
             const dir = Math.random() < 0.5 ? 1 : -1;
             const kind = types[i % types.length];
-            const spd = (kind === 'cityBus' ? 30 : (kind === 'postVan' || kind === 'keiTruck' ? 38 : (kind === 'scooter' ? 46 : (kind === 'cyclist' ? 24 : 15))));
+            const spd = (kind === 'cityBus' ? 30 : (kind === 'postVan' || kind === 'keiTruck' ? 38 : (kind === 'scooter' ? 46 : (kind === 'cyclist' ? 24 : (kind === 'schoolGroup' ? 14 : 15)))));
             this.streetActors.push({
                 wx: this.camX - 180 + Math.random() * (this.w + 360),
                 vel: dir * spd,
@@ -3555,13 +4001,13 @@ const KanaWorldEngine = {
     updateStreetActors(dt) {
         if (!this.streetActors || !this.streetActors.length) return;
         const minX = this.camX - 240, maxX = this.camX + this.w + 240;
-        const types = ['cityBus', 'postVan', 'keiTruck', 'scooter', 'cyclist', 'dogWalker', 'stroller'];
+        const types = ['cityBus', 'postVan', 'keiTruck', 'scooter', 'cyclist', 'dogWalker', 'stroller', 'schoolGroup'];
         this.streetActors.forEach(a => {
             a.wx += a.vel * dt;
             if (a.wx < minX || a.wx > maxX) {
                 const dir = Math.random() < 0.5 ? 1 : -1;
                 a.kind = types[Math.floor(Math.random() * types.length)];
-                const spd = (a.kind === 'cityBus' ? 30 : (a.kind === 'postVan' || a.kind === 'keiTruck' ? 38 : (a.kind === 'scooter' ? 46 : (a.kind === 'cyclist' ? 24 : 15))));
+                const spd = (a.kind === 'cityBus' ? 30 : (a.kind === 'postVan' || a.kind === 'keiTruck' ? 38 : (a.kind === 'scooter' ? 46 : (a.kind === 'cyclist' ? 24 : (a.kind === 'schoolGroup' ? 14 : 15)))));
                 a.vel = dir * spd;
                 a.wx = dir > 0 ? this.camX - 80 - Math.random() * 110 : this.camX + this.w + 80 + Math.random() * 110;
             }
@@ -3579,6 +4025,7 @@ const KanaWorldEngine = {
         this.streetActors.slice(0, maxActors).forEach(a => {
             const sx = Math.round(a.wx - this.camX);
             if (sx < -60 || sx > this.w + 60) return;
+            if (this.isTunnelWorldX(a.wx, 22)) return;
             if (this.activeStation && Math.abs(a.wx - this.activeStation.wx) < this.activeStation.width * 0.5 + 30) return;
             if (isWaterStop && (a.kind === 'cityBus' || a.kind === 'postVan' || a.kind === 'keiTruck')) return;
 
@@ -3617,9 +4064,164 @@ const KanaWorldEngine = {
                 const dx = sx + d * 12, hop = Math.abs(Math.round(Math.sin(this.t * 8 + a.phase)));
                 ctx.fillStyle = '#d97706'; ctx.fillRect(dx - 3, y - 4 - hop, 6, 3); ctx.fillRect(dx + d * 2, y - 6 - hop, 3, 3);
                 this.pxLine(ctx, sx, y - 7, dx, y - 4 - hop, '#cbd5e1', 1);
+            } else if (a.kind === 'schoolGroup') {
+                // Japanese school-walking group (登校班): crossing guard w/ yellow flag + 3 randoseru kids
+                if (pal.night >= 0.38) return;
+                this.pxPerson(ctx, sx + d * 12, y, { shirt: '#facc15', highVis: true, hat: 'cap', walk: true, phase: this.t * 4.5 + a.phase });
+                ctx.fillStyle = '#78350f'; ctx.fillRect(sx + d * 16, y - 14, 1, 9);
+                ctx.fillStyle = '#facc15'; ctx.fillRect(sx + d * 17, y - 14, 5, 4);
+                [0, -9, -18].forEach((off, ki) => {
+                    this.pxPerson(ctx, sx + d * off, y, {
+                        shirt: ['#1e3a8a', '#e11d48', '#15803d'][ki],
+                        walk: true, phase: this.t * 5 + a.phase + ki * 0.9,
+                        bag: 'randoseru', kid: true, hat: 'cap'
+                    });
+                });
             } else {
                 this.pxPerson(ctx, sx, y, { shirt: a.col, walk: true, phase: this.t * 4.5 + a.phase, bag: 'randoseru', kid: true });
                 this.pxPerson(ctx, sx + 9, y, { shirt: '#ec4899', walk: true, phase: this.t * 4.5 + a.phase + 1.2, bag: 'randoseru', kid: true });
+            }
+        });
+    },
+
+    // ======================= WILDLIFE: STARTLING WIRE BIRDS & BUTTERFLIES/DRAGONFLIES =======================
+    findClearWireX(minWX) {
+        let wx = Math.round(minWX);
+        for (let guard = 0; guard < 20; guard++) {
+            if (!this.isBridgeWorldX(wx, 60) && !this.isTunnelWorldX(wx, 60)) return wx;
+            wx += 160;
+        }
+        return wx;
+    },
+
+    makeWireFlock(wx) {
+        const birds = [];
+        for (let b = 0; b < 4; b++) {
+            birds.push({
+                dx: b * 9 - 14 + Math.round((Math.random() - 0.5) * 3),
+                dy: 0,
+                vx: 0,
+                vy: 0,
+                wingPhase: Math.random() * 6.28
+            });
+        }
+        return { wx, flushed: false, birds };
+    },
+
+    seedWireBirds() {
+        this.wireBirds = [];
+        for (let i = 0; i < 3; i++) {
+            const wx = this.findClearWireX(this.camX + 200 + i * 310);
+            this.wireBirds.push(this.makeWireFlock(wx));
+        }
+    },
+
+    updateWireBirds(dt) {
+        if (!this.wireBirds || !this.wireBirds.length) return;
+        this.wireBirds.forEach(flock => {
+            if (!flock.flushed && this.trainVel > 12) {
+                const dist = flock.wx - this.trainWorldX;
+                if (dist < 175 && dist > -40) {
+                    flock.flushed = true;
+                    flock.birds.forEach(b => {
+                        b.vx = 28 + Math.random() * 37;
+                        b.vy = -(42 + Math.random() * 36);
+                    });
+                }
+            }
+            let offTop = true;
+            flock.birds.forEach(b => {
+                if (flock.flushed) {
+                    b.dx += b.vx * dt;
+                    b.dy += b.vy * dt;
+                    b.wingPhase += dt * 16;
+                }
+                if (b.dy > -160) offTop = false;
+            });
+            if (flock.wx < this.camX - 120 || (flock.flushed && offTop)) {
+                const newWX = this.findClearWireX(this.camX + this.w + 180 + Math.random() * 440);
+                flock.wx = newWX;
+                flock.flushed = false;
+                flock.birds.forEach((b, idx) => {
+                    b.dx = idx * 9 - 14;
+                    b.dy = 0;
+                    b.vx = 0;
+                    b.vy = 0;
+                });
+            }
+        });
+    },
+
+    drawWireBirds(ctx, pal) {
+        if (!this.wireBirds || this.rainAmount >= 0.35 || pal.night >= 0.55) return;
+        const wireY = this.lay.rail - 37;
+        this.wireBirds.forEach(flock => {
+            if (this.isTunnelWorldX(flock.wx, 30)) return;
+            flock.birds.forEach(b => {
+                const sx = Math.round(flock.wx + b.dx - this.camX);
+                const sy = Math.round(wireY + b.dy);
+                if (sx < -20 || sx > this.w + 20 || sy < -20) return;
+                if (!flock.flushed) {
+                    // Perched crisp sparrow
+                    ctx.fillStyle = '#5c4033'; ctx.fillRect(sx - 1, sy - 3, 3, 3);
+                    ctx.fillStyle = '#f8fafc'; ctx.fillRect(sx - 1, sy - 1, 2, 1);
+                    ctx.fillStyle = '#1e293b'; ctx.fillRect(sx - 3, sy - 2, 2, 1);
+                } else {
+                    const fl = Math.round(Math.sin(b.wingPhase) * 2.5);
+                    this.pxLine(ctx, sx - 4, sy + fl, sx, sy, '#2c1e16', 1);
+                    this.pxLine(ctx, sx, sy, sx + 4, sy + fl, '#2c1e16', 1);
+                }
+            });
+        });
+    },
+
+    seedCritters() {
+        this.critters = [];
+        const cols = ['#fef08a', '#f8fafc', '#bae6fd', '#fbcfe8'];
+        for (let i = 0; i < 7; i++) {
+            this.critters.push({
+                rx: Math.random(),
+                ry: 0.90 + Math.random() * 0.08,
+                phase: Math.random() * 6.28,
+                spd: 0.012 + Math.random() * 0.018,
+                col: cols[i % cols.length]
+            });
+        }
+    },
+
+    updateCritters(dt) {
+        if (!this.critters) return;
+        this.critters.forEach(c => {
+            c.rx -= c.spd * dt * (this.trainVel > 20 ? 1.8 : 0.7);
+            if (c.rx < -0.04) c.rx = 1.04;
+        });
+    },
+
+    drawCritters(ctx, pal, si) {
+        if (!this.critters || !this.lay) return;
+        if (this.rainAmount >= 0.2 || pal.night >= 0.22 || pal.sea.snow) return;
+        const w = this.w, h = this.h;
+        const isAutumn = si === 2;
+        this.critters.forEach(c => {
+            const x = Math.round(c.rx * w);
+            const y = Math.round(this.lay.rail + 4 + (c.ry - 0.90) * 260 + Math.sin(this.t * 3.8 + c.phase) * 4);
+            if (y > h - 4) return;
+            if (isAutumn) {
+                // Autumn red dragonfly (akatombo)
+                ctx.fillStyle = '#dc2626'; ctx.fillRect(x - 3, y, 6, 1);
+                ctx.fillStyle = 'rgba(255,255,255,0.75)';
+                const wingY = Math.floor(this.t * 18 + c.phase) % 2 === 0 ? y - 2 : y + 1;
+                ctx.fillRect(x - 1, wingY, 2, 1);
+            } else {
+                // Pastel fluttering butterfly
+                const open = Math.floor(this.t * 9 + c.phase) % 2 === 0;
+                ctx.fillStyle = c.col;
+                if (open) {
+                    ctx.fillRect(x - 2, y - 1, 2, 2);
+                    ctx.fillRect(x + 1, y - 1, 2, 2);
+                } else {
+                    ctx.fillRect(x, y - 2, 1, 3);
+                }
             }
         });
     },
@@ -4287,19 +4889,23 @@ const KanaWorldEngine = {
         this.trackGroundLayer(ctx, pal);
         this.drawStreetActors(ctx, pal, si);
 
-        // L7: Trackside vignettes, crossing, rail, permanent bridges & Monumental Mega Grand Station
+        // L7: Trackside vignettes, crossing, rail, permanent bridges, tunnels & Monumental Mega Grand Station
         this.vignetteLayer(ctx, pal, si);
         this.drawActiveCrossing(ctx, pal, 'back');
         this.trackRailLayer(ctx, pal);
+        this.drawWireBirds(ctx, pal);
         this.railwayBackLayer(ctx, pal, si);
+        this.tunnelBackLayer(ctx, pal, si);
         this.drawActiveStation(ctx, pal);
     },
 
     renderFront(ctx, si) {
         const pal = this.getPal(si);
         this.railwayFrontLayer(ctx, pal, si);
+        this.tunnelFrontLayer(ctx, pal, si);
         this.drawActiveCrossing(ctx, pal, 'front');
         this.fgLayer(ctx, pal, si);
+        this.drawCritters(ctx, pal, si);
         this.particlesLayer(ctx, pal);
     },
 

@@ -13,10 +13,13 @@ const RailAudioEngine = {
     masterGain: null,
     rainGain: null,
     rainSrc: null,
+    tunnelGain: null,
+    tunnelSrc: null,
     noiseBuffer: null,
     jointAccum: 0,
     chugAccum: 0,
     bellTimer: 0,
+    cricketTimer: 1.8,
     lastMelodyTime: 0,
 
     loadPrefs() {
@@ -75,10 +78,27 @@ const RailAudioEngine = {
             rainGain.connect(master);
             rainSrc.start();
 
+            // Looping hollow tunnel echo bed
+            const tunnelSrc = ctx.createBufferSource();
+            tunnelSrc.buffer = buf;
+            tunnelSrc.loop = true;
+            const tunnelFilter = ctx.createBiquadFilter();
+            tunnelFilter.type = 'lowpass';
+            tunnelFilter.frequency.value = 195;
+            tunnelFilter.Q.value = 2.2;
+            const tunnelGain = ctx.createGain();
+            tunnelGain.gain.value = 0;
+            tunnelSrc.connect(tunnelFilter);
+            tunnelFilter.connect(tunnelGain);
+            tunnelGain.connect(master);
+            tunnelSrc.start();
+
             this.ctx = ctx;
             this.masterGain = master;
             this.rainGain = rainGain;
             this.rainSrc = rainSrc;
+            this.tunnelGain = tunnelGain;
+            this.tunnelSrc = tunnelSrc;
             this.noiseBuffer = buf;
             return true;
         } catch (e) {
@@ -238,6 +258,62 @@ const RailAudioEngine = {
         });
     },
 
+    playCricketChirp() {
+        if (!this.enabled || !this.ctx || !this.masterGain) return;
+        const t0 = this.ctx.currentTime + 0.01;
+        // Soft 3-pulse suzumushi chirp (4150Hz + gentle 4320Hz beat)
+        for (let p = 0; p < 3; p++) {
+            const t = t0 + p * 0.115;
+            const osc1 = this.ctx.createOscillator();
+            const osc2 = this.ctx.createOscillator();
+            osc1.type = 'sine';
+            osc2.type = 'sine';
+            osc1.frequency.setValueAtTime(4150, t);
+            osc2.frequency.setValueAtTime(4320, t);
+            const g = this.ctx.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(0.016, t + 0.018);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.092);
+            osc1.connect(g);
+            osc2.connect(g);
+            g.connect(this.masterGain);
+            osc1.start(t); osc2.start(t);
+            osc1.stop(t + 0.10); osc2.stop(t + 0.10);
+        }
+    },
+
+    playFireworkPop() {
+        if (!this.enabled || !this.ctx || !this.masterGain || !this.noiseBuffer) return;
+        const t = this.ctx.currentTime;
+        // Soft distant muffled noise thump
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        const filt = this.ctx.createBiquadFilter();
+        filt.type = 'lowpass';
+        filt.frequency.setValueAtTime(220, t);
+        const ng = this.ctx.createGain();
+        ng.gain.setValueAtTime(0.0001, t);
+        ng.gain.linearRampToValueAtTime(0.13, t + 0.018);
+        ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+        src.connect(filt);
+        filt.connect(ng);
+        ng.connect(this.masterGain);
+        src.start(t, Math.random() * 1.1, 0.42);
+        // Subtle low sine boom
+        const osc = this.ctx.createOscillator();
+        const og = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(68, t);
+        osc.frequency.exponentialRampToValueAtTime(34, t + 0.32);
+        og.gain.setValueAtTime(0.0001, t);
+        og.gain.linearRampToValueAtTime(0.08, t + 0.015);
+        og.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
+        osc.connect(og);
+        og.connect(this.masterGain);
+        osc.start(t);
+        osc.stop(t + 0.38);
+    },
+
     update(dt, state = {}) {
         if (!this.enabled || !this.ctx || !this.masterGain || document.hidden) {
             if (this.masterGain && this.ctx) {
@@ -257,6 +333,20 @@ const RailAudioEngine = {
         }
 
         const vel = state.trainVel || 0;
+        // Hollow tunnel echo rumble when train passes inside hillside tunnel
+        if (this.tunnelGain) {
+            const targetTunnel = (state.inTunnel && vel > 5) ? Math.min(0.32, (vel / 65) * 0.28) : 0;
+            this.tunnelGain.gain.setTargetAtTime(targetTunnel, now, 0.14);
+        }
+
+        // Gentle nighttime crickets (suzumushi) in calm non-winter outdoor nights
+        if ((state.nightAmount || 0) > 0.55 && rainAmt < 0.25 && !state.isWinter && !state.inTunnel) {
+            this.cricketTimer -= dt;
+            if (this.cricketTimer <= 0) {
+                this.cricketTimer = 1.8 + Math.random() * 2.4;
+                this.playCricketChirp();
+            }
+        }
         // Gatan-goton track joint rhythm (completely silent when stopped!)
         if (vel > 3) {
             this.jointAccum += vel * dt;
