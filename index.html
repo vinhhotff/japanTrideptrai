@@ -8311,6 +8311,147 @@
         }
         #quick-voicevox-speaker { max-width: 150px; }
 
+        /* Saved Lessons Library (50 words / lesson) */
+        .lesson-picker-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+        }
+        .lesson-select-pill {
+            padding: 6px 10px;
+            border-radius: 10px;
+            border: 2px solid var(--border-ink);
+            background: rgba(255, 255, 255, 0.94);
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 800;
+            max-width: 230px;
+            cursor: pointer;
+            box-shadow: 0 2px 0 rgba(39, 35, 67, 0.14);
+        }
+        .lesson-select-pill:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .btn-new-lesson {
+            padding: 6px 10px;
+            border-radius: 10px;
+            border: 2px solid var(--border-ink);
+            background: var(--accent);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 2px 0 var(--border-ink);
+            transition: transform 0.1s ease;
+        }
+        .btn-new-lesson:hover { transform: translateY(-1px); }
+        .btn-new-lesson:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--border-ink); }
+        .lesson-modal-card {
+            max-width: 700px;
+            width: 94vw;
+        }
+        .saved-lessons-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 290px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+        .saved-lesson-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 2px solid var(--border-ink);
+            background: rgba(255, 255, 255, 0.86);
+        }
+        .saved-lesson-row.is-active {
+            background: rgba(255, 241, 245, 0.96);
+            border-color: var(--accent);
+            box-shadow: 0 2px 0 rgba(236, 72, 153, 0.25);
+        }
+        .saved-lesson-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            flex: 1;
+            min-width: 180px;
+        }
+        .saved-lesson-name {
+            font-weight: 800;
+            color: var(--ink);
+            font-size: 0.92rem;
+        }
+        .saved-lesson-count {
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--bg2);
+            color: var(--text2);
+            border: 1px solid var(--border);
+        }
+        .saved-lesson-active-tag {
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: var(--accent);
+            color: #fff;
+        }
+        .saved-lesson-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .sheet-hanviet-badge {
+            display: inline-block;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            padding: 1px 6px;
+            border-radius: 6px;
+            background: rgba(245, 158, 11, 0.16);
+            color: #92400e;
+            margin-top: 3px;
+        }
+        .lesson-section-box {
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.72);
+            margin-bottom: 14px;
+        }
+        .lesson-section-box:last-child { margin-bottom: 0; }
+        .lesson-section-title {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--ink);
+            margin: 0 0 8px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .lesson-preview-badge {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--green-dark, #15803d);
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(34, 197, 94, 0.14);
+            border: 1px solid rgba(21, 128, 61, 0.25);
+        }
+
         /* Pure macOS Sonoma Standby Lock Screen: hover-only controls */
         .standby-date-line {
             pointer-events: auto;
@@ -8466,6 +8607,13 @@
             <div id="session-setup-view" class="session-setup">
                 <div class="setup-top-row">
                     <h2>Bắt đầu luyện tập</h2>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; margin:8px 0 12px;">
+                    <span class="opt-label" style="margin:0;">Bài học:</span>
+                    <div class="lesson-picker-group">
+                        <select id="practice-lesson-select" class="lesson-select-pill" aria-label="Chọn bài học" onchange="selectActiveLesson(this.value)"></select>
+                        <button type="button" class="btn-new-lesson" onclick="openLessonManagerModal()">+ Bài mới</button>
+                    </div>
                 </div>
                 <p>Gõ đúng cách đọc (romaji → hiragana) của từ hiển thị. Nhấn <strong>Enter</strong> để kiểm tra, nhấn
                     <strong>Enter</strong> lần nữa để từ tiếp theo.
@@ -8899,12 +9047,18 @@
 
                 <!-- Right: Vocab list -->
                 <div class="panel">
-                    <div class="panel-title" style="display:flex; justify-content:space-between; align-items:center;">
+                    <div class="panel-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                         <div style="display:flex; align-items:center; gap:8px;">
                             <div class="icon pixel-font"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="2" width="12" height="12" fill="currentColor"/><rect x="4" y="4" width="3" height="8" fill="#ffffff"/><rect x="9" y="4" width="3" height="8" fill="#ffe4ee"/><rect x="7" y="3" width="2" height="10" fill="#fbbf24"/></svg></div> Danh sách từ vựng
                         </div>
-                        <button class="btn-copy" onclick="deleteAllVocab()"
-                            style="background:#fff1f2; color:var(--red); border-color:var(--border-ink); font-size:0.75rem; padding:4px 10px;">Xoá tất cả</button>
+                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                            <div class="lesson-picker-group">
+                                <select id="vocab-lesson-select" class="lesson-select-pill" aria-label="Chọn bài học" onchange="selectActiveLesson(this.value)"></select>
+                                <button type="button" class="btn-new-lesson" onclick="openLessonManagerModal()">+ Bài mới</button>
+                            </div>
+                            <button class="btn-copy" onclick="deleteAllVocab()"
+                                style="background:#fff1f2; color:var(--red); border-color:var(--border-ink); font-size:0.75rem; padding:4px 10px;">Xoá tất cả</button>
+                        </div>
                     </div>
                     <div class="vocab-count" id="vocab-count">0 từ</div>
                     <!-- Filter buttons for vocab list -->
@@ -8927,38 +9081,39 @@
         <!-- SHEET TAB -->
         <div class="tab-content" id="content-sheet">
             <div class="panel" style="margin-top: 0; padding: 24px;">
-                <div class="panel-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap: wrap; gap: 12px;">
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <div class="icon pixel-font"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="2" width="12" height="12" fill="currentColor"/><rect x="4" y="4" width="3" height="3" fill="#ffffff"/><rect x="9" y="4" width="3" height="3" fill="#ffffff"/><rect x="4" y="9" width="3" height="3" fill="#fbbf24"/><rect x="9" y="9" width="3" height="3" fill="#ffffff"/></svg></div> Bảng Từ Vựng <span id="sheet-page-indicator" style="font-size: 0.95rem; color: var(--text3); font-weight: 500; margin-left: 8px;"></span>
+                <div class="panel-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap: wrap; gap: 10px;">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <div class="icon pixel-font"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="2" width="12" height="12" fill="currentColor"/><rect x="4" y="4" width="3" height="3" fill="#ffffff"/><rect x="9" y="4" width="3" height="3" fill="#ffffff"/><rect x="4" y="9" width="3" height="3" fill="#fbbf24"/><rect x="9" y="9" width="3" height="3" fill="#ffffff"/></svg></div> Bảng Từ Vựng <span id="sheet-page-indicator" style="font-size: 0.9rem; color: var(--text3); font-weight: 500;"></span>
+                        <div class="lesson-picker-group" style="margin-left:4px;">
+                            <select id="sheet-lesson-select" class="lesson-select-pill" aria-label="Chọn bài học" onchange="selectActiveLesson(this.value)"></select>
+                            <button type="button" class="btn-new-lesson" onclick="openLessonManagerModal()">+ Bài mới</button>
+                        </div>
                     </div>
-                    <div style="display:flex; align-items:center; gap: 12px; flex-wrap: wrap;">
-                        <div style="display:flex; align-items:center; gap: 8px; background: var(--bg2); padding: 5px 12px; border-radius: 10px; border: 1px solid var(--border);">
-                            <span style="font-size: 0.8rem; color: var(--text3); font-weight: 700; text-transform: uppercase;">Chọn phạm vi:</span>
-                            <input type="number" id="sheet-range-from" class="form-input" placeholder="Từ" style="width: 60px; padding: 6px 8px; text-align: center;">
-                            <span style="color: var(--text3); font-weight: bold;">→</span>
-                            <input type="number" id="sheet-range-to" class="form-input" placeholder="Đến" style="width: 60px; padding: 6px 8px; text-align: center;">
-                            <button class="btn-restart" style="padding: 6px 12px; font-size: 0.8rem; background: var(--accent); color: #fff; border: 2px solid var(--border-ink);" onclick="selectSheetRange()">Chọn</button>
-                        </div>
-                        <div style="display:flex; align-items:center;">
-                            <button class="btn-restart" style="padding: 10px 14px; margin-right: 8px; font-size: 0.8rem;" onclick="selectAllSheet()">Tất cả</button>
-                            <button class="btn-restart" style="padding: 10px 14px; margin-right: 12px; font-size: 0.8rem;" onclick="clearSheetSelection()">Bỏ chọn</button>
-                            <button id="btn-practice-selected" style="display:none; margin-right: 12px; background: var(--accent); color: #fff; border: 2px solid var(--border-ink); padding: 10px 16px; border-radius: 12px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 var(--border-ink);" onclick="practiceSelectedWords()">Luyện tập (0)</button>
-                            <input type="text" class="form-input" id="search-sheet" placeholder="Tìm kiếm..."
-                                oninput="sheetCurrentPage = 0; renderSheetView()" style="width: 200px; display: inline-block;">
-                        </div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap: wrap;">
+                        <button type="button" class="drill3-btn drill3-btn-primary" style="padding:7px 12px; font-size:0.82rem;" onclick="studyCurrentLessonInDrill3()">Học Gõ 3 Ô</button>
+                        <button type="button" class="drill3-btn" style="padding:7px 12px; font-size:0.82rem;" onclick="studyCurrentLessonInPractice()">Luyện gõ 1 ô</button>
+                        <input type="text" class="form-input" id="search-sheet" placeholder="Tìm kiếm..."
+                            oninput="sheetCurrentPage = 0; renderSheetView()" style="width: 175px; padding:7px 10px; font-size:0.84rem; display: inline-block;">
                     </div>
                 </div>
-                <!-- Filter buttons and View Mode Toggle for sheet view -->
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; margin-bottom:14px; gap:8px; flex-wrap:wrap;">
-                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:var(--bg); padding:6px 12px; border-radius:10px; border:1px solid var(--border);">
-                        <span style="font-size:0.8rem; color:var(--text3); font-weight:700; text-transform:uppercase;">Lọc hiển thị:</span>
+                <!-- Filter buttons, range selection, and View Mode Toggle for sheet view -->
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; margin-bottom:14px; gap:8px; flex-wrap:wrap;">
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:var(--bg); padding:6px 10px; border-radius:10px; border:1px solid var(--border);">
                         <button type="button" class="filter-pill active" id="sf-all" onclick="setSheetFilter('all')">Tất cả <span class="pill-badge" id="sf-count-all">0</span></button>
                         <button type="button" class="filter-pill" id="sf-kanji" onclick="setSheetFilter('kanji')">Có Kanji <span class="pill-badge" id="sf-count-kanji">0</span></button>
-                        <button type="button" class="filter-pill" id="sf-no-kanji" onclick="setSheetFilter('no-kanji')">Không có Kanji (Thuần Hiragana) <span class="pill-badge" id="sf-count-no-kanji">0</span></button>
+                        <button type="button" class="filter-pill" id="sf-no-kanji" onclick="setSheetFilter('no-kanji')">Hiragana <span class="pill-badge" id="sf-count-no-kanji">0</span></button>
+                        <span style="width:1px; height:18px; background:var(--border); margin:0 2px;"></span>
+                        <span style="font-size:0.75rem; color:var(--text3); font-weight:700;">Từ:</span>
+                        <input type="number" id="sheet-range-from" class="form-input" placeholder="1" style="width:52px; padding:4px 6px; text-align:center; font-size:0.8rem;">
+                        <span style="color:var(--text3); font-weight:bold;">→</span>
+                        <input type="number" id="sheet-range-to" class="form-input" placeholder="50" style="width:52px; padding:4px 6px; text-align:center; font-size:0.8rem;">
+                        <button type="button" class="btn-restart" style="padding:4px 10px; font-size:0.78rem; background:var(--accent); color:#fff; border:2px solid var(--border-ink);" onclick="selectSheetRange()">Chọn</button>
+                        <button type="button" class="btn-restart" style="padding:4px 10px; font-size:0.78rem;" onclick="selectAllSheet()">Tất cả</button>
+                        <button type="button" class="btn-restart" style="padding:4px 10px; font-size:0.78rem;" onclick="clearSheetSelection()">Bỏ chọn</button>
+                        <button type="button" id="btn-practice-selected" style="display:none; background:var(--accent); color:#fff; border:2px solid var(--border-ink); padding:4px 10px; border-radius:10px; font-weight:800; font-size:0.78rem; cursor:pointer; box-shadow:0 2px 0 var(--border-ink);" onclick="practiceSelectedWords()">Luyện tập (0)</button>
                     </div>
                     <!-- View Mode: Cards (default, matching user image) vs Table -->
                     <div style="display:flex; align-items:center; gap:6px; background:var(--bg); padding:5px 8px; border-radius:10px; border:1px solid var(--border);">
-                        <span style="font-size:0.78rem; color:var(--text3); font-weight:700; text-transform:uppercase; margin-right:4px;">Hiển thị:</span>
                         <button type="button" id="btn-sheet-view-cards" class="sheet-view-toggle-btn active" onclick="setSheetViewMode('cards')">Dạng Thẻ</button>
                         <button type="button" id="btn-sheet-view-table" class="sheet-view-toggle-btn" onclick="setSheetViewMode('table')">Dạng Bảng</button>
                     </div>
@@ -8978,7 +9133,11 @@
                         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; flex:1; min-width:220px;">
                             <h2 style="margin:0; font-size:1.15rem;">Gõ 3 Ô</h2>
                             <span class="drill3-count-badge" id="drill3-count-badge">0 từ</span>
-                            <input type="text" id="drill3-search" class="form-input" placeholder="Tìm nhanh từ vựng..." style="width:210px; max-width:100%; padding:6px 10px; font-size:0.84rem;" oninput="renderDrill3ManageView()">
+                            <div class="lesson-picker-group">
+                                <select id="drill3-lesson-select" class="lesson-select-pill" aria-label="Chọn bài học" onchange="selectActiveLesson(this.value)"></select>
+                                <button type="button" class="btn-new-lesson" onclick="openLessonManagerModal()">+ Bài mới</button>
+                            </div>
+                            <input type="text" id="drill3-search" class="form-input" placeholder="Tìm nhanh từ vựng..." style="width:185px; max-width:100%; padding:6px 10px; font-size:0.84rem;" oninput="renderDrill3ManageView()">
                         </div>
                         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                             <button type="button" class="drill3-btn" onclick="startDrill3InStage('review')">1. Ôn từ</button>
@@ -9042,6 +9201,7 @@
 42	退出	たいしゅつ	THỐI XUẤT	Thoát ra, rời khỏi	途中退出"></textarea>
                         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                             <button type="button" class="drill3-btn drill3-btn-primary" style="padding:8px 16px;" onclick="importDrill3FromPaste(false)">Thêm vào danh sách (không trùng)</button>
+                            <button type="button" class="drill3-btn" onclick="saveDrill3PasteAsNewLesson()">Lưu thành bài mới</button>
                             <button type="button" class="drill3-btn" onclick="importDrill3FromPaste(true)">Thay thế danh sách</button>
                             <button type="button" class="drill3-btn" onclick="loadDrill3StarterWords()">Nạp 10 từ mẫu (41–50)</button>
                             <button type="button" class="drill3-btn" onclick="toggleDrill3Subpanel('drill3-paste-panel')">Đóng</button>
@@ -9537,6 +9697,42 @@
         </div>
     </div>
 
+    <!-- SAVED LESSONS MANAGER MODAL (50 WORDS / LESSON) -->
+    <div class="kp-modal-backdrop" id="lesson-manager-modal" onclick="if(event.target===this) closeLessonManagerModal()">
+        <div class="kp-modal-card lesson-modal-card">
+            <div class="kp-modal-head">
+                <h3>Kho Bài Học (50 từ / bài)</h3>
+                <button type="button" class="drill3-btn" style="padding:5px 11px;" onclick="closeLessonManagerModal()">Đóng (Esc)</button>
+            </div>
+            <div class="kp-modal-body">
+                <div class="lesson-section-box">
+                    <h4 class="lesson-section-title">Thêm bài mới từ Excel / bảng dán</h4>
+                    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+                        <input type="text" id="new-lesson-name" class="form-input" placeholder="Tên bài (để trống tự đặt Bài N)" style="flex:1; min-width:200px; padding:8px 10px;">
+                        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.84rem; font-weight:700; color:var(--ink); cursor:pointer;">
+                            <input type="checkbox" id="new-lesson-autosplit-50" checked onchange="this.dataset.touched='1'; updateNewLessonPastePreview();">
+                            Tự chia 50 từ / bài
+                        </label>
+                    </div>
+                    <textarea id="new-lesson-paste" class="json-textarea" style="min-height:118px; width:100%; margin-bottom:10px;" oninput="updateNewLessonPastePreview()" placeholder="Dán trực tiếp từ Excel / Google Sheets (Tab), Markdown (|), JSON, hoặc Từ=CáchĐọc=Nghĩa:
+#	Từ vựng	Cách đọc	Hán Việt	Nghĩa	Cụm nhớ nhanh
+1	解放	かいほう	GIẢI PHÓNG	Giải phóng	残業から解放される"></textarea>
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                        <span class="lesson-preview-badge" id="new-lesson-preview-badge">0 từ nhận diện</span>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="drill3-btn" onclick="createNewLessonFromModal(false)">Lưu bài mới</button>
+                            <button type="button" class="drill3-btn drill3-btn-primary" onclick="createNewLessonFromModal(true)">Lưu &amp; Học ngay</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="lesson-section-box">
+                    <h4 class="lesson-section-title">Các bài đã lưu</h4>
+                    <div class="saved-lessons-list" id="saved-lessons-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- FLOATING STUDY DOCK (POMODORO + AMBIENT LO-FI / RAIN / 8-BIT + GLASS ALPHA) -->
     <div class="study-dock collapsed" id="study-dock">
         <div class="study-dock-head" id="study-dock-head" title="Kéo để di chuyển · Nhấn để mở/thu gọn">
@@ -9756,8 +9952,8 @@
         function normalize(s) { return (s || '').replace(/\s+/g, '').toLowerCase(); }
 
         // ========== STORAGE ==========
-        function loadVocab() { try { return JSON.parse(localStorage.getItem('jp_vocab') || '[]'); } catch (e) { return []; } }
-        function saveVocab(v) { localStorage.setItem('jp_vocab', JSON.stringify(v)); }
+        function loadVocab() { return VocabLessonStore.getActiveWords(); }
+        function saveVocab(v) { VocabLessonStore.setActiveWords(v); }
 
         let _audioUnlocked = false;
         function unlockAudioContext() {
@@ -10179,26 +10375,33 @@
             const vocab = loadVocab();
             let added = 0, dup = 0;
             for (const w of arr) {
-                if (!w.kanji || (!w.romaji && !w.hiragana) || !w.meaning) { continue; }
-                const d = vocab.find(v => normalize(v.kanji) === normalize(w.kanji) || (w.romaji && v.romaji && normalize(v.romaji) === normalize(w.romaji)));
+                if (!w || !w.kanji || (!w.romaji && !w.hiragana)) { continue; }
+                const norm = VocabLessonStore.normalizeLessonWord(w, vocab.length + 1);
+                if (!norm || (!norm.meaning && !norm.hanViet)) { continue; }
+                const d = vocab.find(v => normalize(v.kanji) === normalize(norm.kanji) || (norm.romaji && v.romaji && normalize(v.romaji) === normalize(norm.romaji)));
                 if (d) { dup++; continue; }
-                vocab.push({ kanji: w.kanji, romaji: w.romaji || "", hiragana: w.hiragana || romajiToHiragana(w.romaji || ""), meaning: w.meaning });
+                vocab.push(norm);
                 added++;
             }
             saveVocab(vocab);
             renderVocabList();
+            if (typeof syncAllLessonSelectsUI === 'function') syncAllLessonSelectsUI();
             document.getElementById('json-input').value = '';
             showToast(`✅ Đã import: ${added} từ mới${dup ? `, bỏ qua ${dup} trùng` : ''}!`, 'success');
         }
 
         function parseTextOrJson(raw) {
-            raw = raw.trim();
+            raw = String(raw || '').trim();
             if (!raw) return null;
             if (raw.startsWith('[') || raw.startsWith('{')) {
                 try {
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed)) return parsed;
                 } catch (e) {}
+            }
+            if (raw.includes('\t') || raw.includes('|')) {
+                const tableParsed = parseDrill3PasteText(raw);
+                if (tableParsed && tableParsed.length > 0) return tableParsed;
             }
             
             // Parse custom line-by-line format: Kanji=Hiragana=Meaning
@@ -10490,7 +10693,7 @@
 
         // ========== SHEET VIEW ==========
         let sheetCurrentPage = 0;
-        const sheetPageSize = 20;
+        const sheetPageSize = 50;
         let sheetViewMode = localStorage.getItem('sheet_view_mode') || 'cards';
 
         function setSheetViewMode(mode) {
@@ -10581,6 +10784,7 @@
                             </div>
                             <div class="vocab-card-kanji">${escapeHtml(v.kanji)}</div>
                             ${hasKanjiChar ? `<div class="vocab-card-hira">${escapeHtml(v.hiragana || '')}</div>` : ''}
+                            ${v.hanViet ? `<div class="sheet-hanviet-badge">${escapeHtml(v.hanViet)}</div>` : ''}
                             <div class="vocab-card-mean">${escapeHtml(v.meaning || '')}</div>
                         </div>
                     `;
@@ -10590,7 +10794,7 @@
             };
 
             // 2. DẠNG BẢNG TRUYỀN THỐNG (Table View)
-            const renderTable = (items, startIdx) => {
+            const renderTable = (items, startIdx, padTo) => {
                 let html = `<table class="vocab-sheet">
                     <thead>
                         <tr>
@@ -10606,23 +10810,25 @@
                     const realIndex = startIdx + index;
                     const isSelected = selectedSheetWords.has(v.kanji);
                     const isPureKana = !hasKanji(v.kanji);
+                    const escapedKanji = (v.kanji || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
                     html += `<tr class="${isSelected ? 'selected' : ''}" 
-                        onmousedown="handleSheetMouseDown(this, '${v.kanji}')"
-                        onmouseenter="handleSheetMouseEnter(this, '${v.kanji}')"
+                        onmousedown="handleSheetMouseDown(this, '${escapedKanji}')"
+                        onmouseenter="handleSheetMouseEnter(this, '${escapedKanji}')"
                         oncontextmenu="return false;"
                         style="user-select: none;">
                         <td style="text-align: center; color: var(--text3); font-weight: 600; font-size: 0.95rem;">${realIndex + 1}</td>
                         <td style="font-weight: 700; font-family: 'Noto Sans JP', sans-serif;">
-                            ${v.kanji}
+                            ${escapeHtml(v.kanji)}
+                            ${v.hanViet ? `<span class="sheet-hanviet-badge" style="margin-left:4px; vertical-align:middle;">${escapeHtml(v.hanViet)}</span>` : ''}
                             ${isPureKana ? '<span style="font-size:0.7rem; font-weight:600; background:rgba(168,85,247,0.15); color:var(--accent3); padding:2px 6px; border-radius:4px; margin-left:4px; vertical-align:middle;">Hiragana</span>' : ''}
                         </td>
-                        <td style="color: var(--accent3); font-family: 'Noto Sans JP', sans-serif;">${v.hiragana || ''}</td>
-                        <td style="color: var(--text2);">${v.meaning}</td>
+                        <td style="color: var(--accent3); font-family: 'Noto Sans JP', sans-serif;">${escapeHtml(v.hiragana || '')}</td>
+                        <td style="color: var(--text2);">${escapeHtml(v.meaning || '')}</td>
                     </tr>`;
                 });
 
-                // Pad empty rows to keep the heights of left and right tables identical
-                const targetLength = sheetPageSize / 2;
+                // Pad empty rows only enough to match the taller sibling table
+                const targetLength = padTo || items.length;
                 if (items.length < targetLength) {
                     for (let i = items.length; i < targetLength; i++) {
                         html += `<tr style="pointer-events: none; opacity: 0;">
@@ -10642,9 +10848,10 @@
             const pageEnd = Math.min(filtered.length, pageStart + sheetPageSize);
             const pageWords = filtered.slice(pageStart, pageEnd);
 
-            const half = Math.ceil(sheetPageSize / 2);
+            const half = Math.ceil(pageWords.length / 2);
             const leftItems = pageWords.slice(0, half);
             const rightItems = pageWords.slice(half);
+            const tableTargetLength = Math.max(leftItems.length, rightItems.length);
 
             // Update page indicator in the title
             const pageInd = document.getElementById('sheet-page-indicator');
@@ -10659,10 +10866,10 @@
                 contentBody = `
                     <div class="sheet-tables-grid">
                         <div style="border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--card); height: fit-content;">
-                            ${renderTable(leftItems, pageStart)}
+                            ${renderTable(leftItems, pageStart, tableTargetLength)}
                         </div>
                         <div style="border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--card); height: fit-content;">
-                            ${renderTable(rightItems, pageStart + half)}
+                            ${renderTable(rightItems, pageStart + half, tableTargetLength)}
                         </div>
                     </div>
                 `;
@@ -16848,22 +17055,11 @@ CONVERSATION RULES:
         }
 
         function loadDrill3Vocab() {
-            const raw = localStorage.getItem(DRILL3_STORAGE_KEY);
-            if (raw === null) {
-                const seeded = DRILL3_STARTER_WORDS.map(item => ({ ...item }));
-                saveDrill3Vocab(seeded);
-                return seeded;
-            }
-            try {
-                const parsed = JSON.parse(raw);
-                return Array.isArray(parsed) ? parsed : [];
-            } catch (e) {
-                return [];
-            }
+            return VocabLessonStore.getActiveWords();
         }
 
         function saveDrill3Vocab(list) {
-            localStorage.setItem(DRILL3_STORAGE_KEY, JSON.stringify(Array.isArray(list) ? list : []));
+            VocabLessonStore.setActiveWords(list);
         }
 
         function enrichDrill3HanViet(kanji, hanViet) {
@@ -16908,16 +17104,28 @@ CONVERSATION RULES:
             let hanViet = '';
             let meaning = '';
             let phrase = '';
+            const jpRe = /[\u3040-\u30ff\u4e00-\u9faf]/;
+            const viRe = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
 
             if (rest.length >= 5) {
                 hanViet = rest[2] || '';
                 meaning = rest[3] || '';
                 phrase = rest.slice(4).join(' ') || '';
             } else if (rest.length === 4) {
-                hanViet = rest[2] || '';
-                meaning = rest[3] || '';
+                if (jpRe.test(rest[3]) && !jpRe.test(rest[2])) {
+                    meaning = rest[2] || '';
+                    phrase = rest[3] || '';
+                } else {
+                    hanViet = rest[2] || '';
+                    meaning = rest[3] || '';
+                }
             } else if (rest.length === 3) {
                 meaning = rest[2] || '';
+            } else if (rest.length === 2) {
+                if (viRe.test(rawReading) || /[,;/]/.test(rawReading)) {
+                    meaning = rawReading;
+                    rawReading = '';
+                }
             }
 
             if (!kanji) return null;
@@ -17069,6 +17277,626 @@ CONVERSATION RULES:
             return items;
         }
 
+        // ========== SAVED LESSONS LIBRARY (50 WORDS / LESSON) ==========
+        const VocabLessonStore = {
+            LESSONS_KEY: 'kanapop_lessons_v1',
+            ACTIVE_KEY: 'kanapop_active_lesson_v1',
+            _ready: false,
+            _lessons: [],
+            _activeId: '',
+
+            _makeId() {
+                return 'lsn_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+            },
+
+            _stripMeta(w) {
+                if (!w || typeof w !== 'object') return w;
+                const copy = { ...w };
+                delete copy._lessonId;
+                delete copy._lessonName;
+                return copy;
+            },
+
+            normalizeLessonWord(it, fallbackNum = 1) {
+                if (!it || typeof it !== 'object') return null;
+                const kanji = String(it.kanji || it.word || '').trim();
+                if (!kanji) return null;
+                let rawReading = String(it.hiragana || it.reading || '').trim();
+                let romaji = String(it.romaji || '').trim();
+                if (!rawReading && romaji) {
+                    rawReading = liveRomajiToHiragana(romaji, true);
+                } else if (/^[a-zA-Z'\-\s]+$/.test(rawReading)) {
+                    if (!romaji) romaji = rawReading;
+                    rawReading = liveRomajiToHiragana(rawReading, true);
+                }
+                const hiragana = normalizeDrill3Reading(rawReading) || normalizeDrill3Reading(kanji) || kanji;
+                const numVal = it.num !== undefined && it.num !== '' ? parseInt(it.num, 10) : fallbackNum;
+                const out = {
+                    num: Number.isFinite(numVal) ? numVal : fallbackNum,
+                    kanji,
+                    hiragana,
+                    romaji,
+                    hanViet: enrichDrill3HanViet(kanji, it.hanViet || it.hv || it.hanviet || ''),
+                    meaning: String(it.meaning || it.mean || '').trim(),
+                    phrase: String(it.phrase || it.example || '').trim()
+                };
+                if (it.mastery !== undefined) out.mastery = Math.max(0, Math.min(5, Math.floor(Number(it.mastery) || 0)));
+                if (it.reviewCount !== undefined) out.reviewCount = Math.max(0, Math.floor(Number(it.reviewCount) || 0));
+                if (it.wrongCount !== undefined) out.wrongCount = Math.max(0, Math.floor(Number(it.wrongCount) || 0));
+                if (it.nextReviewAt !== undefined) out.nextReviewAt = Number(it.nextReviewAt) || 0;
+                if (it.avgMs !== undefined) out.avgMs = Number(it.avgMs) || 0;
+                return out;
+            },
+
+            _wordSig(w) {
+                return `${normalize(w && w.kanji)}__${normalizeDrill3Reading(w && w.hiragana)}`;
+            },
+
+            _readLegacyArray(key) {
+                try {
+                    const raw = localStorage.getItem(key);
+                    if (raw === null) return null;
+                    const parsed = JSON.parse(raw);
+                    return Array.isArray(parsed) ? parsed : [];
+                } catch (e) {
+                    return [];
+                }
+            },
+
+            _persist() {
+                localStorage.setItem(this.LESSONS_KEY, JSON.stringify(this._lessons));
+                localStorage.setItem(this.ACTIVE_KEY, this._activeId);
+            },
+
+            _mirrorLegacy(words) {
+                const clean = (Array.isArray(words) ? words : []).map(w => this._stripMeta(w));
+                const json = JSON.stringify(clean);
+                localStorage.setItem('jp_drill3_vocab', json);
+                localStorage.setItem('jp_vocab', json);
+            },
+
+            ensureInit() {
+                if (this._ready && Array.isArray(this._lessons) && this._lessons.length > 0) return;
+                const now = Date.now();
+                let loaded = null;
+                try {
+                    const raw = localStorage.getItem(this.LESSONS_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed) && parsed.length > 0) loaded = parsed;
+                    }
+                } catch (e) {
+                    loaded = null;
+                }
+
+                if (loaded) {
+                    this._lessons = loaded.map((lsn, idx) => ({
+                        id: (lsn && lsn.id) ? String(lsn.id) : this._makeId() + idx,
+                        name: (lsn && lsn.name) ? String(lsn.name) : `Bài ${idx + 1}`,
+                        createdAt: Number(lsn && lsn.createdAt) || now,
+                        updatedAt: Number(lsn && lsn.updatedAt) || now,
+                        words: Array.isArray(lsn && lsn.words)
+                            ? lsn.words.map((w, wi) => this.normalizeLessonWord(w, wi + 1)).filter(Boolean)
+                            : []
+                    }));
+                    const savedActive = localStorage.getItem(this.ACTIVE_KEY) || '';
+                    if (savedActive === '__all__' || this._lessons.some(l => l.id === savedActive)) {
+                        this._activeId = savedActive;
+                    } else {
+                        this._activeId = this._lessons[0].id;
+                    }
+                    this._ready = true;
+                    return;
+                }
+
+                // First-time zero-loss migration directly from legacy localStorage keys
+                const legacyDrill3Raw = this._readLegacyArray('jp_drill3_vocab');
+                const legacyVocabRaw = this._readLegacyArray('jp_vocab');
+                const d3Norm = Array.isArray(legacyDrill3Raw)
+                    ? legacyDrill3Raw.map((w, i) => this.normalizeLessonWord(w, i + 1)).filter(Boolean)
+                    : [];
+                const vNorm = Array.isArray(legacyVocabRaw)
+                    ? legacyVocabRaw.map((w, i) => this.normalizeLessonWord(w, i + 1)).filter(Boolean)
+                    : [];
+
+                this._lessons = [];
+                if (d3Norm.length > 0 && vNorm.length > 0) {
+                    this._lessons.push({
+                        id: this._makeId() + '_1',
+                        name: 'Bài 1',
+                        createdAt: now,
+                        updatedAt: now,
+                        words: d3Norm
+                    });
+                    const d3Sigs = new Set(d3Norm.map(w => this._wordSig(w)));
+                    const hasExtraInLegacyVocab = vNorm.some(w => !d3Sigs.has(this._wordSig(w)));
+                    if (hasExtraInLegacyVocab) {
+                        this._lessons.push({
+                            id: this._makeId() + '_2',
+                            name: 'Bài 2 (Kho từ cũ)',
+                            createdAt: now,
+                            updatedAt: now,
+                            words: vNorm
+                        });
+                    }
+                } else if (d3Norm.length > 0) {
+                    this._lessons.push({
+                        id: this._makeId() + '_1',
+                        name: 'Bài 1',
+                        createdAt: now,
+                        updatedAt: now,
+                        words: d3Norm
+                    });
+                } else if (vNorm.length > 0) {
+                    this._lessons.push({
+                        id: this._makeId() + '_1',
+                        name: 'Bài 1',
+                        createdAt: now,
+                        updatedAt: now,
+                        words: vNorm
+                    });
+                } else {
+                    const seeded = (typeof DRILL3_STARTER_WORDS !== 'undefined' && Array.isArray(DRILL3_STARTER_WORDS))
+                        ? DRILL3_STARTER_WORDS.map((w, i) => this.normalizeLessonWord(w, i + 1)).filter(Boolean)
+                        : [];
+                    this._lessons.push({
+                        id: this._makeId() + '_1',
+                        name: 'Bài 1 (Mẫu)',
+                        createdAt: now,
+                        updatedAt: now,
+                        words: seeded
+                    });
+                }
+
+                this._activeId = this._lessons[0].id;
+                this._ready = true;
+                this._persist();
+            },
+
+            getLessons() {
+                this.ensureInit();
+                return this._lessons;
+            },
+
+            getActiveId() {
+                this.ensureInit();
+                return this._activeId;
+            },
+
+            getActiveLesson() {
+                this.ensureInit();
+                if (this._activeId === '__all__') return null;
+                return this._lessons.find(l => l.id === this._activeId) || this._lessons[0] || null;
+            },
+
+            getActiveWords() {
+                this.ensureInit();
+                if (this._activeId === '__all__') {
+                    const out = [];
+                    for (const lsn of this._lessons) {
+                        for (const w of lsn.words) {
+                            out.push({ ...w, _lessonId: lsn.id, _lessonName: lsn.name });
+                        }
+                    }
+                    return out;
+                }
+                const active = this.getActiveLesson();
+                return active ? active.words.map(w => ({ ...w })) : [];
+            },
+
+            setActiveWords(list) {
+                this.ensureInit();
+                const arr = Array.isArray(list) ? list : [];
+                const now = Date.now();
+                if (this._activeId === '__all__') {
+                    const buckets = new Map();
+                    for (const lsn of this._lessons) buckets.set(lsn.id, []);
+                    const fallbackId = this._lessons[0].id;
+                    for (const item of arr) {
+                        const targetId = (item && item._lessonId && buckets.has(item._lessonId)) ? item._lessonId : fallbackId;
+                        buckets.get(targetId).push(this._stripMeta(item));
+                    }
+                    for (const lsn of this._lessons) {
+                        const rawBucket = buckets.get(lsn.id) || [];
+                        lsn.words = rawBucket.map((w, i) => this.normalizeLessonWord(w, i + 1)).filter(Boolean);
+                        lsn.updatedAt = now;
+                    }
+                    this._persist();
+                    return;
+                }
+                const active = this.getActiveLesson();
+                if (!active) return;
+                active.words = arr.map((w, i) => this.normalizeLessonWord(this._stripMeta(w), i + 1)).filter(Boolean);
+                active.updatedAt = now;
+                this._persist();
+                this._mirrorLegacy(active.words);
+            },
+
+            updateWordSRSInStore(word, updaterFn) {
+                this.ensureInit();
+                if (!word || typeof updaterFn !== 'function') return false;
+                const sig = this._wordSig(word);
+                const orderedLessons = [];
+                if (word._lessonId) {
+                    const exact = this._lessons.find(l => l.id === word._lessonId);
+                    if (exact) orderedLessons.push(exact);
+                }
+                const active = this.getActiveLesson();
+                if (active && !orderedLessons.includes(active)) orderedLessons.push(active);
+                for (const lsn of this._lessons) {
+                    if (!orderedLessons.includes(lsn)) orderedLessons.push(lsn);
+                }
+                for (const lsn of orderedLessons) {
+                    const idx = lsn.words.findIndex(it => this._wordSig(it) === sig);
+                    if (idx !== -1) {
+                        const nextWord = updaterFn(lsn.words[idx]);
+                        if (nextWord && typeof nextWord === 'object') lsn.words[idx] = nextWord;
+                        lsn.updatedAt = Date.now();
+                        this._persist();
+                        if (active && active.id === lsn.id) this._mirrorLegacy(lsn.words);
+                        return true;
+                    }
+                }
+                return false;
+            },
+
+            nextLessonNumber() {
+                this.ensureInit();
+                let maxN = 0;
+                for (const lsn of this._lessons) {
+                    const m = /^bài\s+(\d+)/i.exec((lsn.name || '').trim());
+                    if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
+                }
+                return Math.max(maxN, this._lessons.length) + 1;
+            },
+
+            addLesson(name, words) {
+                this.ensureInit();
+                const now = Date.now();
+                const cleanName = String(name || '').trim() || `Bài ${this.nextLessonNumber()}`;
+                const normWords = (Array.isArray(words) ? words : [])
+                    .map((w, i) => this.normalizeLessonWord(this._stripMeta(w), i + 1))
+                    .filter(Boolean);
+                const lesson = {
+                    id: this._makeId(),
+                    name: cleanName,
+                    createdAt: now,
+                    updatedAt: now,
+                    words: normWords
+                };
+                this._lessons.push(lesson);
+                this._persist();
+                return lesson;
+            },
+
+            addLessonsChunked(baseName, words, chunkSize = 50) {
+                this.ensureInit();
+                const size = Math.max(1, parseInt(chunkSize, 10) || 50);
+                const normWords = (Array.isArray(words) ? words : [])
+                    .map((w, i) => this.normalizeLessonWord(this._stripMeta(w), i + 1))
+                    .filter(Boolean);
+                if (!normWords.length) return [];
+                const cleanBase = String(baseName || '').trim();
+                if (normWords.length <= size) {
+                    return [this.addLesson(cleanBase || `Bài ${this.nextLessonNumber()}`, normWords)];
+                }
+                const totalChunks = Math.ceil(normWords.length / size);
+                const startNum = this.nextLessonNumber();
+                const created = [];
+                for (let c = 0; c < totalChunks; c++) {
+                    const slice = normWords.slice(c * size, (c + 1) * size);
+                    const label = cleanBase ? `${cleanBase} (${c + 1}/${totalChunks})` : `Bài ${startNum + c}`;
+                    created.push(this.addLesson(label, slice));
+                }
+                return created;
+            },
+
+            setActiveLesson(id) {
+                this.ensureInit();
+                if (id !== '__all__' && !this._lessons.some(l => l.id === id)) return false;
+                this._activeId = id;
+                this._persist();
+                const active = this.getActiveLesson();
+                if (active) this._mirrorLegacy(active.words);
+                if (typeof selectedSheetWords !== 'undefined' && selectedSheetWords && typeof selectedSheetWords.clear === 'function') {
+                    selectedSheetWords.clear();
+                }
+                if (typeof drill3SelectedKeys !== 'undefined' && drill3SelectedKeys && typeof drill3SelectedKeys.clear === 'function') {
+                    drill3SelectedKeys.clear();
+                }
+                if (typeof sheetCurrentPage !== 'undefined') sheetCurrentPage = 0;
+                if (typeof updatePracticeBtn === 'function') updatePracticeBtn();
+                if (typeof syncAllLessonSelectsUI === 'function') syncAllLessonSelectsUI();
+                if (document.getElementById('sheet-container') && typeof renderSheetView === 'function') renderSheetView();
+                if (document.getElementById('vocab-list') && typeof renderVocabList === 'function') renderVocabList();
+                if (document.getElementById('drill3-table-container') && typeof renderDrill3ManageView === 'function') renderDrill3ManageView();
+                return true;
+            },
+
+            renameLesson(id, newName) {
+                this.ensureInit();
+                const clean = String(newName || '').trim();
+                if (!clean) return false;
+                const lsn = this._lessons.find(l => l.id === id);
+                if (!lsn) return false;
+                lsn.name = clean;
+                lsn.updatedAt = Date.now();
+                this._persist();
+                if (typeof syncAllLessonSelectsUI === 'function') syncAllLessonSelectsUI();
+                return true;
+            },
+
+            deleteLesson(id) {
+                this.ensureInit();
+                if (this._lessons.length <= 1) return false;
+                const idx = this._lessons.findIndex(l => l.id === id);
+                if (idx === -1) return false;
+                this._lessons.splice(idx, 1);
+                const removedActive = this._activeId === id;
+                if (removedActive) {
+                    this._activeId = this._lessons[0].id;
+                }
+                this._persist();
+                const active = this.getActiveLesson();
+                if (active) this._mirrorLegacy(active.words);
+                if (removedActive) {
+                    if (typeof selectedSheetWords !== 'undefined' && selectedSheetWords && typeof selectedSheetWords.clear === 'function') selectedSheetWords.clear();
+                    if (typeof drill3SelectedKeys !== 'undefined' && drill3SelectedKeys && typeof drill3SelectedKeys.clear === 'function') drill3SelectedKeys.clear();
+                    if (typeof sheetCurrentPage !== 'undefined') sheetCurrentPage = 0;
+                    if (typeof updatePracticeBtn === 'function') updatePracticeBtn();
+                }
+                if (typeof syncAllLessonSelectsUI === 'function') syncAllLessonSelectsUI();
+                if (document.getElementById('sheet-container') && typeof renderSheetView === 'function') renderSheetView();
+                if (document.getElementById('vocab-list') && typeof renderVocabList === 'function') renderVocabList();
+                if (document.getElementById('drill3-table-container') && typeof renderDrill3ManageView === 'function') renderDrill3ManageView();
+                return true;
+            }
+        };
+
+        let _editingLessonId = null;
+        let _pendingDeleteLessonId = null;
+
+        function syncAllLessonSelectsUI() {
+            const lessons = VocabLessonStore.getLessons();
+            const activeId = VocabLessonStore.getActiveId();
+            const totalWords = lessons.reduce((sum, l) => sum + l.words.length, 0);
+            const optionsHtml = lessons.map(l =>
+                `<option value="${escapeHtml(l.id)}"${l.id === activeId ? ' selected' : ''}>${escapeHtml(l.name)} (${l.words.length} từ)</option>`
+            ).join('') + `<option value="__all__"${activeId === '__all__' ? ' selected' : ''}>Tất cả các bài (${totalWords} từ)</option>`;
+
+            ['sheet-lesson-select', 'drill3-lesson-select', 'practice-lesson-select', 'vocab-lesson-select'].forEach(selId => {
+                const el = document.getElementById(selId);
+                if (!el) return;
+                el.innerHTML = optionsHtml;
+                el.value = activeId;
+            });
+        }
+
+        function selectActiveLesson(id) {
+            if (!VocabLessonStore.setActiveLesson(id)) return;
+            const lsn = VocabLessonStore.getActiveLesson();
+            if (lsn) {
+                showToast(`Đã chuyển sang "${lsn.name}" (${lsn.words.length} từ)`, 'info');
+            } else {
+                showToast(`Đang xem tất cả các bài (${VocabLessonStore.getActiveWords().length} từ)`, 'info');
+            }
+        }
+
+        function openLessonManagerModal() {
+            const modal = document.getElementById('lesson-manager-modal');
+            if (!modal) return;
+            _editingLessonId = null;
+            _pendingDeleteLessonId = null;
+            const nameInp = document.getElementById('new-lesson-name');
+            if (nameInp && !nameInp.value.trim()) {
+                nameInp.placeholder = `Tên bài (để trống tự đặt Bài ${VocabLessonStore.nextLessonNumber()})`;
+            }
+            updateNewLessonPastePreview();
+            renderSavedLessonsList();
+            modal.classList.add('open');
+            setTimeout(() => { document.getElementById('new-lesson-paste')?.focus(); }, 60);
+        }
+
+        function closeLessonManagerModal() {
+            document.getElementById('lesson-manager-modal')?.classList.remove('open');
+            _editingLessonId = null;
+            _pendingDeleteLessonId = null;
+        }
+
+        function updateNewLessonPastePreview() {
+            const raw = document.getElementById('new-lesson-paste')?.value || '';
+            const badge = document.getElementById('new-lesson-preview-badge');
+            const splitBox = document.getElementById('new-lesson-autosplit-50');
+            if (!badge) return;
+            const parsed = parseDrill3PasteText(raw);
+            if (!parsed.length) {
+                badge.textContent = '0 từ nhận diện';
+                return;
+            }
+            if (parsed.length > 55 && splitBox && !splitBox.dataset.touched) {
+                splitBox.checked = true;
+            }
+            const autoSplit = !splitBox || splitBox.checked;
+            if (autoSplit && parsed.length > 50) {
+                const parts = Math.ceil(parsed.length / 50);
+                badge.textContent = `${parsed.length} từ · tự chia ${parts} bài (50 từ / bài)`;
+            } else {
+                badge.textContent = `${parsed.length} từ · lưu 1 bài`;
+            }
+        }
+
+        function createNewLessonFromModal(startNow = false) {
+            const raw = document.getElementById('new-lesson-paste')?.value || '';
+            const nameInput = document.getElementById('new-lesson-name');
+            const splitBox = document.getElementById('new-lesson-autosplit-50');
+            const parsed = parseDrill3PasteText(raw);
+            if (!parsed.length) {
+                showToast('Không nhận diện được từ vựng nào! Hãy dán bảng Excel / Tab / | / JSON.', 'error');
+                return;
+            }
+            const baseName = (nameInput?.value || '').trim();
+            const shouldSplit = !splitBox || splitBox.checked;
+            const created = shouldSplit
+                ? VocabLessonStore.addLessonsChunked(baseName, parsed, 50)
+                : [VocabLessonStore.addLesson(baseName, parsed)];
+            if (!created.length) return;
+
+            VocabLessonStore.setActiveLesson(created[0].id);
+            const pasteEl = document.getElementById('new-lesson-paste');
+            if (pasteEl) pasteEl.value = '';
+            if (nameInput) nameInput.value = '';
+            if (splitBox) delete splitBox.dataset.touched;
+            updateNewLessonPastePreview();
+            renderSavedLessonsList();
+
+            if (created.length === 1) {
+                showToast(`Đã lưu "${created[0].name}" (${created[0].words.length} từ)!`, 'success');
+            } else {
+                showToast(`Đã chia thành ${created.length} bài: ${created.map(l => l.name).join(', ')}!`, 'success');
+            }
+
+            if (startNow) {
+                closeLessonManagerModal();
+                studyCurrentLessonInDrill3();
+            }
+        }
+
+        function renderSavedLessonsList() {
+            const container = document.getElementById('saved-lessons-list');
+            if (!container) return;
+            const lessons = VocabLessonStore.getLessons();
+            const activeId = VocabLessonStore.getActiveId();
+            const canDelete = lessons.length > 1;
+
+            container.innerHTML = lessons.map(lsn => {
+                const isActive = lsn.id === activeId;
+                const escId = lsn.id.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                const isEditing = _editingLessonId === lsn.id;
+                const isPendingDelete = _pendingDeleteLessonId === lsn.id;
+
+                const metaHtml = isEditing
+                    ? `<div class="saved-lesson-meta">
+                        <input type="text" id="rename-lesson-input-${escapeHtml(lsn.id)}" class="form-input" value="${escapeHtml(lsn.name)}" style="padding:5px 8px; font-size:0.86rem; flex:1; min-width:140px;" onkeydown="if(event.key==='Enter')saveRenameLessonInline('${escId}'); if(event.key==='Escape')cancelRenameLessonInline();">
+                        <button type="button" class="drill3-btn drill3-btn-primary" style="padding:4px 9px; font-size:0.76rem;" onclick="saveRenameLessonInline('${escId}')">Lưu</button>
+                        <button type="button" class="drill3-btn" style="padding:4px 9px; font-size:0.76rem;" onclick="cancelRenameLessonInline()">Hủy</button>
+                       </div>`
+                    : `<div class="saved-lesson-meta">
+                        <span class="saved-lesson-name">${escapeHtml(lsn.name)}</span>
+                        <span class="saved-lesson-count">${lsn.words.length} từ</span>
+                        ${isActive ? '<span class="saved-lesson-active-tag">Đang chọn</span>' : ''}
+                       </div>`;
+
+                const deleteBtnHtml = !canDelete
+                    ? `<button type="button" class="drill3-btn" style="padding:4px 9px; font-size:0.76rem; opacity:0.45;" disabled title="Cần giữ ít nhất 1 bài">Xóa</button>`
+                    : (isPendingDelete
+                        ? `<button type="button" class="drill3-btn" style="padding:4px 9px; font-size:0.76rem; background:#fee2e2; color:#b91c1c; border-color:#b91c1c;" onclick="confirmDeleteLessonInline('${escId}')">Xác nhận xóa</button>
+                           <button type="button" class="drill3-btn" style="padding:4px 8px; font-size:0.76rem;" onclick="requestDeleteLessonInline('')">Hủy</button>`
+                        : `<button type="button" class="drill3-btn" style="padding:4px 9px; font-size:0.76rem; color:#be123c;" onclick="requestDeleteLessonInline('${escId}')">Xóa</button>`);
+
+                return `<div class="saved-lesson-row ${isActive ? 'is-active' : ''}">
+                    ${metaHtml}
+                    <div class="saved-lesson-actions">
+                        ${isActive ? '' : `<button type="button" class="drill3-btn" style="padding:4px 9px; font-size:0.76rem;" onclick="selectActiveLesson('${escId}'); renderSavedLessonsList();">Chọn</button>`}
+                        <button type="button" class="drill3-btn drill3-btn-primary" style="padding:4px 9px; font-size:0.76rem;" onclick="studyLessonInDrill3ById('${escId}')">Gõ 3 Ô</button>
+                        ${isEditing ? '' : `<button type="button" class="drill3-btn" style="padding:4px 9px; font-size:0.76rem;" onclick="startRenameLessonInline('${escId}')">Đổi tên</button>`}
+                        ${deleteBtnHtml}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function startRenameLessonInline(id) {
+            _pendingDeleteLessonId = null;
+            _editingLessonId = id;
+            renderSavedLessonsList();
+            setTimeout(() => {
+                const inp = document.getElementById(`rename-lesson-input-${id}`);
+                if (inp) { inp.focus(); inp.select(); }
+            }, 20);
+        }
+
+        function saveRenameLessonInline(id) {
+            const inp = document.getElementById(`rename-lesson-input-${id}`);
+            const val = (inp?.value || '').trim();
+            if (!val) { showToast('Tên bài không được để trống!', 'error'); return; }
+            if (VocabLessonStore.renameLesson(id, val)) {
+                _editingLessonId = null;
+                renderSavedLessonsList();
+                showToast(`Đã đổi tên thành "${val}"`, 'success');
+            }
+        }
+
+        function cancelRenameLessonInline() {
+            _editingLessonId = null;
+            renderSavedLessonsList();
+        }
+
+        function requestDeleteLessonInline(id) {
+            _editingLessonId = null;
+            _pendingDeleteLessonId = id || null;
+            renderSavedLessonsList();
+        }
+
+        function confirmDeleteLessonInline(id) {
+            const target = VocabLessonStore.getLessons().find(l => l.id === id);
+            if (!VocabLessonStore.deleteLesson(id)) {
+                showToast('Cần giữ lại ít nhất 1 bài học!', 'error');
+                return;
+            }
+            _pendingDeleteLessonId = null;
+            renderSavedLessonsList();
+            if (target) showToast(`Đã xóa "${target.name}"`, 'info');
+        }
+
+        function studyLessonInDrill3ById(id) {
+            VocabLessonStore.setActiveLesson(id);
+            closeLessonManagerModal();
+            studyCurrentLessonInDrill3();
+        }
+
+        function studyCurrentLessonInDrill3() {
+            const words = VocabLessonStore.getActiveWords();
+            if (!words.length) {
+                showToast('Bài này chưa có từ vựng nào!', 'error');
+                return;
+            }
+            if (typeof switchTab === 'function') switchTab('drill3');
+            if (typeof startDrill3InStage === 'function') startDrill3InStage('practice', words);
+        }
+
+        function studyCurrentLessonInPractice() {
+            const words = VocabLessonStore.getActiveWords();
+            if (!words.length) {
+                showToast('Bài này chưa có từ vựng nào!', 'error');
+                return;
+            }
+            if (typeof switchTab === 'function') switchTab('practice');
+            if (typeof startSession === 'function') {
+                setTimeout(() => startSession(), 0);
+            }
+        }
+
+        function saveDrill3PasteAsNewLesson() {
+            const raw = document.getElementById('drill3-paste-input')?.value || '';
+            const parsed = parseDrill3PasteText(raw);
+            if (!parsed.length) {
+                showToast('Không nhận diện được từ vựng nào! Hãy kiểm tra định dạng bảng.', 'error');
+                return;
+            }
+            const created = parsed.length > 55
+                ? VocabLessonStore.addLessonsChunked('', parsed, 50)
+                : [VocabLessonStore.addLesson('', parsed)];
+            if (!created.length) return;
+            VocabLessonStore.setActiveLesson(created[0].id);
+            const inp = document.getElementById('drill3-paste-input');
+            if (inp) inp.value = '';
+            const panel = document.getElementById('drill3-paste-panel');
+            if (panel) panel.style.display = 'none';
+            showToast(created.length === 1
+                ? `Đã lưu thành "${created[0].name}" (${created[0].words.length} từ)!`
+                : `Đã chia thành ${created.length} bài (${created.map(l => l.name).join(', ')})!`, 'success');
+        }
+
         // State for Manage & Practice
         const DRILL3_SRS_INTERVALS_MS = [
             10 * 60 * 1000,      // Level 0 -> 10m
@@ -17134,29 +17962,24 @@ CONVERSATION RULES:
 
         function updateDrill3WordSRS(word, isCleanPass, elapsedMs = 0) {
             if (!word) return;
-            const list = loadDrill3Vocab();
-            const sig = `${normalize(word.kanji)}__${normalizeDrill3Reading(word.hiragana)}`;
-            const idx = list.findIndex(it => `${normalize(it.kanji)}__${normalizeDrill3Reading(it.hiragana)}` === sig);
-            if (idx === -1) return;
-
-            const cur = list[idx];
-            const prevMastery = getDrill3WordMastery(cur);
-            const nextMastery = isCleanPass ? Math.min(5, prevMastery + 1) : Math.max(0, prevMastery - 1);
-            cur.mastery = nextMastery;
-            cur.reviewCount = (Number(cur.reviewCount) || 0) + 1;
-            if (!isCleanPass) {
-                cur.wrongCount = (Number(cur.wrongCount) || 0) + 1;
-            }
-            const interval = isCleanPass
-                ? DRILL3_SRS_INTERVALS_MS[Math.min(nextMastery, DRILL3_SRS_INTERVALS_MS.length - 1)]
-                : DRILL3_SRS_INTERVALS_MS[0];
-            cur.nextReviewAt = Date.now() + interval;
-            if (elapsedMs > 200 && elapsedMs < 120000) {
-                const prevAvg = Number(cur.avgMs) || 0;
-                cur.avgMs = prevAvg > 0 ? Math.round(prevAvg * 0.65 + elapsedMs * 0.35) : Math.round(elapsedMs);
-            }
-            list[idx] = cur;
-            saveDrill3Vocab(list);
+            VocabLessonStore.updateWordSRSInStore(word, (cur) => {
+                const prevMastery = getDrill3WordMastery(cur);
+                const nextMastery = isCleanPass ? Math.min(5, prevMastery + 1) : Math.max(0, prevMastery - 1);
+                cur.mastery = nextMastery;
+                cur.reviewCount = (Number(cur.reviewCount) || 0) + 1;
+                if (!isCleanPass) {
+                    cur.wrongCount = (Number(cur.wrongCount) || 0) + 1;
+                }
+                const interval = isCleanPass
+                    ? DRILL3_SRS_INTERVALS_MS[Math.min(nextMastery, DRILL3_SRS_INTERVALS_MS.length - 1)]
+                    : DRILL3_SRS_INTERVALS_MS[0];
+                cur.nextReviewAt = Date.now() + interval;
+                if (elapsedMs > 200 && elapsedMs < 120000) {
+                    const prevAvg = Number(cur.avgMs) || 0;
+                    cur.avgMs = prevAvg > 0 ? Math.round(prevAvg * 0.65 + elapsedMs * 0.35) : Math.round(elapsedMs);
+                }
+                return cur;
+            });
         }
 
         function buildMasteryPipsHtml(item) {
@@ -18596,6 +19419,12 @@ CONVERSATION RULES:
                     closeAllPopovers();
                     return;
                 }
+                const lessonModal = document.getElementById('lesson-manager-modal');
+                if (lessonModal && lessonModal.classList.contains('open')) {
+                    e.preventDefault();
+                    closeLessonManagerModal();
+                    return;
+                }
                 const cheat = document.getElementById('kana-cheat-modal');
                 if (cheat && cheat.classList.contains('open')) {
                     e.preventDefault();
@@ -19801,6 +20630,8 @@ CONVERSATION RULES:
     <script src="kanaworld-cinema.js?v=20261225d"></script>
     <script>
         // ========== INIT ==========
+        VocabLessonStore.ensureInit();
+        syncAllLessonSelectsUI();
         renderVocabList();
         loadAiSettings();
         loadTtsSettings();
